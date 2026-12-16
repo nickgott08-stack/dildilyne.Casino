@@ -492,3 +492,5 @@ in der Mitte, U-förmige Halle mit 2 Treppen über dem Pool, Poolterrasse an der
   1800 Schneeflocken (Points, wandern mit der Kamera) + Weihnachtsbaum im Park (`world.xmasPos`, Lichter blinken, Geschenke,
   Kollision). Wiese/Park/Flughafen-Gras weiß (`world.js`, `outskirts.js`), Brunnen gefroren, Schneegrenze der Berge tiefer.
 - Name (`tools/patch_winter_name.py`): im Winter heißt der Pass im Lobby-Menü und in der Überschrift „❄️ WINTER-PASS“ statt Sigma-Pass.
+- Sichtbarkeit (`tools/patch_winter_news.py`): Knopf „❄️ WINTER-PASS · Stufe N“ oben links in der Lobby (`WiPassBtn`, grüne Zahl = offene
+  Belohnungen), einmaliges Fenster „❄️ WINTER-SEASON BIS SO 17.01.“ (`WiNews`, Marke `DD.s.updW1`, erst nach dem alten Update-Fenster).
