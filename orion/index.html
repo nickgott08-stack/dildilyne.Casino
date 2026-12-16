@@ -1212,6 +1212,387 @@
         border-radius: 4px;
         color: #fff;
       }
+      /* ================= KONSOLEN-LOOK (Bordcomputer der Station) ================= */
+      :root {
+        --hull: #0b151b;
+        --hull2: #13232c;
+        --edge: #3b5863;
+        --edge2: #5d7f8a;
+        --amber: #ffb43c;
+        --amber2: #ffd28a;
+        --teal: #4fe3c9;
+        --alarm: #ff4f4a;
+        --screen: #03110e;
+        --mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, "Liberation Mono", monospace;
+        --cut: 7px;
+      }
+      /* Schalter: abgeschrägte Ecken, Kante, Unterlicht */
+      button:not(.swatch):not(.mapbtn) {
+        --c: var(--edge);
+        --bg: linear-gradient(180deg, #1c313c, #111f27);
+        border: 0;
+        border-radius: 0;
+        background:
+          linear-gradient(135deg, transparent 4.3px, var(--c) 4.3px 5.8px, transparent 5.8px) top left / 12px 12px no-repeat,
+          linear-gradient(-45deg, transparent 4.3px, var(--c) 4.3px 5.8px, transparent 5.8px) bottom right / 12px 12px no-repeat,
+          var(--bg);
+        clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+        box-shadow:
+          inset 0 0 0 1px var(--c),
+          inset 0 1px 0 1px #ffffff12,
+          inset 0 -3px 0 #00000070;
+        font-family: var(--mono);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #d8ece8;
+        transition: filter 0.12s, transform 0.06s;
+      }
+      button:not(.swatch):not(.mapbtn):hover {
+        filter: brightness(1.18);
+      }
+      button:not(.swatch):not(.mapbtn):active:not(:disabled) {
+        transform: translateY(1px);
+        filter: brightness(0.92);
+      }
+      button.primary:not(.swatch) {
+        --c: var(--amber2);
+        --bg: linear-gradient(180deg, #ffc65a, #f1951b);
+        color: #1d1202;
+        text-shadow: 0 1px 0 #ffffff55;
+        box-shadow:
+          inset 0 0 0 1px var(--c),
+          inset 0 2px 0 #ffffff66,
+          inset 0 -4px 0 #a85d00,
+          0 0 18px #ffb43c44;
+      }
+      button.danger:not(.swatch) {
+        --c: #ff9c94;
+        --bg: repeating-linear-gradient(-45deg, #8d2424 0 9px, #6c1818 9px 18px);
+        color: #fff1ef;
+      }
+      input,
+      select {
+        border-radius: 0;
+        border: 1px solid #2a4a52;
+        background: var(--screen);
+        color: #8af6dc;
+        font-family: var(--mono);
+        box-shadow: inset 0 2px 8px #000c;
+      }
+      input:focus,
+      select:focus {
+        outline: 1px solid var(--teal);
+        outline-offset: 1px;
+      }
+      .eyebrow {
+        font-family: var(--mono);
+        color: var(--amber);
+        letter-spacing: 0.3em;
+      }
+      .eyebrow::before {
+        content: "▸ ";
+      }
+      /* Fenster = Terminal mit Warnstreifen-Kopfleiste und Nieten */
+      .overlay {
+        background:
+          repeating-linear-gradient(0deg, #00000038 0 1px, transparent 1px 3px),
+          #01050acc;
+        backdrop-filter: blur(3px);
+      }
+      .dialog {
+        position: relative;
+        border: 0;
+        border-radius: 0;
+        padding-top: calc(clamp(12px, 2.4vw, 25px) + 22px);
+        background:
+          radial-gradient(circle at 10px calc(100% - 10px), #6d8a93 0 2px, transparent 2.6px),
+          radial-gradient(circle at calc(100% - 10px) 32px, #6d8a93 0 2px, transparent 2.6px),
+          repeating-linear-gradient(0deg, #ffffff06 0 1px, transparent 1px 3px),
+          linear-gradient(160deg, #13232c, #0a1318 70%);
+        clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
+        box-shadow:
+          inset 0 0 0 1px var(--edge2),
+          inset 0 0 0 4px #0b151b,
+          inset 0 0 0 5px #22404a;
+      }
+      .dialog::before {
+        content: "ORION // BORDCOMPUTER";
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 22px;
+        padding: 5px 0 0 24px;
+        font: 700 10px/1 var(--mono);
+        letter-spacing: 0.32em;
+        color: #86aab3;
+        background:
+          repeating-linear-gradient(-45deg, var(--amber) 0 8px, #1a1306 8px 16px) right 18px top 0 / 110px 100% no-repeat,
+          #15262f;
+        border-bottom: 1px solid var(--edge2);
+      }
+      .dialog.full {
+        padding-top: 30px;
+      }
+      .dialog.full::before {
+        height: 18px;
+        padding-top: 4px;
+      }
+      .dialog h2 {
+        font-family: var(--mono);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: #eef8f5;
+        text-shadow: 0 0 14px #4fe3c933;
+      }
+      .field,
+      .settinglabel span {
+        font-family: var(--mono);
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: #8fb3ba;
+      }
+      .toggle {
+        font-family: var(--mono);
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+      .toggle input,
+      .dialog input[type="range"] {
+        accent-color: var(--amber);
+      }
+      .swatch {
+        border-radius: 3px !important;
+        border: 2px solid #0007 !important;
+        box-shadow: inset 0 -3px 0 #0004, inset 0 2px 0 #fff5;
+      }
+      .swatch.selected {
+        outline: 2px solid var(--amber) !important;
+        outline-offset: 2px;
+      }
+      /* Bildschirme in Fenstern (Aufgaben, Chat, Listen) */
+      .taskarea,
+      .chat {
+        border-radius: 0;
+        background:
+          repeating-linear-gradient(0deg, #ffffff07 0 1px, transparent 1px 3px),
+          radial-gradient(ellipse at 50% 0%, #0b2722, var(--screen) 75%);
+        border: 1px solid #234a4b;
+        box-shadow: inset 0 0 24px #000d, inset 0 0 0 1px #000;
+      }
+      .codebox span {
+        border-radius: 0;
+        background: var(--screen);
+        color: var(--amber);
+        font-family: var(--mono);
+        text-shadow: 0 0 10px #ffb43c88;
+      }
+      /* Hauptmenü */
+      .logo {
+        font-family: var(--mono);
+        text-transform: uppercase;
+        letter-spacing: -0.02em;
+        text-shadow:
+          3px 3px 0 #0e3a3a,
+          0 0 30px #4fe3c955;
+      }
+      .menu-buttons {
+        padding: 12px;
+        background:
+          linear-gradient(90deg, var(--amber) 0 3px, transparent 3px),
+          #08121799;
+        box-shadow: inset 0 0 0 1px #2b4650;
+        clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+      }
+      .menu-buttons button:not(.swatch) {
+        padding-left: 30px;
+        position: relative;
+      }
+      .menu-buttons button::before {
+        content: "";
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        width: 8px;
+        height: 8px;
+        margin-top: -4px;
+        border-radius: 50%;
+        background: #23363d;
+        box-shadow: inset 0 0 0 1px #000a;
+      }
+      .menu-buttons button.primary::before {
+        background: #fff3c4;
+        box-shadow: 0 0 8px #fff3c4, 0 0 2px #fff;
+      }
+      .menu-buttons button:not(.primary):hover::before {
+        background: var(--teal);
+        box-shadow: 0 0 8px var(--teal);
+      }
+      /* Anzeige im Spiel */
+      .hudbox,
+      #location,
+      #notice {
+        border-radius: 0 !important;
+        border: 0 !important;
+        background:
+          repeating-linear-gradient(0deg, #ffffff06 0 1px, transparent 1px 3px),
+          #0a1419e0 !important;
+        box-shadow:
+          inset 0 0 0 1px var(--edge),
+          inset 3px 0 0 var(--amber);
+        clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
+      }
+      .statusline,
+      #progresstext,
+      #location b {
+        font-family: var(--mono);
+        letter-spacing: 0.12em;
+      }
+      #tasklist b {
+        font-family: var(--mono);
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: var(--amber);
+        font-size: 11px;
+      }
+      .progress {
+        border-radius: 0 !important;
+        background: #04100e !important;
+        box-shadow: inset 0 0 0 1px #24474a;
+      }
+      .progress div {
+        border-radius: 0 !important;
+        background: repeating-linear-gradient(90deg, var(--teal) 0 7px, transparent 7px 9px) !important;
+        box-shadow: 0 0 8px #4fe3c966;
+      }
+      #notice {
+        font-family: var(--mono);
+        color: var(--amber2);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        font-size: 12px !important;
+      }
+      #notice::before {
+        content: "▲ ";
+        color: var(--amber);
+      }
+      #location.alarm {
+        box-shadow:
+          inset 0 0 0 1px var(--alarm),
+          inset 3px 0 0 var(--alarm),
+          0 0 18px #ff4f4a55;
+      }
+      #actions button:not(.swatch) {
+        --c: #6f8f99;
+        --bg: linear-gradient(180deg, #172a33e6, #0d1a20e6);
+        --cut: 10px;
+        font-size: 9px;
+        letter-spacing: 0.1em;
+      }
+      #actions button.ready:not(.swatch) {
+        --c: var(--teal);
+        --bg: linear-gradient(180deg, #1a4a47f0, #0f2f2ef0);
+        box-shadow:
+          inset 0 0 0 1px var(--c),
+          inset 0 0 16px #4fe3c955,
+          inset 0 -3px 0 #00000070;
+      }
+      #actions button.red.ready:not(.swatch) {
+        --c: #ff8e88;
+        --bg: linear-gradient(180deg, #7a2323f0, #4e1414f0);
+        box-shadow:
+          inset 0 0 0 1px var(--c),
+          inset 0 0 16px #ff4f4a66,
+          inset 0 -3px 0 #00000070;
+      }
+      #joystick {
+        background:
+          repeating-conic-gradient(from 0deg, #4fe3c922 0 2deg, transparent 2deg 30deg),
+          radial-gradient(circle, #0c1a20cc 55%, #0a1419ee 56%) !important;
+        border: 1px solid var(--edge2) !important;
+      }
+      #knob {
+        background: radial-gradient(circle at 40% 35%, #c8d6da, #6d828a 70%) !important;
+        box-shadow: 0 3px 10px #000a, inset 0 -3px 0 #0005 !important;
+      }
+      /* Besprechung */
+      .chat b {
+        font-family: var(--mono);
+        font-size: 0.92em;
+      }
+      .votegrid button:not(.swatch) {
+        --cut: 5px;
+        text-transform: none;
+        letter-spacing: 0;
+        text-align: left;
+      }
+      .votegrid button.sel:not(.swatch) {
+        --c: var(--amber);
+      }
+      .votegrid button.myvote:not(.swatch) {
+        --c: var(--teal);
+        --bg: linear-gradient(180deg, #164440, #0e2b29);
+      }
+      .chips button:not(.swatch) {
+        --cut: 4px;
+        text-transform: none;
+        letter-spacing: 0;
+        font-family: inherit;
+      }
+      .mustvote {
+        border-radius: 0 !important;
+        background: repeating-linear-gradient(-45deg, #5a1717 0 9px, #3f1010 9px 18px) !important;
+        font-family: var(--mono);
+        letter-spacing: 0.06em;
+      }
+      .timer {
+        border-radius: 0 !important;
+        font-family: var(--mono);
+        background: var(--screen) !important;
+        box-shadow: inset 0 0 0 1px #2a4a52;
+        color: var(--amber);
+      }
+      /* Rollenkarte, Ende, Splash */
+      .rolecard h2 {
+        font-size: clamp(36px, 7vw, 64px) !important;
+        letter-spacing: 0.12em;
+      }
+      .endplayer,
+      .results .resrow {
+        border-radius: 0 !important;
+        font-family: var(--mono);
+      }
+      .splashbox h1 {
+        font-family: var(--mono);
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+      }
+      #splash {
+        background:
+          repeating-linear-gradient(0deg, #00000055 0 2px, transparent 2px 4px),
+          radial-gradient(circle, #3a0b0bee, #050508f5) !important;
+      }
+      .dialog h2.green {
+        color: var(--teal);
+        text-shadow: 0 0 22px #4fe3c977;
+      }
+      .dialog h2.redtext {
+        color: var(--alarm);
+        text-shadow: 0 0 22px #ff4f4a77;
+      }
+      /* Knöpfe unten immer sichtbar, auch auf kleinen Handys */
+      .dialog > .endrow,
+      .rolecard > .row:last-child {
+        position: sticky;
+        bottom: calc(-1 * clamp(12px, 2.4vw, 25px));
+        z-index: 3;
+        margin-bottom: calc(-1 * clamp(12px, 2.4vw, 25px));
+        padding: 8px 0 clamp(12px, 2.4vw, 25px);
+        background: linear-gradient(180deg, #0b151bf0, #0a1318 10px);
+        box-shadow: 0 -1px 0 #22404a;
+      }
     </style>
   </head>
   <body>
