@@ -494,3 +494,6 @@ in der Mitte, U-förmige Halle mit 2 Treppen über dem Pool, Poolterrasse an der
 - Name (`tools/patch_winter_name.py`): im Winter heißt der Pass im Lobby-Menü und in der Überschrift „❄️ WINTER-PASS“ statt Sigma-Pass.
 - Sichtbarkeit (`tools/patch_winter_news.py`): Knopf „❄️ WINTER-PASS · Stufe N“ oben links in der Lobby (`WiPassBtn`, grüne Zahl = offene
   Belohnungen), einmaliges Fenster „❄️ WINTER-SEASON BIS SO 17.01.“ (`WiNews`, Marke `DD.s.updW1`, erst nach dem alten Update-Fenster).
+- Extras (`tools/patch_winter_extras.py`): Weihnachtsmusik in der Lobby (`WiMusic`, WebAudio, gemeinfrei: Jingle Bells, We Wish You a
+  Merry Christmas, Stille Nacht; nur Winter + Lobby + Ton an; Schalter `WiMusTg` im ☰-Menü, localStorage `dd_wimus`).
+  Winter-Erfolge Gruppe `wi` (wi1–wi9, Belohnungen in `ACH_B`), zählen nicht für `leg1`; `DD.s.wh` = Geschenk am 24.12. geöffnet.
