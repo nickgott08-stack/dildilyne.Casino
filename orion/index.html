@@ -1171,7 +1171,7 @@
           <div class="menu-buttons">
             <button class="primary" id="play">SPIEL MIT BOTS <span>▶</span></button
             ><button id="settings">EINSTELLUNGEN <span>⚙</span></button><button id="help">SPIELREGELN <span>?</span></button
-            ><button id="statsbtn">STATISTIK <span>★</span></button>
+            ><button id="statsbtn">STATISTIK <span>★</span></button><button id="casinobtn" hidden>ZURÜCK INS CASINO <span>🎰</span></button>
           </div>
         </div>
         <div class="hero">STATION ORION<br />SEKTOR 07 / TIEFER ORBIT</div>
@@ -1470,6 +1470,10 @@
         );
         $("hclose").onclick = close;
       };
+      if (/dildilyne\.casino\/orion/i.test(location.pathname)) {
+        $("casinobtn").hidden = false;
+        $("casinobtn").onclick = () => (location.href = new URL("../", location.href).href);
+      }
       $("statsbtn").onclick = () => {
         let pct = (a, b) => (b ? Math.round((a / b) * 100) + " %" : "–");
         modal(
