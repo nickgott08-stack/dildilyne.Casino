@@ -483,6 +483,11 @@ in der Mitte, U-förmige Halle mit 2 Treppen über dem Pool, Poolterrasse an der
 - Adventskalender/Winter-Geschenk (`WiGift` in `LobbyHead`): täglich 1 von 3 Geschenken (`DD.s.wg`), 20.12. ×3, 24.12. 25.000 + Pack,
   25./26.12. ×2, 31.12. 20.000, 1.1. 10.000 + 2 Packs.
 - Winterlook Lobby: Schnee statt Funken, vereistes Schild, Lichterkette. Winter-Rangliste: Tab „❄️ Winter“, `DD.s.wu` (Einsatz über `bxWager`).
-- Offen (Teil 2): Preise für Winter-Rangliste Platz 1–3 am Ende, Schnee in Dildi City.
 - Fix 16.12. (`tools/patch_winter_fix.py`): Nick hatte nach Mitternacht noch die alte Version → Pass 1 auf p=1/0 XP zurückgesetzt.
   `jfix` repariert im Winter einmal (`fixPs2`): Stufen bis zur höchsten eigenen Kosmetik = abgeholt, XP = eine Stufe mehr.
+- Teil 2 (`tools/patch_winter_prizes.py`): Winter-Rangliste-Preise 100.000/50.000/25.000 Bits. Ab 18.01. (`WI_D1`) holt `jfix`
+  einmal `DD.board()` (ohne ADMIN), sortiert nach `data.wu`, zahlt Platz 1–3 aus und zeigt eine Meldung; Marke `DD.s.wiPz={r,t}`
+  (nur wer `wu>0` hat). Casino gibt `wi:wiOn()` in GCFG an Dildi City.
+- Schnee in Dildi City (`season.winter` in `util.js`: GCFG.wi, sonst Datum 16.12.–17.01.): `src/winter.js` (`buildWinter`) –
+  1800 Schneeflocken (Points, wandern mit der Kamera) + Weihnachtsbaum im Park (`world.xmasPos`, Lichter blinken, Geschenke,
+  Kollision). Wiese/Park/Flughafen-Gras weiß (`world.js`, `outskirts.js`), Brunnen gefroren, Schneegrenze der Berge tiefer.

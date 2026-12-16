@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { cbox, ccyl, merge, canvasTex, neonSign, srand, srange, spick, colorize, place, clamp, lerp, tiledMeshes } from './util.js';
+import { cbox, ccyl, merge, canvasTex, neonSign, srand, srange, spick, colorize, place, clamp, lerp, tiledMeshes, season } from './util.js';
 import { buildOutskirts } from './outskirts.js';
 import './dildi_cars.js';
 const deco = (scene, kind, params) => { const DC = globalThis.DildiCars; if (!DC) return; const d = DC.dildiCityBuilding(THREE, kind, params); scene.add(d); world.signMats.push(d.userData.glow); };
@@ -1014,15 +1014,18 @@ export function buildWorld(scene, quality) {
       plain.push(cbox(3, 0.04, lz1 - lz0 + 6, cx, 0.23, cz, '#c8b994'));
       // fountain
       plain.push(ccyl(5, 5.3, 0.8, 24, cx, 0.6, cz, '#b9b4aa'));
-      const wtr = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 4.6, 0.1, 24), new THREE.MeshStandardMaterial({ color: '#3d8fb5', roughness: 0.05, metalness: 0.3 }));
+      const wtr = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 4.6, 0.1, 24), new THREE.MeshStandardMaterial(season.winter ? { color: '#cfe8f5', roughness: 0.15, metalness: 0.1 } : { color: '#3d8fb5', roughness: 0.05, metalness: 0.3 })); // winter: frozen
       wtr.position.set(cx, 0.95, cz);
       scene.add(wtr);
       plain.push(ccyl(0.6, 0.9, 2.6, 12, cx, 1.5, cz, '#a9a49a'));
       plain.push(ccyl(1.8, 1.2, 0.4, 16, cx, 2.8, cz, '#b9b4aa'));
       addCirc(cx, cz, 5.3, 1);
       world.fountain = new THREE.Vector3(cx, 3, cz);
+      const xm = { x: cx + (lx1 - lx0) / 4 + 1.5, z: cz + (lz1 - lz0) / 4 + 1.5 }; // winter.js: Christmas tree
+      if (season.winter && !world.xmasPos) world.xmasPos = xm;
       for (let k = 0; k < 28; k++) {
         let x = srange(lx0, lx1), z = srange(lz0, lz1);
+        if (season.winter && Math.hypot(x - xm.x, z - xm.z) < 6) continue;
         if (Math.abs(x - cx) < 4 || Math.abs(z - cz) < 4) continue;
         if (Math.hypot(x - cx, z - cz) < 9) continue;
         treePos.push([x, z, srange(0.9, 1.5)]);
@@ -1343,7 +1346,7 @@ export function buildWorld(scene, quality) {
   shopMesh.castShadow = true;
   scene.add(shopMesh);
 
-  const grassTex = noiseTex('#4f8f3a', 30, 128);
+  const grassTex = noiseTex(season.winter ? '#e6edf1' : '#4f8f3a', season.winter ? 14 : 30, 128); // winter: snow
   if (grass.length) {
     const gm = new THREE.Mesh(merge(grass.map((g) => worldUV(g, 6)), true), new THREE.MeshStandardMaterial({ map: grassTex, roughness: 1 }));
     gm.receiveShadow = true;
