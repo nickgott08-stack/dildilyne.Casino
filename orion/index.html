@@ -865,14 +865,40 @@
         position: relative;
         flex: 1;
       }
-      .sliderrow input {
-        width: 100%;
-        accent-color: #ffe49b;
-        height: 30px;
+      .sliderrow .track {
+        height: 46px;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+        cursor: pointer;
+      }
+      .sliderrow .rail {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 19px;
+        height: 8px;
+        border-radius: 4px;
+        background: #27455a;
+      }
+      .sliderrow .knob {
+        position: absolute;
+        top: 5px;
+        width: 36px;
+        height: 36px;
+        margin-left: -18px;
+        border-radius: 50%;
+        background: #ffe49b;
+        border: 3px solid #14202c;
+        box-shadow: 0 2px 8px #0008;
+        pointer-events: none;
+      }
+      .sliderrow.ok .knob {
+        background: #79edbc;
       }
       .sliderrow .mark {
         position: absolute;
-        top: -4px;
+        top: 4px;
         width: 4px;
         height: 38px;
         margin-left: -2px;
@@ -3720,24 +3746,42 @@
             let target = 15 + Math.floor(Math.random() * 70),
               row = document.createElement("div");
             row.className = "sliderrow";
-            row.innerHTML = `<div class="track"><div class="mark" style="left:${target}%"></div><input type="range" min="0" max="100" value="${target > 50 ? 5 : 95}"></div><span>○</span>`;
-            let inp = row.querySelector("input"),
+            // eigener Regler (Finger ziehen) – funktioniert auch auf iPad/iPhone zuverlässig
+            let val = target > 50 ? 5 : 95;
+            row.innerHTML = `<div class="track"><div class="rail"></div><div class="mark" style="left:${target}%"></div><div class="knob" style="left:${val}%"></div></div><span>○</span>`;
+            let track = row.querySelector(".track"),
+              knob = row.querySelector(".knob"),
               lab = row.querySelector("span"),
-              done = false;
+              done = false,
+              drag = false;
+            const setFrom = (e) => {
+              let r = track.getBoundingClientRect();
+              val = clamp(((e.clientX - r.left) / r.width) * 100, 0, 100);
+              knob.style.left = val + "%";
+            };
             const check = () => {
+              drag = false;
               if (done) return;
-              if (Math.abs(+inp.value - target) <= 3) {
+              if (Math.abs(val - target) <= 4) {
                 done = true;
-                inp.disabled = true;
+                knob.style.left = target + "%";
                 lab.textContent = "✓";
                 row.classList.add("ok");
                 beep(500 + ok * 90, 0.1);
                 if (++ok === n) finish();
               }
             };
-            inp.onchange = check;
-            inp.onpointerup = check;
-            inp.ontouchend = check;
+            track.onpointerdown = (e) => {
+              if (done) return;
+              e.preventDefault();
+              drag = true;
+              try {
+                track.setPointerCapture(e.pointerId);
+              } catch {}
+              setFrom(e);
+            };
+            track.onpointermove = (e) => drag && !done && setFrom(e);
+            track.onpointerup = track.onpointercancel = check;
             $("sliders").append(row);
           }
           $("taskinfo").textContent = name;
