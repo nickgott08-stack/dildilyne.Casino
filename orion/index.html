@@ -1,0 +1,4211 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+    <title>DAS SPIEL — Station Orion</title>
+    <meta name="claude:search" content="Ein Weltraum-Partyspiel mit versteckten Rollen gegen neun Bots: Als Crew erledigst du Mini-Aufgaben auf einer Raumstation, als Impostor tötest du heimlich andere. In Besprechungen wird diskutiert und abgestimmt. Pixel-Optik in Dunkelblau, für Handy quer und Tablet.">
+    <style>
+      :root {
+        color-scheme: dark;
+        --cyan: #76e9de;
+        --ink: #07131f;
+        --panel: #112332;
+        --muted: #9bb2bf;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: #050914;
+        color: #eff8ff;
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+        overscroll-behavior: none;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      button {
+        cursor: pointer;
+        touch-action: manipulation;
+        border: 1px solid #547386;
+        background: #162d40;
+        border-radius: 10px;
+        padding: 10px 15px;
+        font-weight: 700;
+        letter-spacing: 0.02em;
+      }
+      button:hover {
+        background: #23445a;
+      }
+      button:disabled {
+        opacity: 0.35;
+        cursor: default;
+      }
+      input,
+      select {
+        border: 1px solid #557285;
+        background: #0a1925;
+        border-radius: 8px;
+        padding: 9px;
+        min-width: 0;
+      }
+      button.primary {
+        background: #87eee0;
+        border-color: #bcfff2;
+        color: #0b2830;
+        box-shadow: 0 4px 0 #308b87;
+      }
+      button.danger {
+        background: #9e4052;
+        border-color: #ea8793;
+      }
+      small,
+      .muted {
+        color: var(--muted);
+      }
+      [hidden] {
+        display: none !important;
+      }
+      .screen {
+        position: absolute;
+        inset: 0;
+      }
+      .stars {
+        background: radial-gradient(ellipse at 75% 55%, #263d63 0%, #101b38 32%, #050914 75%);
+      }
+      #space {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+      #home {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        grid-template-columns: minmax(260px, 1fr) 1fr;
+        align-items: center;
+        padding: clamp(18px, 5vw, 70px);
+        gap: 20px;
+        overflow: auto;
+        background: linear-gradient(90deg, #050914f0, #050914b0 45%, transparent 80%);
+      }
+      .logo {
+        font-size: clamp(38px, 7vw, 98px);
+        font-weight: 1000;
+        line-height: 0.9;
+        letter-spacing: -0.06em;
+        margin: 12px 0 15px;
+        text-shadow:
+          0 4px #254a58,
+          0 0 35px #6ed8e144;
+      }
+      .eyebrow {
+        font: 700 11px monospace;
+        letter-spacing: 0.35em;
+        color: var(--cyan);
+      }
+      .menu-buttons {
+        display: grid;
+        gap: 10px;
+        max-width: 330px;
+        margin-top: 22px;
+      }
+      .menu-buttons button {
+        text-align: left;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .menu-buttons small {
+        font-weight: 400;
+      }
+      .foot {
+        position: absolute;
+        bottom: 12px;
+        right: 18px;
+        font: 10px monospace;
+        color: #8da7bd;
+      }
+      .hero {
+        align-self: end;
+        text-align: right;
+        font-size: 12px;
+        color: #8eaac4;
+        letter-spacing: 0.15em;
+      }
+      .overlay {
+        position: absolute;
+        inset: 0;
+        z-index: 20;
+        background: #020711b8;
+        backdrop-filter: blur(4px);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 12px;
+      }
+      .dialog {
+        width: min(650px, 100%);
+        max-height: 96%;
+        overflow: auto;
+        background: linear-gradient(145deg, #172e40, #0c1928);
+        border: 1px solid #7194a6;
+        border-radius: 18px;
+        padding: clamp(12px, 2.4vw, 25px);
+        box-shadow: 0 15px 70px #0009;
+      }
+      .dialog h2 {
+        margin: 0 0 10px;
+        font-size: clamp(20px, 3vw, 30px);
+      }
+      .dialog p {
+        margin: 8px 0;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px 16px;
+      }
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        font-size: 13px;
+        color: #bbd1dd;
+      }
+      .field input,
+      .field select {
+        width: 100%;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .endrow {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+        margin-top: 15px;
+      }
+      .swatch {
+        width: 29px;
+        height: 29px;
+        padding: 0;
+        border: 2px solid #a8c0d0;
+        border-radius: 50%;
+      }
+      .swatch.selected {
+        outline: 2px solid white;
+        outline-offset: 3px;
+      }
+      .toggle {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 34px;
+      }
+      .toggle input {
+        accent-color: #85e7db;
+      }
+      #game {
+        background: #050a12;
+        touch-action: none;
+      }
+      #world {
+        width: 100%;
+        height: 100%;
+        display: block;
+        touch-action: none;
+        image-rendering: auto;
+      }
+      #hud {
+        position: absolute;
+        top: 10px;
+        left: 12px;
+        right: 12px;
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        pointer-events: none;
+        gap: 10px;
+      }
+      #hud > * {
+        pointer-events: auto;
+      }
+      .hudbox {
+        background: #071521df;
+        border: 1px solid #52717c99;
+        border-radius: 10px;
+        padding: 8px 11px;
+        box-shadow: 0 4px 12px #0005;
+      }
+      .progress {
+        height: 8px;
+        border-radius: 4px;
+        background: #1e3944;
+        overflow: hidden;
+        width: clamp(100px, 19vw, 210px);
+        margin-top: 5px;
+      }
+      .progress div {
+        height: 100%;
+        background: #79edbc;
+        transition: width 0.3s;
+      }
+      .statusline {
+        font: 700 10px monospace;
+        color: #a6c4cf;
+        letter-spacing: 0.08em;
+      }
+      #tasklist {
+        position: absolute;
+        left: 12px;
+        top: 72px;
+        width: clamp(145px, 22vw, 235px);
+        font-size: 11px;
+        line-height: 1.55;
+        pointer-events: none;
+      }
+      #tasklist .done {
+        color: #7ee0b1;
+        text-decoration: line-through;
+      }
+      #tasklist .near {
+        color: #ffe89a;
+      }
+      #location {
+        position: absolute;
+        bottom: 12px;
+        left: 50%;
+        transform: translateX(-50%);
+        text-align: center;
+        pointer-events: none;
+        max-width: 48%;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      #location b {
+        display: block;
+        font-size: 18px;
+        text-shadow: 0 2px 6px black;
+      }
+      #location span {
+        font-size: 11px;
+        color: #afc6d5;
+        text-shadow: 0 2px 4px black;
+      }
+      #controls {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+      #joystick {
+        position: absolute;
+        left: max(18px, env(safe-area-inset-left));
+        bottom: 18px;
+        width: 104px;
+        height: 104px;
+        border: 2px solid #b1c8d75c;
+        border-radius: 50%;
+        background: #0b263e6b;
+        pointer-events: auto;
+        touch-action: none;
+      }
+      #knob {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+        background: radial-gradient(circle at 35% 30%, #abc8d4, #51768b);
+        border: 2px solid #d5e7ee;
+        box-shadow: 0 3px 8px #0008;
+        pointer-events: none;
+      }
+      #actions {
+        position: absolute;
+        bottom: 15px;
+        right: max(15px, env(safe-area-inset-right));
+        display: grid;
+        grid-template-columns: repeat(3, 67px);
+        gap: 7px;
+        align-items: end;
+        pointer-events: auto;
+      }
+      #actions button {
+        height: 54px;
+        padding: 4px;
+        font-size: 10px;
+        background: #101e30d9;
+        border: 1px solid #8da6b6;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        box-shadow: 0 3px 8px #0006;
+      }
+      #actions button strong {
+        font-size: 20px;
+        line-height: 1;
+      }
+      #actions button.ready {
+        border-color: #f5e7ab;
+        background: #234657e8;
+      }
+      #actions button.red.ready {
+        background: #8c3b4be8;
+        border-color: #ffc1bf;
+      }
+      #notice {
+        position: absolute;
+        left: 50%;
+        top: 17%;
+        transform: translateX(-50%);
+        padding: 10px 16px;
+        border-radius: 10px;
+        background: #132b3deb;
+        border: 1px solid #88b5c3;
+        z-index: 4;
+        font-size: 13px;
+        text-align: center;
+        max-width: 65%;
+        pointer-events: none;
+      }
+      #rotate {
+        display: none;
+        position: absolute;
+        inset: 0;
+        z-index: 50;
+        background: #081522;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        text-align: center;
+        padding: 28px;
+      }
+      #rotate .phone {
+        font-size: 58px;
+        color: #8ee9dc;
+        transform: rotate(90deg);
+      }
+      .taskarea {
+        padding: 10px;
+        background: #0a1724;
+        border: 1px solid #3c6576;
+        border-radius: 10px;
+        margin: 12px 0;
+      }
+      .taskarea canvas {
+        width: 100%;
+        max-height: 220px;
+        object-fit: contain;
+        touch-action: none;
+        display: block;
+      }
+      .keys {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 7px;
+      }
+      .keys button {
+        padding: 8px;
+      }
+      .codeDisplay {
+        letter-spacing: 0.35em;
+        font: 700 26px monospace;
+        text-align: center;
+        color: #8ef7df;
+        margin: 7px;
+      }
+      .tiles {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 7px;
+      }
+      .tiles button {
+        min-height: 45px;
+      }
+      .wiregrid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px 45px;
+      }
+      .wiregrid button {
+        height: 38px;
+        border: 2px solid #c2d0db;
+        color: #fff;
+        text-shadow: 0 1px 3px #000;
+      }
+      .wiregrid .selected {
+        outline: 3px solid white;
+      }
+      .wiregrid .connected {
+        opacity: 0.45;
+      }
+      .chatlayout {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .chat {
+        height: clamp(80px, 26vh, 190px);
+        overflow: auto;
+        background: #091724;
+        border-radius: 8px;
+        padding: 8px;
+        font-size: 12px;
+        line-height: 1.5;
+      }
+      .chat div {
+        margin-bottom: 5px;
+      }
+      .chat b {
+        color: #9fe9e5;
+      }
+      .chatinput {
+        display: flex;
+        gap: 5px;
+        margin: 7px 0;
+      }
+      .chatinput input {
+        flex: 1;
+        width: 0;
+      }
+      .votegrid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 5px;
+      }
+      .votegrid button {
+        font-size: 11px;
+        padding: 7px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 0;
+      }
+      .dot {
+        display: inline-block;
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        flex: none;
+      }
+      .rolecard {
+        text-align: center;
+        padding: 10px;
+      }
+      .rolecard h2 {
+        font-size: 40px;
+      }
+      .redtext {
+        color: #ff8790;
+      }
+      .green {
+        color: #8defc4;
+      }
+      .mapcanvas {
+        width: 100%;
+        max-height: 55vh;
+        object-fit: contain;
+        background: #08101d;
+        border-radius: 8px;
+      }
+      .loading {
+        font-family: monospace;
+        color: #a7e7e1;
+      }
+      .settinglabel {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin: 9px 0;
+      }
+      .settinglabel input {
+        max-width: 55%;
+      }
+      @media (orientation: portrait) {
+        #home {
+          grid-template-columns: 1fr;
+          align-content: center;
+          padding: 24px;
+        }
+        .hero {
+          display: none;
+        }
+        .grid,
+        .chatlayout {
+          grid-template-columns: 1fr;
+        }
+        #game:not([hidden]) #rotate {
+          display: flex;
+        }
+        #game:not([hidden]) ~ .overlay {
+          z-index: 55;
+        }
+        .foot {
+          display: none;
+        }
+      }
+      @media (max-height: 440px) and (orientation: landscape) {
+        #home {
+          padding: 18px 35px;
+        }
+        .menu-buttons {
+          margin-top: 12px;
+          gap: 6px;
+        }
+        .menu-buttons button {
+          padding: 8px 12px;
+        }
+        .logo {
+          font-size: 58px;
+        }
+        .dialog {
+          padding: 12px 17px;
+        }
+        .dialog h2 {
+          font-size: 22px;
+        }
+        .grid {
+          gap: 7px 12px;
+        }
+        .field input,
+        .field select {
+          padding: 6px;
+        }
+        .endrow {
+          margin-top: 9px;
+        }
+        #joystick {
+          width: 92px;
+          height: 92px;
+        }
+        #actions {
+          grid-template-columns: repeat(3, 61px);
+        }
+        #actions button {
+          height: 47px;
+        }
+        #tasklist {
+          top: 64px;
+          font-size: 10px;
+          padding: 6px 8px;
+        }
+        .taskarea {
+          margin: 8px 0;
+          padding: 7px;
+        }
+        .taskarea canvas {
+          max-height: 155px;
+        }
+        .tiles button {
+          min-height: 34px;
+        }
+        .chat {
+          height: 100px;
+        }
+      }
+      @media (max-height: 440px) and (orientation: landscape) {
+        #home {
+          padding: 10px 32px;
+          gap: 12px;
+          align-items: center;
+        }
+        .logo {
+          font-size: 47px;
+          margin: 6px 0 9px;
+        }
+        .menu-buttons {
+          margin-top: 11px;
+          gap: 6px;
+        }
+        .menu-buttons button {
+          padding: 7px 12px;
+          min-height: 34px;
+        }
+        .hero {
+          padding-bottom: 18px;
+        }
+        .foot {
+          font-size: 9px;
+          bottom: 6px;
+        }
+        .eyebrow {
+          font-size: 10px;
+        }
+        #home p {
+          font-size: 13px;
+        }
+      }
+      @media (max-height: 340px) and (orientation: landscape) {
+        #home {
+          align-items: start;
+        }
+        .logo {
+          font-size: 38px;
+        }
+        .menu-buttons {
+          gap: 4px;
+        }
+        .foot,
+        .hero {
+          display: none;
+        }
+      }
+      #tasklist.comms {
+        color: #f9adab;
+      }
+      .dialog input[type="range"] {
+        accent-color: #83e5d7;
+      }
+      #splash {
+        position: absolute;
+        inset: 0;
+        z-index: 60;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: radial-gradient(circle, #2a0b12ee, #050914f5);
+        animation: fadein 0.2s;
+        pointer-events: none;
+      }
+      .splashbox {
+        text-align: center;
+        animation: pop 0.45s cubic-bezier(0.2, 1.6, 0.4, 1);
+      }
+      .splashbox h1 {
+        margin: 10px 0 4px;
+        font-size: clamp(30px, 7vw, 64px);
+        letter-spacing: 0.04em;
+        color: #ffe2e2;
+        text-shadow: 0 0 25px var(--c), 0 4px 0 #0008;
+      }
+      .splashbox p {
+        color: #cfe0ea;
+        margin: 0;
+      }
+      .splashicon {
+        width: 70px;
+        height: 70px;
+        margin: auto;
+        border-radius: 50%;
+        background: var(--c);
+        box-shadow: 0 0 0 8px #ffffff22, 0 0 50px var(--c);
+      }
+      @keyframes pop {
+        from { transform: scale(0.4); opacity: 0; }
+        to { transform: scale(1); opacity: 1; }
+      }
+      @keyframes fadein {
+        from { opacity: 0; }
+      }
+      #location.alarm b {
+        color: #ff9aa2;
+      }
+      #location.alarm span {
+        color: #ffd2d2;
+        font-weight: 800;
+        font-size: 13px;
+      }
+      .toggle {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 8px 0;
+        font-size: 13px;
+      }
+      .statgrid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        text-align: center;
+      }
+      .statgrid b {
+        display: block;
+        font-size: 24px;
+        color: #8defc4;
+      }
+      .statgrid small {
+        color: var(--muted);
+        font-size: 11px;
+      }
+      .endlist {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 4px 10px;
+        text-align: left;
+        margin: 10px 0;
+        font-size: 13px;
+      }
+      .endplayer {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        background: #0a1825;
+        border-radius: 7px;
+        padding: 4px 8px;
+      }
+      .endplayer small {
+        margin-left: auto;
+        color: var(--muted);
+        font-size: 10px;
+      }
+      .endplayer.isimp {
+        background: #3a1520;
+        color: #ffb6bd;
+      }
+      .sabgrid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+      .sabgrid button {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+      }
+      .sabgrid small {
+        font-weight: 400;
+        font-size: 11px;
+        opacity: 0.8;
+      }
+      .bigpress {
+        width: 100%;
+        min-height: 54px;
+        margin: 10px 0;
+        font-size: 18px;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      .handpad {
+        min-height: 90px;
+        font-size: 26px;
+        background: #3a1d25;
+        border-color: #f08b8b;
+      }
+      .handpad.on {
+        background: #7a2d38;
+        box-shadow: 0 0 25px #ff6f78;
+      }
+      .simon {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        max-width: 260px;
+        margin: auto;
+      }
+      .simon button {
+        height: 62px;
+        opacity: 0.45;
+        transition: opacity 0.1s, transform 0.1s;
+      }
+      .simon button.lit {
+        opacity: 1;
+        transform: scale(1.05);
+        box-shadow: 0 0 20px #fff8;
+      }
+      .sliderrow {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 10px 0;
+      }
+      .sliderrow .track {
+        position: relative;
+        flex: 1;
+      }
+      .sliderrow input {
+        width: 100%;
+        accent-color: #ffe49b;
+        height: 30px;
+      }
+      .sliderrow .mark {
+        position: absolute;
+        top: -4px;
+        width: 4px;
+        height: 38px;
+        margin-left: -2px;
+        background: #79edbc;
+        border-radius: 2px;
+        pointer-events: none;
+        box-shadow: 0 0 8px #79edbc;
+      }
+      .sliderrow.ok span {
+        color: #79edbc;
+      }
+      .meethead {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 10px;
+      }
+      .meethead h2 {
+        margin-bottom: 4px;
+      }
+      .timer {
+        text-align: center;
+        min-width: 54px;
+        background: #0a1825;
+        border-radius: 10px;
+        padding: 4px 8px;
+      }
+      .timer b {
+        display: block;
+        font-size: 22px;
+      }
+      .timer small {
+        font-size: 10px;
+        color: var(--muted);
+      }
+      .timer.hurry b {
+        color: #ff8b99;
+      }
+      .mbar {
+        width: 100%;
+        height: 5px;
+        margin: 0 0 8px;
+      }
+      .chat b {
+        margin-right: 5px;
+      }
+      .resgrid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0 12px;
+        max-height: 48vh;
+        overflow: auto;
+      }
+      .chat .mine {
+        background: #12324a;
+        border-radius: 6px;
+        padding: 2px 5px;
+      }
+      .chat b {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        margin-top: 6px;
+      }
+      .chips button {
+        font-size: 11px;
+        padding: 6px 9px;
+        border-radius: 14px;
+        font-weight: 600;
+      }
+      .votegrid button {
+        position: relative;
+        overflow: hidden;
+      }
+      .votegrid .vn {
+        flex: 1;
+        text-align: left;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .votegrid .voted {
+        color: #79edbc;
+        font-weight: 900;
+      }
+      .votegrid button.sel {
+        outline: 2px solid #ffe49b;
+        background: #3b3a22;
+      }
+      .votegrid button.myvote {
+        outline: 2px solid #79edbc;
+        opacity: 1;
+      }
+      .votegrid .confirm {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #ffe49bee;
+        color: #2b2610;
+        font-weight: 900;
+      }
+      .results .resrow {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin: 4px 0;
+        padding: 3px 6px;
+        border-radius: 6px;
+      }
+      .results .resrow b {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .results .resrow.out {
+        background: #4a1a25;
+      }
+      .voterdots {
+        display: flex;
+        gap: 3px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+      }
+      .ejectscreen {
+        text-align: center;
+        padding: 20px 0 10px;
+        overflow: hidden;
+      }
+      .ejectscreen .drift {
+        width: 46px;
+        height: 56px;
+        border-radius: 18px 18px 12px 12px;
+        background: var(--c);
+        margin: 0 auto 18px;
+        position: relative;
+        animation: drift 3.2s linear;
+        box-shadow: inset 10px -8px 0 #0003;
+      }
+      .ejectscreen .drift::after {
+        content: "";
+        position: absolute;
+        left: 14px;
+        top: 10px;
+        width: 26px;
+        height: 14px;
+        border-radius: 8px;
+        background: #9fe0ea;
+      }
+      @keyframes drift {
+        from { transform: translateX(-60vw) rotate(0); }
+        to { transform: translateX(60vw) rotate(720deg); }
+      }
+      @media (max-height: 440px) and (orientation: landscape) {
+        .chat {
+          height: 92px;
+        }
+        .chips button {
+          padding: 4px 7px;
+          font-size: 10px;
+        }
+        .meethead h2 {
+          font-size: 17px;
+        }
+        .votegrid button {
+          padding: 5px 7px;
+        }
+        .simon button {
+          height: 44px;
+        }
+        .handpad {
+          min-height: 64px;
+        }
+        .bigpress {
+          min-height: 44px;
+          margin: 6px 0;
+        }
+      }
+      .overlay.full {
+        padding: 0;
+      }
+      .dialog.full {
+        width: 100%;
+        height: 100%;
+        max-height: 100%;
+        border-radius: 0;
+        border: 0;
+        display: flex;
+        flex-direction: column;
+        padding: max(10px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+      }
+      .dialog.full .chatlayout {
+        flex: 1;
+        min-height: 0;
+        grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      }
+      .chatcol,
+      .votecol {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+      }
+      .votecol {
+        overflow: auto;
+      }
+      .dialog.full .chat {
+        flex: 1;
+        height: auto;
+        min-height: 60px;
+        font-size: 13px;
+      }
+      .mustvote {
+        background: #4a1a25;
+        color: #ffc2c8;
+        border-radius: 8px;
+        padding: 5px 8px;
+        font-size: 12px;
+        font-weight: 700;
+        margin-bottom: 6px;
+      }
+      /* Tablet / iPad: großer Laufstick */
+      @media (min-width: 900px) and (min-height: 600px) {
+        #joystick {
+          width: 190px;
+          height: 190px;
+          left: max(36px, env(safe-area-inset-left));
+          bottom: max(32px, env(safe-area-inset-bottom));
+          border-width: 3px;
+        }
+        #knob {
+          width: 78px;
+          height: 78px;
+          border-width: 3px;
+        }
+      }
+      .maphead {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 6px;
+      }
+      .maphead h2 {
+        margin: 0 !important;
+        font-size: 20px;
+      }
+      .maphead small {
+        flex: 1;
+      }
+      .mapbox {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .mapwrap {
+        position: relative;
+      }
+      .mapwrap .mapcanvas {
+        width: 100%;
+        height: 100%;
+        max-height: none;
+        display: block;
+      }
+      .mapbtn {
+        position: absolute;
+        transform: translate(-50%, -50%);
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border-radius: 50%;
+        font-size: 20px;
+        background: #6b1f2bdd;
+        border: 2px solid #ff9aa2;
+        box-shadow: 0 0 12px #ff5d6c88;
+      }
+      .mapbtn.door {
+        width: 36px;
+        height: 36px;
+        font-size: 17px;
+        background: #3b3320dd;
+        border-color: #e0b84a;
+        box-shadow: none;
+      }
+      .mapbtn.off {
+        opacity: 0.45;
+        filter: grayscale(0.7);
+      }
+      .mapbtn.shut {
+        opacity: 1;
+        filter: none;
+        background: #e0b84a;
+      }
+      .mapbtn[data-t]:not([data-t=""])::after {
+        content: attr(data-t);
+        position: absolute;
+        top: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: 10px;
+        white-space: nowrap;
+        background: #07131f;
+        padding: 1px 4px;
+        border-radius: 4px;
+        color: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <section id="menu" class="screen stars">
+      <canvas id="space"></canvas>
+      <div id="home">
+        <div>
+          <div class="eyebrow">ORION SYSTEMS / 07</div>
+          <h1 class="logo">DAS<br />SPIEL<span style="color: #77e9db">.</span></h1>
+          <p style="color: #b4cadb; margin: 0">Zehn Crewmitglieder. Verborgene Rollen.<br />Wem kannst du vertrauen?</p>
+          <div class="menu-buttons">
+            <button class="primary" id="play">SPIEL MIT BOTS <span>▶</span></button
+            ><button id="settings">EINSTELLUNGEN <span>⚙</span></button><button id="help">SPIELREGELN <span>?</span></button
+            ><button id="statsbtn">STATISTIK <span>★</span></button><button id="casinobtn" hidden>ZURÜCK INS CASINO <span>🎰</span></button>
+          </div>
+        </div>
+        <div class="hero">STATION ORION<br />SEKTOR 07 / TIEFER ORBIT</div>
+      </div>
+      <div class="foot">OFFLINE EDITION · ORIGINAL ART & MAP</div>
+    </section>
+    <section id="game" class="screen" hidden>
+      <canvas id="world"></canvas>
+      <div id="hud">
+        <div class="hudbox">
+          <div class="statusline" id="rolehud">CREW · AUFGABEN</div>
+          <div class="progress"><div id="bar"></div></div>
+          <small id="progresstext"></small>
+        </div>
+        <div class="row"><button id="mapbutton" title="Karte M">▧ Karte</button><button id="pause" title="Pause">⚙</button></div>
+      </div>
+      <div id="tasklist" class="hudbox"></div>
+      <div id="notice" hidden></div>
+      <div id="location"><b></b><span></span></div>
+      <div id="controls">
+        <div id="joystick"><div id="knob"></div></div>
+        <div id="actions">
+          <button id="use"><strong>⚡</strong><span>Benutzen</span></button
+          ><button id="report"><strong>!</strong><span>Melden</span></button
+          ><button id="ability" class="red"><strong>◆</strong><span>Töten</span></button
+          ><button id="sabotage" class="red"><strong>⏻</strong><span>Sabotage</span></button
+          ><button id="vent"><strong>▤</strong><span>Schacht</span></button
+          ><button id="shape"><strong>◈</strong><span>Gestalt</span></button>
+        </div>
+      </div>
+      <div id="rotate">
+        <div class="phone">▯</div>
+        <h2>Bitte quer drehen</h2>
+        <p>Das Spiel pausiert im Hochformat.</p>
+        <button id="rotatefs">Vollbild versuchen</button><button id="rotateback" style="margin-top: 12px">Hauptmenü</button>
+      </div>
+    </section>
+    <div id="overlay" class="overlay" hidden><div id="dialog" class="dialog"></div></div>
+    <div id="splash" hidden></div>
+    <script>
+      "use strict";
+      const $ = (s) => document.getElementById(s),
+        cv = $("world"),
+        ctx = cv.getContext("2d"),
+        sc = $("space"),
+        sg = sc.getContext("2d");
+      const TAU = Math.PI * 2,
+        clamp = (n, a, b) => Math.max(a, Math.min(b, n)),
+        rnd = (a) => a[Math.floor(Math.random() * a.length)],
+        shuffle = (a) => {
+          a = [...a];
+          for (let i = a.length - 1; i > 0; i--) {
+            let j = Math.floor(Math.random() * (i + 1));
+            [a[i], a[j]] = [a[j], a[i]];
+          }
+          return a;
+        },
+        dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y),
+        html = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+      const palette = [
+        "#46d8cb",
+        "#e87979",
+        "#85a5f0",
+        "#c58cf4",
+        "#eecb68",
+        "#e9965d",
+        "#84d58a",
+        "#ec92ba",
+        "#a8b7c8",
+        "#a88a6d",
+        "#f4f3e8",
+        "#5b83ae",
+      ];
+      const botNames = ["Alex", "Max", "Robin", "Sam", "Charlie", "Luca", "Ben", "Jamie", "Chris"];
+      let cfg = {
+        name: "Nick",
+        count: 2,
+        role: "random",
+        shape: true,
+        color: 0,
+        music: 35,
+        sfx: 50,
+        speed: 1,
+        taskCount: 5,
+        talk: 60,
+        level: 1,
+        arrows: true,
+        vibrate: true,
+      };
+      try {
+        Object.assign(cfg, JSON.parse(localStorage.getItem("orion-v4") || "{}"));
+      } catch {}
+      const save = () => {
+        try {
+          localStorage.setItem("orion-v4", JSON.stringify(cfg));
+        } catch {}
+      };
+      let stats = { games: 0, crewWins: 0, crewGames: 0, impWins: 0, impGames: 0, kills: 0, ejectedImps: 0, tasks: 0 };
+      try {
+        Object.assign(stats, JSON.parse(localStorage.getItem("orion-stats") || "{}"));
+      } catch {}
+      const saveStats = () => {
+        try {
+          localStorage.setItem("orion-stats", JSON.stringify(stats));
+        } catch {}
+      };
+      // Bot-Schlauheit: 0 leicht, 1 normal, 2 schwer
+      const LV = () => [
+        { see: 0.75, witnessKill: 0.22, susNeed: 2.2, report: 0.6, vote: 0.55 },
+        { see: 1, witnessKill: 0.13, susNeed: 1.5, report: 0.85, vote: 0.75 },
+        { see: 1.15, witnessKill: 0.05, susNeed: 1.1, report: 1, vote: 0.9 },
+      ][cfg.level] || { see: 1, witnessKill: 0.13, susNeed: 1.5, report: 0.85, vote: 0.75 };
+      function buzz(ms) {
+        if (cfg.vibrate) try { navigator.vibrate?.(ms); } catch {}
+      }
+      let phase = "menu",
+        players = [],
+        me = null,
+        bodies = [],
+        jobs = [],
+        time = 0,
+        keys = {},
+        joy = { x: 0, y: 0 },
+        sabotage = null,
+        sabCooldown = 0,
+        emergency = 1,
+        noticeUntil = 0,
+        camera = { x: 0, y: 0 },
+        last = 0,
+        scale = 1,
+        cw = 900,
+        ch = 500,
+        audio = null,
+        musicGain = null,
+        sfxGain = null,
+        musicOsc = [],
+        roundId = 0,
+        emergencyCool = 0,
+        flash = null,
+        eventsLog = [];
+      function audioInit() {
+        try {
+          if (!audio) {
+            audio = new (window.AudioContext || window.webkitAudioContext)();
+            musicGain = audio.createGain();
+            musicGain.connect(audio.destination);
+            sfxGain = audio.createGain();
+            sfxGain.connect(audio.destination);
+            [55, 82.41, 110.2].forEach((f, i) => {
+              let o = audio.createOscillator(),
+                v = audio.createGain();
+              o.type = i === 1 ? "triangle" : "sine";
+              o.frequency.value = f;
+              v.gain.value = 0.18 / (i + 1);
+              o.connect(v);
+              v.connect(musicGain);
+              o.start();
+              musicOsc.push(o);
+            });
+          }
+          audio.resume();
+          vol();
+        } catch {}
+      }
+      function vol() {
+        if (audio) {
+          musicGain.gain.setTargetAtTime((cfg.music / 100) * (phase === "menu" ? 0.023 : 0.012), audio.currentTime, 0.1);
+          sfxGain.gain.value = (cfg.sfx / 100) * 0.11;
+        }
+      }
+      function beep(f = 440, d = 0.12) {
+        if (!audio) return;
+        try {
+          let o = audio.createOscillator(),
+            v = audio.createGain();
+          o.type = "triangle";
+          o.frequency.value = f;
+          v.gain.setValueAtTime(0.8, audio.currentTime);
+          v.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + d);
+          o.connect(v);
+          v.connect(sfxGain);
+          o.start();
+          o.stop(audio.currentTime + d);
+        } catch {}
+      }
+      function modal(markup, full = false) {
+        $("dialog").innerHTML = markup;
+        $("dialog").classList.toggle("full", full);
+        $("overlay").classList.toggle("full", full);
+        $("overlay").hidden = false;
+        resetInput();
+      }
+      function close() {
+        $("overlay").hidden = true;
+        $("dialog").innerHTML = "";
+      }
+      function resetInput() {
+        keys = {};
+        joy = { x: 0, y: 0 };
+        $("knob").style.transform = "translate(-50%,-50%)";
+      }
+      function notify(text, secs = 2.5) {
+        $("notice").textContent = text;
+        $("notice").hidden = false;
+        noticeUntil = time + secs;
+      }
+      function fullscreen() {
+        try {
+          let promise = document.fullscreenElement ? Promise.resolve() : document.documentElement.requestFullscreen?.();
+          Promise.resolve(promise)
+            .then(() => screen.orientation?.lock?.("landscape"))
+            .catch(() => {});
+        } catch {}
+      }
+      function home() {
+        phase = "menu";
+        roundId++;
+        close();
+        $("menu").hidden = false;
+        $("game").hidden = true;
+        resetInput();
+        vol();
+      }
+      function settings(inGame = false) {
+        let prev = phase;
+        if (inGame) phase = "pause";
+        modal(
+          `<h2>Einstellungen</h2><div class="grid"><label class="field">Spielername<input id="sname" maxlength="18" value="${html(cfg.name)}"></label><label class="field">Bewegungstempo<select id="sspeed"><option value="0.85">Langsam</option><option value="1">Normal</option><option value="1.2">Schnell</option></select></label></div><div class="settinglabel"><span>Musik</span><input id="smusic" type="range" min="0" max="100" value="${cfg.music}"></div><div class="settinglabel"><span>Soundeffekte</span><input id="ssfx" type="range" min="0" max="100" value="${cfg.sfx}"></div><label class="toggle"><input id="sarrows" type="checkbox" ${cfg.arrows ? "checked" : ""}> Pfeile zu Aufgaben am Bildschirmrand</label><label class="toggle"><input id="svib" type="checkbox" ${cfg.vibrate ? "checked" : ""}> Vibration (Android)</label><div class="row"><button id="sfull">Vollbild</button>${inGame ? '<button id="quit" class="danger">Runde verlassen</button>' : ""}</div><div class="endrow"><small>Gespeichert auf diesem Gerät</small><button class="primary" id="sdone">Zurück</button></div>`,
+        );
+        $("sspeed").value = cfg.speed;
+        $("smusic").oninput = (e) => {
+          cfg.music = +e.target.value;
+          vol();
+        };
+        $("ssfx").oninput = (e) => {
+          cfg.sfx = +e.target.value;
+          beep(540);
+        };
+        $("sfull").onclick = fullscreen;
+        $("sdone").onclick = () => {
+          cfg.name = $("sname").value.trim() || "Spieler";
+          cfg.speed = +$("sspeed").value;
+          cfg.arrows = $("sarrows").checked;
+          cfg.vibrate = $("svib").checked;
+          save();
+          close();
+          phase = prev;
+          if (me && inGame) me.name = cfg.name;
+        };
+        if (inGame) $("quit").onclick = home;
+      }
+      function lobby() {
+        audioInit();
+        phase = "lobby";
+        modal(
+          `<div class="eyebrow">LOKALE LOBBY / 10 SPIELER</div><h2>Runde erstellen</h2><div class="grid"><label class="field">Dein Name<input id="lname" maxlength="18" value="${html(cfg.name)}"></label><label class="field">Impostors<select id="lcount"><option value="1">1 von 10</option><option value="2">2 von 10</option></select></label><label class="field">Deine Rolle<select id="lrole"><option value="random">Zufällig</option><option value="crew">Crew</option><option value="imp">Impostor</option></select></label><label class="field">Aufgaben pro Crewmitglied<select id="ltasks"><option value="3">3 · Kurz</option><option value="5">5 · Normal</option><option value="8">8 · Lang</option></select></label><label class="field">Bots<select id="llevel"><option value="0">Leicht · vergesslich</option><option value="1">Normal</option><option value="2">Schwer · aufmerksam</option></select></label><label class="field">Besprechungszeit<select id="ltalk"><option value="45">45 Sekunden</option><option value="60">60 Sekunden</option><option value="90">90 Sekunden</option></select></label></div><label class="toggle"><input id="lshape" type="checkbox" ${cfg.shape ? "checked" : ""}> Gestaltwandler erlauben</label><div class="row" id="colors"></div><div class="endrow"><button id="lcancel">Zurück</button><button class="primary" id="launch">STARTEN ▶</button></div>`,
+        );
+        $("lcount").value = cfg.count;
+        $("lrole").value = cfg.role;
+        $("ltasks").value = cfg.taskCount;
+        $("llevel").value = cfg.level;
+        $("ltalk").value = cfg.talk;
+        palette.forEach((c, i) => {
+          let b = document.createElement("button");
+          b.className = "swatch" + (i === cfg.color ? " selected" : "");
+          b.style.background = c;
+          b.title = "Farbe " + (i + 1);
+          b.onclick = () => {
+            cfg.color = i;
+            [...$("colors").children].forEach((n, j) => n.classList.toggle("selected", j === i));
+          };
+          $("colors").append(b);
+        });
+        $("lcancel").onclick = home;
+        $("launch").onclick = () => {
+          cfg.name = $("lname").value.trim() || "Spieler";
+          cfg.count = +$("lcount").value;
+          cfg.role = $("lrole").value;
+          cfg.shape = $("lshape").checked;
+          cfg.taskCount = +$("ltasks").value;
+          cfg.level = +$("llevel").value;
+          cfg.talk = +$("ltalk").value;
+          save();
+          if (matchMedia("(pointer:coarse)").matches) fullscreen();
+          start();
+        };
+      }
+      $("play").onclick = lobby;
+      $("settings").onclick = () => {
+        audioInit();
+        settings();
+      };
+      $("help").onclick = () => {
+        modal(
+          '<h2>Wie funktioniert DAS SPIEL?</h2><p><b>Crew:</b> Erledige deine Aufgaben (gelbe Pfeile zeigen den Weg), beobachte die anderen, melde gefundene Crewmitglieder und stimme in Besprechungen ab. Die Crew gewinnt, wenn alle Aufgaben fertig sind oder alle Impostors rausgewählt wurden.</p><p><b>Impostor:</b> Täusche die Crew, töte Crewmitglieder, reise durch Schächte und störe die Station. Über die <b>Karte</b> (oder den Sabotage-Knopf) startest du Sabotagen und schließt in jedem Raum die <b>Türen</b> für 10 Sekunden. <b>Reaktor-Alarm:</b> Wird er nicht rechtzeitig an beiden Stellen (Reaktor + Maschinenraum) gestoppt, gewinnen die Impostors.</p><p><b>Besprechung:</b> Tippe auf einen Namen und dann eine Schnellfrage – oder schreib selbst. Zum Abstimmen zweimal auf einen Namen tippen. Wer bei Ablauf der Zeit nicht abgestimmt hat, überspringt. Mit „Wo lag die Leiche?“ erfährst du den Fundort.</p><p><b>Notfallknopf</b> (Kantine): einmal pro Runde, nicht während einer Störung. Bei einem Notfall-Meeting <b>muss</b> jeder jemanden wählen – Überspringen geht nicht.</p><p><b>Schächte</b> führen nur in die benachbarten Räume.</p><p>Tastatur: WASD / Pfeile · E Benutzen · R Melden · F Töten · Q Sabotage-Karte · V Schacht · M Karte · Esc Pause</p><button id="hclose">Zurück</button>',
+        );
+        $("hclose").onclick = close;
+      };
+      if (/dildilyne\.casino\/orion/i.test(location.pathname)) {
+        $("casinobtn").hidden = false;
+        $("casinobtn").onclick = () => (location.href = new URL("../", location.href).href);
+      }
+      $("statsbtn").onclick = () => {
+        let pct = (a, b) => (b ? Math.round((a / b) * 100) + " %" : "–");
+        modal(
+          `<h2>Statistik</h2><div class="taskarea statgrid"><div><b>${stats.games}</b><small>Runden</small></div><div><b>${stats.crewWins}/${stats.crewGames}</b><small>Crew-Siege · ${pct(stats.crewWins, stats.crewGames)}</small></div><div><b>${stats.impWins}/${stats.impGames}</b><small>Impostor-Siege · ${pct(stats.impWins, stats.impGames)}</small></div><div><b>${stats.tasks}</b><small>Aufgaben erledigt</small></div><div><b>${stats.kills}</b><small>Kills als Impostor</small></div><div><b>${stats.ejectedImps}</b><small>Impostors rausgewählt</small></div></div><div class="endrow"><button id="sreset" class="danger">Zurücksetzen</button><button class="primary" id="sclose">Zurück</button></div>`,
+        );
+        $("sclose").onclick = close;
+        $("sreset").onclick = () => {
+          if (!$("sreset").dataset.sure) {
+            $("sreset").dataset.sure = 1;
+            $("sreset").textContent = "Wirklich löschen?";
+            return;
+          }
+          for (let k in stats) stats[k] = 0;
+          saveStats();
+          close();
+        };
+      };
+      $("pause").onclick = () => {
+        if (phase === "play") settings(true);
+      };
+      $("rotatefs").onclick = fullscreen;
+      $("rotateback").onclick = home;
+      // Station geometry: one authoritative collision grid, independent of decorative pixels.
+      // Station Orion – Form eines Raumschiffs: Triebwerke links, Brücke (Navigation) als Bug rechts.
+      const T = 32,
+        NX = 98,
+        NY = 60,
+        W = NX * T,
+        H = NY * T,
+        grid = new Uint8Array(NX * NY),
+        closedCells = new Uint8Array(NX * NY),
+        I = (x, y) => y * NX + x;
+      // [Name, x, y, w, h, Farbe, Zusatzflächen, abgeschrägte Ecken]
+      const roomDefs = [
+        ["Klassenraum", 26, 5, 15, 11, "#5a5475"],
+        ["Kantine", 30, 22, 24, 16, "#566e78"],
+        ["Medizin", 46, 5, 12, 11, "#6f8a92"],
+        ["Forschung", 63, 7, 15, 12, "#4e6e62", [], 2],
+        ["Elektrik", 30, 44, 14, 12, "#4a4d5c"],
+        ["Zentrale", 60, 23, 14, 14, "#3f5a80", [], 3],
+        ["Sicherheit", 20, 26, 7, 8, "#4c5058"],
+        ["Navigation", 80, 25, 12, 10, "#33476a", [[92, 27, 3, 6]], 0],
+        ["Reaktor", 3, 22, 14, 16, "#5e4c5a", [], 4],
+        ["Maschinenraum", 6, 6, 14, 12, "#5b5a5f", [[2, 9, 4, 6]]],
+        ["Lager", 6, 42, 16, 13, "#6a5f4c", [[22, 48, 4, 7]]],
+        ["Kommunikation", 52, 44, 14, 11, "#40656e"],
+      ];
+      const roomNames = roomDefs.map((d) => d[0]);
+      const rooms = roomDefs.map(([name, x, y, w, h, color, ext = [], cut = 0], i) => ({ i, name, x, y, w, h, color, ext, cut }));
+      function fill(x, y, w, h, v = 1) {
+        for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (i >= 0 && i < NX && j >= 0 && j < NY) grid[I(i, j)] = v;
+      }
+      rooms.forEach((r) => {
+        fill(r.x, r.y, r.w, r.h);
+        for (let e of r.ext) fill(...e);
+        // abgeschrägte Ecken (Achteck-Räume)
+        for (let k = 0; k < r.cut; k++) {
+          let n = r.cut - k;
+          fill(r.x, r.y + k, n, 1, 0);
+          fill(r.x + r.w - n, r.y + k, n, 1, 0);
+          fill(r.x, r.y + r.h - 1 - k, n, 1, 0);
+          fill(r.x + r.w - n, r.y + r.h - 1 - k, n, 1, 0);
+        }
+      });
+      // Gänge
+      [
+        [17, 29, 63, 2], // Hauptgang (Rückgrat des Schiffs)
+        [9, 18, 2, 4], // Maschinenraum – Reaktor
+        [9, 38, 2, 4], // Reaktor – Lager
+        [20, 11, 6, 2], // Maschinenraum – Klassenraum
+        [41, 9, 5, 2], // Klassenraum – Medizin
+        [58, 11, 5, 2], // Medizin – Forschung
+        [33, 16, 2, 6], // Klassenraum – Kantine
+        [51, 16, 2, 6], // Medizin – Kantine
+        [69, 19, 2, 4], // Forschung – Zentrale
+        [26, 49, 4, 2], // Lager – Elektrik
+        [44, 49, 8, 2], // Elektrik – Kommunikation
+        [36, 38, 2, 6], // Kantine – Elektrik
+        [52, 38, 2, 6], // Kantine – Kommunikation
+        [64, 37, 2, 7], // Kommunikation – Zentrale
+      ].forEach((c) => fill(...c));
+      const props = [];
+      function prop(r, kind, x, y, w, h) {
+        props.push({ r: r.i, kind, x: (r.x + x) * T, y: (r.y + y) * T, w: w * T, h: h * T });
+      }
+      const layout = [
+        // 0 Klassenraum: Tafel, Bankreihen, Beamer
+        [["board", 2, 0.1, 11, 0.7], ["projector", 12.6, 1.4, 1.8, 1], ...[1.5, 5.5, 9.5].flatMap((x) => [["desk", x, 3.2, 2.4, 1.1], ["desk", x, 6.2, 2.4, 1.1]]), ["locker", 13.5, 8.2, 1.3, 2.2], ["plant", 0.3, 0.3, 1.1, 1.1]],
+        // 1 Kantine: Notfallknopf in der Mitte, vier Tische, Küche, Kühlschrank, Automat
+        [["emergency", 10.2, 4.6, 3.6, 2.4], ["table", 6.5, 1.6, 4, 2.2], ["table", 13.5, 1.6, 4, 2.2], ["table", 9, 11.4, 4, 2.2], ["table", 15.5, 11.4, 4, 2.2], ["fridge", 0.2, 1.2, 1.6, 2.6], ["kitchen", 20, 13.6, 3.6, 2.1], ["vending", 0.2, 12.5, 1.5, 2.5], ["plant", 22.6, 0.3, 1.1, 1.1]],
+        // 2 Medizin: Betten, Medizinschrank, Scanner
+        [["bed", 0.8, 1.4, 2.2, 2.6], ["bed", 0.8, 5.7, 2.2, 2.6], ["bed", 9, 1.4, 2.2, 2.6], ["med", 4.5, 0.2, 3.2, 1.3], ["cabinet", 9.4, 8.4, 2, 2]],
+        // 3 Forschung: Laborbänke, Tanks, Pflanzen
+        [["lab", 2, 1, 4, 1.8], ["lab", 9.5, 1, 4, 1.8], ["tank", 2, 8.3, 2, 2], ["tank", 11.2, 8.3, 2, 2], ["plant", 6.7, 0.3, 1.2, 1.2], ["plant", 12.8, 4.5, 1.1, 1.1]],
+        // 4 Elektrik: Verteilerkästen, Kabel
+        [["power", 1, 0.8, 4.2, 1.5], ["power", 8.5, 0.8, 4.2, 1.5], ["cabinet", 1, 9, 2.2, 2], ["cables", 9, 9, 3, 2], ["cabinet", 12.2, 3.5, 1.5, 2]],
+        // 5 Zentrale: Holotisch, Konsolen
+        [["console", 3, 0.6, 4, 1.6], ["console", 11, 2, 2.3, 1.6], ["holotable", 5.4, 9.4, 4.5, 2.2], ["locker", 12, 10.8, 1.3, 2]],
+        // 6 Sicherheit: Monitorwand, Pult
+        [["monitors", 0.4, 0.2, 6.2, 1.3], ["desk", 0.5, 6.5, 4, 1.1]],
+        // 7 Navigation: Steuerpulte, Pilotensitz
+        [["console", 1, 0.6, 4, 1.5], ["console", 6.5, 0.6, 4, 1.5], ["console", 1, 7.8, 4, 1.5], ["pilot", 8.4, 4.2, 1.6, 1.6]],
+        // 8 Reaktor: Kern, Kühltanks, Steuerung
+        [["reactor", 4.9, 5.2, 4.2, 4.4], ["tank", 1.4, 4.4, 1.8, 2.6], ["tank", 10.8, 4.4, 1.8, 2.6], ["power", 0.6, 11, 3, 1.4]],
+        // 9 Maschinenraum: zwei große Triebwerke, Konsole
+        [["engine", 0.6, 0.8, 4.4, 3], ["engine", 0.6, 7.6, 4.4, 3], ["console", 8.8, 0.7, 3.6, 1.5], ["crate", 11.2, 9.2, 2.2, 2]],
+        // 10 Lager: Kisten
+        [["crate", 6.5, 1, 3, 2.3], ["crate", 11.5, 1, 3.4, 2.5], ["crate", 1, 7.8, 3, 2.4], ["crate", 7.5, 6, 2.5, 2.5], ["crate", 12, 8.5, 3, 2.3], ["crate", 1, 1.6, 1.8, 1.8]],
+        // 11 Kommunikation: Satellitenschüssel, Server
+        [["dish", 4.8, 3.8, 4.2, 3.6], ["console", 3, 0.6, 4, 1.5], ["console", 8, 0.6, 3, 1.5], ["servers", 10.6, 7.8, 2.8, 2]],
+      ];
+      layout.forEach((list, i) => list.forEach(([kind, x, y, w, h]) => prop(rooms[i], kind, x, y, w, h)));
+      const R = 10;
+      function floorAt(x, y) {
+        let i = Math.floor(x / T),
+          j = Math.floor(y / T);
+        return i >= 0 && i < NX && j >= 0 && j < NY && grid[I(i, j)] === 1 && !closedCells[I(i, j)];
+      }
+      function gridAt(x, y) {
+        let i = Math.floor(x / T),
+          j = Math.floor(y / T);
+        return i >= 0 && i < NX && j >= 0 && j < NY && grid[I(i, j)] === 1;
+      }
+      function free(x, y, rad = R) {
+        for (let dx of [-rad, 0, rad]) for (let dy of [-rad, 0, rad]) if (!floorAt(x + dx, y + dy)) return false;
+        return !props.some((p) => x > p.x - rad && x < p.x + p.w + rad && y > p.y - rad && y < p.y + p.h + rad);
+      }
+      const center = (i) => ({ x: ((i % NX) + 0.5) * T, y: (Math.floor(i / NX) + 0.5) * T });
+      const walk = grid.map((v, i) => {
+        let p = center(i);
+        return v && free(p.x, p.y) ? 1 : 0;
+      });
+      let navcells = [];
+      walk.forEach((v, i) => {
+        if (v) navcells.push(i);
+      });
+      function nearest(x, y) {
+        let best = -1,
+          d = Infinity;
+        let cx = Math.floor(x / T),
+          cy = Math.floor(y / T);
+        for (let k = 0; k <= 6; k++) {
+          for (let j = cy - k; j <= cy + k; j++)
+            for (let i = cx - k; i <= cx + k; i++) {
+              if (i < 0 || j < 0 || i >= NX || j >= NY || !walk[I(i, j)]) continue;
+              let p = center(I(i, j)),
+                n = (p.x - x) ** 2 + (p.y - y) ** 2;
+              if (n < d) {
+                best = I(i, j);
+                d = n;
+              }
+            }
+          if (best >= 0 && k * T > Math.sqrt(d) + T) return best;
+        }
+        if (best >= 0) return best;
+        for (let i of navcells) {
+          let p = center(i),
+            n = (p.x - x) ** 2 + (p.y - y) ** 2;
+          if (n < d) {
+            best = i;
+            d = n;
+          }
+        }
+        return best;
+      }
+      function visible(a, b, max = 240) {
+        let d = dist(a, b);
+        if (d > max) return false;
+        for (let f = 8; f < d; f += 8) {
+          let x = a.x + ((b.x - a.x) * f) / d,
+            y = a.y + ((b.y - a.y) * f) / d;
+          if (!floorAt(x, y)) return false;
+        }
+        return true;
+      }
+      function path(a, b) {
+        let s = nearest(a.x, a.y),
+          e = nearest(b.x, b.y);
+        if (s < 0 || e < 0) return [];
+        let prev = new Int32Array(grid.length).fill(-1),
+          q = [s];
+        prev[s] = s;
+        for (let k = 0; k < q.length; k++) {
+          let i = q[k];
+          if (i === e) break;
+          for (let n of [i % NX ? i - 1 : -1, i % NX < NX - 1 ? i + 1 : -1, i - NX, i + NX])
+            if (n >= 0 && n < walk.length && walk[n] && prev[n] === -1) {
+              let A = center(i),
+                B = center(n);
+              if (!free((A.x + B.x) / 2, (A.y + B.y) / 2)) continue;
+              prev[n] = i;
+              q.push(n);
+            }
+        }
+        if (prev[e] === -1) return [];
+        let out = [center(e)];
+        for (let i = e; i !== s; ) {
+          i = prev[i];
+          out.push(center(i));
+        }
+        return out.reverse();
+      }
+      function point(r, x, y) {
+        return center(nearest((r.x + x) * T, (r.y + y) * T));
+      }
+      const inRect = (a, x, y, w, h) => a.x >= x * T && a.x < (x + w) * T && a.y >= y * T && a.y < (y + h) * T;
+      const roomOf = (a) => rooms.find((r) => inRect(a, r.x, r.y, r.w, r.h) || r.ext.some((e) => inRect(a, ...e)));
+      function roomAt(a) {
+        return roomOf(a)?.name || "Korridor";
+      }
+      const rc = (r) => point(r, r.w / 2, r.h / 2 + 0.5);
+      const definitions = [
+        ["Tafel reinigen", 0, "wipe", 7.5, 1.4],
+        ["Beamer verbinden", 0, "code", 12, 2.9],
+        ["Kabel verbinden", 4, "wire", 10.5, 8.2],
+        ["Daten übertragen", 5, "upload", 5, 2.8],
+        ["Flugroute planen", 7, "route", 3, 2.7],
+        ["Proben sortieren", 3, "sort", 4, 3.4],
+        ["Filter reinigen", 8, "wipe", 7, 11.5],
+        ["Lager inventarisieren", 10, "sort", 13, 4.4],
+        ["Müll entsorgen", 1, "hold", 21.8, 12.8],
+        ["Medizin-Scan", 2, "scan", 6, 5.2],
+        ["Reaktor hochfahren", 8, "simon", 10.5, 11.6],
+        ["Spannung kalibrieren", 4, "timing", 3, 2.9],
+        ["Schilde ausrichten", 5, "slider", 12, 4.4],
+        ["Kameras neu starten", 6, "simon", 3.5, 2.1],
+        ["Kurs stabilisieren", 7, "slider", 8.5, 2.7],
+        ["Motor ausrichten", 9, "timing", 6.4, 5.6],
+        ["Frequenz einstellen", 11, "slider", 5, 2.6],
+        ["Proben analysieren", 3, "scan", 7.5, 6.5],
+      ];
+      const stations = definitions.map(([name, r, type, x, y], id) => ({ id, name, room: r, type, ...point(rooms[r], x, y) }));
+      // Schächte: nur zu benachbarten Räumen verbunden
+      const ventSpots = { 9: [11.8, 9.2], 8: [11.6, 13], 10: [14.2, 11.5], 6: [5.8, 6.4], 0: [1.2, 9.6], 2: [10.6, 6], 3: [13, 6], 7: [10.6, 8.4], 5: [1.6, 11.6], 4: [6.5, 10.6], 11: [1.6, 9.4] };
+      const vents = Object.entries(ventSpots).map(([i, [x, y]]) => ({ room: +i, ...point(rooms[+i], x, y) }));
+      const ventLinks = [[9, 8], [8, 10], [8, 6], [6, 0], [0, 2], [2, 3], [3, 7], [7, 5], [5, 11], [11, 4], [4, 10]];
+      const ventNeighbours = (v) => ventLinks.filter((l) => l.includes(v.room)).map((l) => vents.find((x) => x.room === (l[0] === v.room ? l[1] : l[0])));
+      const emergencyPoint = point(rooms[1], 12, 7.8),
+        repairPoints = {
+          light: [point(rooms[4], 12.6, 6.2)],
+          signal: [point(rooms[11], 11.5, 5.4)],
+          reactor: [point(rooms[8], 2.4, 9.6), point(rooms[9], 10.6, 4.2)],
+        },
+        sabNames = { light: "Licht", signal: "Kommunikation", reactor: "REAKTOR" };
+      const sabPoints = () => (sabotage ? sabotage.points.filter((q) => !q.done) : []);
+      // Türen: Gangfelder direkt vor jedem Raum
+      const tileRoom = (x, y) => rooms.findIndex((r) => (x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h) || r.ext.some(([ex, ey, ew, eh]) => x >= ex && x < ex + ew && y >= ey && y < ey + eh));
+      const doors = rooms.map((r) => ({ room: r.i, cells: [], until: 0, cool: 0 }));
+      for (let y = 0; y < NY; y++)
+        for (let x = 0; x < NX; x++) {
+          if (!grid[I(x, y)] || tileRoom(x, y) >= 0) continue;
+          for (let [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+            let k = tileRoom(x + dx, y + dy);
+            if (k >= 0 && grid[I(x + dx, y + dy)] && !doors[k].cells.includes(I(x, y))) doors[k].cells.push(I(x, y));
+          }
+        }
+      const DOOR_TIME = 10,
+        DOOR_COOL = 30;
+      function closeDoors(k, byBot = false) {
+        let d = doors[k];
+        if (!d || d.cool > time || !d.cells.length) return false;
+        d.until = time + DOOR_TIME;
+        d.cool = time + DOOR_COOL;
+        for (let c of d.cells) closedCells[c] = 1;
+        if (me && visible(me, rc(rooms[k]), 400)) beep(110, 0.25);
+        if (!byBot && me?.imp) notify("Türen: " + rooms[k].name + " für " + DOOR_TIME + "s zu", 2);
+        return true;
+      }
+      function updateDoors() {
+        for (let d of doors)
+          if (d.until && d.until <= time) {
+            d.until = 0;
+            for (let c of d.cells) if (!doors.some((o) => o !== d && o.until && o.cells.includes(c))) closedCells[c] = 0;
+          }
+      }
+      function openAllDoors() {
+        for (let d of doors) d.until = 0;
+        closedCells.fill(0);
+      }
+      function startSabotage(type) {
+        sabotage = { type, t: type === "reactor" ? 45 : 60, age: 0, points: repairPoints[type].map((q) => ({ ...q, done: false })) };
+        sabCooldown = 50;
+        let msg = { light: "Lichtstörung! Reparatur in der Elektrik", signal: "Kommunikation gestört! Reparatur in Kommunikation", reactor: "REAKTOR-ALARM! Stoppen in Reaktor UND Maschinenraum" }[type];
+        notify(msg, 4);
+        beep(140, 0.3);
+        buzz(type === "reactor" ? [200, 100, 200] : 120);
+        for (let b of players) if (!b.imp && b.alive && b !== me) b.react = 2 + Math.random() * 6 / LV().see;
+      }
+      function fixPoint(q) {
+        if (!sabotage || q.done) return;
+        q.done = true;
+        if (sabotage.points.every((x) => x.done)) {
+          sabotage = null;
+          notify("Stationsstörung behoben");
+          beep(660);
+        } else notify("Ein Teil gestoppt – der zweite fehlt noch!", 3);
+      }
+      // Original procedural pixel-art environment; rendered once into a background atlas.
+      const art = document.createElement("canvas");
+      art.width = W;
+      art.height = H;
+      const a = art.getContext("2d");
+      const rect = (c, x, y, w, h, col) => {
+          c.fillStyle = col;
+          c.fillRect(x, y, w, h);
+        },
+        rr = (c, x, y, w, h, r, col, stroke) => {
+          c.beginPath();
+          c.roundRect(x, y, w, h, Math.min(r, w / 2, h / 2));
+          if (col) {
+            c.fillStyle = col;
+            c.fill();
+          }
+          if (stroke) {
+            c.strokeStyle = stroke;
+            c.lineWidth = 2;
+            c.stroke();
+          }
+        },
+        line = (c, x, y, X, Y, col, width = 1) => {
+          c.strokeStyle = col;
+          c.lineWidth = width;
+          c.beginPath();
+          c.moveTo(x, y);
+          c.lineTo(X, Y);
+          c.stroke();
+        },
+        text = (c, s, x, y, color, size = 12) => {
+          c.font = `700 ${size}px monospace`;
+          c.fillStyle = color;
+          c.textAlign = "center";
+          c.fillText(s, x, y);
+        };
+      function circle(c, x, y, r, col, stroke) {
+        c.beginPath();
+        c.arc(x, y, r, 0, TAU);
+        c.fillStyle = col;
+        c.fill();
+        if (stroke) {
+          c.lineWidth = 2;
+          c.strokeStyle = stroke;
+          c.stroke();
+        }
+      }
+      function hash(x, y) {
+        return ((((x * 92837111) ^ (y * 689287499)) >>> 0) % 997) / 997;
+      }
+      rect(a, 0, 0, W, H, "#080e19");
+      // Sterne um das Schiff
+      for (let i = 0; i < 700; i++) circle(a, hash(i, 3) * W, hash(i, 4) * H, hash(i, 5) > 0.93 ? 1.6 : 0.8, `rgba(200,225,255,${0.15 + hash(i, 7) * 0.5})`);
+      // Rumpf-Silhouette
+      for (let y = 0; y < NY; y++)
+        for (let x = 0; x < NX; x++) {
+          if (grid[I(x, y)]) continue;
+          let near = 0;
+          for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) if (grid[I(clamp(x + i, 0, NX - 1), clamp(y + j, 0, NY - 1))]) near = 1;
+          if (near) rect(a, x * T, y * T, T, T, "#141f2c");
+        }
+      // eigener Bodenbelag je Raum
+      function floorTile(r, x, y, X, Y) {
+        let lx = x - r.x,
+          ly = y - r.y,
+          n = r.name,
+          base = r.color;
+        if (n === "Kantine") base = (lx + ly) % 2 ? "#5d7884" : "#4e6670";
+        if (n === "Klassenraum") base = hash(x, y) > 0.5 ? "#5a5475" : "#565071";
+        rect(a, X, Y, T, T, base);
+        if (n === "Klassenraum") {
+          if ((lx + ly) % 4 === 0) rect(a, X + 14, Y + 14, 4, 4, "#6b6489");
+          return;
+        }
+        if (n === "Kantine") return;
+        rect(a, X + 1, Y + 1, T - 2, T - 2, hash(x, y) > 0.5 ? "#ffffff08" : "#0000000c");
+        let grout = n === "Medizin" ? "#93aab088" : "#26394480";
+        line(a, X, Y, X + T, Y, grout);
+        line(a, X, Y, X, Y + T, grout);
+        if (n === "Elektrik" || n === "Maschinenraum") {
+          for (let k = 6; k < T; k += 8) line(a, X + 3, Y + k, X + T - 3, Y + k, "#2a2d3a");
+          if (n === "Maschinenraum") for (let [cx, cy] of [[4, 4], [T - 4, 4], [4, T - 4], [T - 4, T - 4]]) circle(a, X + cx, Y + cy, 1.6, "#8b8c93");
+        }
+        if (n === "Lager" && (ly === 5 || lx === 5)) rect(a, X, Y + (ly === 5 ? 14 : 0), ly === 5 ? T : 4, ly === 5 ? 4 : T, "#d9b84a88");
+        if (n === "Forschung" && (lx + ly) % 3 === 0) rect(a, X + 3, Y + 3, 3, 3, "#9fe3b84d");
+        if (n === "Sicherheit" || n === "Navigation") if ((lx * 7 + ly) % 5 === 0) rect(a, X + 12, Y + 12, 8, 8, "#6c8fc022");
+      }
+      for (let y = 0; y < NY; y++)
+        for (let x = 0; x < NX; x++)
+          if (grid[I(x, y)]) {
+            let r = roomOf({ x: (x + 0.5) * T, y: (y + 0.5) * T }),
+              X = x * T,
+              Y = y * T;
+            if (r) floorTile(r, x, y, X, Y);
+            else {
+              rect(a, X, Y, T, T, "#465563");
+              rect(a, X + 1, Y + 1, T - 2, T - 2, hash(x, y) > 0.5 ? "#ffffff08" : "#0000000c");
+              line(a, X, Y, X + T, Y, "#26394480");
+              line(a, X, Y, X, Y + T, "#26394480");
+              if ((x + y) % 4 === 0) rect(a, X + 13, Y + 10, 5, 12, "#9bafb355");
+            }
+            for (let [dx, dy] of [
+              [0, -1],
+              [0, 1],
+              [-1, 0],
+              [1, 0],
+            ])
+              if (x + dx < 0 || x + dx >= NX || y + dy < 0 || y + dy >= NY || !grid[I(x + dx, y + dy)]) {
+                if (dy === -1) {
+                  rect(a, X, Y - 11, T, 13, "#172a3a");
+                  rect(a, X, Y - 11, T, 3, "#6b8795");
+                  rect(a, X + 2, Y - 5, T - 4, 2, "#acc4ca38");
+                }
+                if (dy === 1) {
+                  rect(a, X, Y + T - 3, T, 10, "#182a38");
+                  rect(a, X, Y + T - 3, T, 3, "#8ba4ab");
+                }
+                if (dx === -1) {
+                  rect(a, X - 7, Y, 9, T, "#172a3a");
+                  rect(a, X - 7, Y, 2, T, "#7c98a2");
+                }
+                if (dx === 1) {
+                  rect(a, X + T - 2, Y, 9, T, "#172a3a");
+                  rect(a, X + T + 5, Y, 2, T, "#7c98a2");
+                }
+              }
+          }
+      // Raum-Details
+      {
+        let R8 = rooms[8],
+          cx = (R8.x + 7) * T,
+          cy = (R8.y + 7.4) * T;
+        // Warnstreifen und Leuchtringe im Reaktor
+        for (let k = 0; k < 3; k++) {
+          a.strokeStyle = `rgba(170,240,140,${0.25 - k * 0.07})`;
+          a.lineWidth = 3;
+          a.beginPath();
+          a.arc(cx, cy, 120 + k * 45, 0, TAU);
+          a.stroke();
+        }
+        let M = rooms[2];
+        rect(a, (M.x + 5.5) * T, (M.y + 7.6) * T, T, T * 2.4, "#c94f5a88");
+        rect(a, (M.x + 4.8) * T, (M.y + 8.3) * T, T * 2.4, T, "#c94f5a88");
+        let Z = rooms[5],
+          zx = (Z.x + 7) * T,
+          zy = (Z.y + 6.5) * T;
+        for (let k = 1; k < 4; k++) {
+          a.strokeStyle = "#8fc6ff22";
+          a.lineWidth = 2;
+          a.beginPath();
+          a.arc(zx, zy, k * 60, 0, TAU);
+          a.stroke();
+        }
+        for (let i = 0; i < 30; i++) circle(a, zx + (hash(i, 31) - 0.5) * 360, zy + (hash(i, 32) - 0.5) * 300, 2, "#bfe3ff55");
+        // Fenster am Bug (Navigation)
+        let N = rooms[7];
+        for (let i = 0; i < 4; i++) {
+          rr(a, (N.x + 1 + i * 2.8) * T, (N.y - 0.32) * T, T * 1.8, 9, 4, "#0a1830", "#9ec9ff");
+          rr(a, (N.x + 1 + i * 2.8) * T, (N.y + N.h) * T + 2, T * 1.8, 9, 4, "#0a1830", "#9ec9ff");
+        }
+        rr(a, 95 * T - 4, 28 * T, 10, T * 4, 4, "#0a1830", "#9ec9ff");
+        // Triebwerksflammen hinter dem Maschinenraum
+        for (let k = 0; k < 3; k++) {
+          let g = a.createRadialGradient(2 * T, 12 * T, 4, 2 * T, 12 * T, 90 - k * 20);
+          g.addColorStop(0, "#fff3c0cc");
+          g.addColorStop(0.4, "#ff9a4a88");
+          g.addColorStop(1, "#ff5a2a00");
+          a.fillStyle = g;
+          a.fillRect(-1 * T, 8 * T, 4 * T, 8 * T);
+        }
+        // Kommunikation: Antennen-Muster
+        let K = rooms[11];
+        for (let k = 1; k < 4; k++) {
+          a.strokeStyle = "#8ff0e922";
+          a.lineWidth = 2;
+          a.beginPath();
+          a.arc((K.x + 6.9) * T, (K.y + 5.6) * T, 40 + k * 40, Math.PI * 1.1, Math.PI * 1.9);
+          a.stroke();
+        }
+      }
+      for (let r of rooms) {
+        let X = r.x * T,
+          Y = r.y * T;
+        text(a, r.name.toUpperCase(), X + (r.w * T) / 2, Y + r.h * T - 13, "#d5e3ea99", 12);
+        for (let i = 0; i < 3; i++) {
+          rect(a, X + (r.cut + 0.4) * T + i * 20, Y - 8, 12, 3, i === 1 ? "#e4be78" : "#6ce0d4");
+        }
+      }
+      function drawProp(p) {
+        let { x, y, w, h, kind } = p;
+        if (kind === "plant") {
+          circle(a, x + w / 2 + 3, y + h / 2 + 5, w / 2, "#0006");
+          rr(a, x + w * 0.25, y + h * 0.5, w * 0.5, h * 0.45, 4, "#9a6b4a", "#5a3a28");
+          for (let k = 0; k < 6; k++) circle(a, x + w / 2 + Math.cos(k) * w * 0.22, y + h * 0.38 + Math.sin(k * 2) * h * 0.15, w * 0.2, k % 2 ? "#4fa36a" : "#6cc483");
+          return;
+        }
+        if (kind === "dish") {
+          circle(a, x + w / 2 + 4, y + h / 2 + 6, Math.min(w, h) / 2, "#0006");
+          circle(a, x + w / 2, y + h / 2, Math.min(w, h) / 2 - 2, "#b9c8cf", "#57707a");
+          circle(a, x + w / 2, y + h / 2, Math.min(w, h) / 2 - 16, "#d9e4e8", "#8aa1aa");
+          for (let k = 0; k < 3; k++) line(a, x + w / 2, y + h / 2, x + w / 2 + Math.cos(k * 2.1) * (w / 2 - 6), y + h / 2 + Math.sin(k * 2.1) * (h / 2 - 6), "#6b8189", 2);
+          circle(a, x + w / 2, y + h / 2, 7, "#e7646d", "#7a2b33");
+          return;
+        }
+        rr(a, x + 3, y + 6, w + 3, h + 4, 6, "#0006");
+        rr(a, x, y, w, h, 5, "#182c39", "#12202c");
+        rr(a, x + 3, y + 3, w - 6, h - 9, 4, "#667b83");
+        rect(a, x + 5, y + h - 9, w - 10, 5, "#293c47");
+        const screen = (X, Y, A, B) => {
+          rr(a, X, Y, A, B, 3, "#102b3c", "#0a1c29");
+          rect(a, X + 3, Y + 3, A - 6, B - 6, "#377b87");
+          for (let k = 0; k < 3; k++)
+            rect(a, X + 6, Y + 7 + k * 4, Math.max(3, (A - 12) * (k % 2 ? 0.5 : 0.8)), 2, k === 1 ? "#e6ce86" : "#88ebd9");
+        };
+        if (kind === "board") {
+          rr(a, x + 3, y + 2, w - 6, h - 4, 2, "#164e46", "#c3cbad");
+          for (let k = 0; k < 7; k++) rect(a, x + 14 + k * 27, y + 6, 10, 2, "#b3d5c0");
+          return;
+        }
+        if (kind === "desk") {
+          rect(a, x + 4, y + 3, w - 8, h - 12, "#9b8070");
+          rect(a, x + 8, y + 7, 15, 12, "#d7c8a9");
+          line(a, x + 11, y + 10, x + 20, y + 10, "#837d76");
+          rect(a, x + w - 17, y + 6, 9, 14, "#536a83");
+          return;
+        }
+        if (kind === "table" || kind === "emergency" || kind === "holotable") {
+          rr(a, x + 4, y + 3, w - 8, h - 8, kind === "table" ? 16 : 10, kind === "table" ? "#6c939b" : "#426e7e", "#a6c8c8");
+          if (kind === "emergency") {
+            circle(a, x + w / 2, y + h / 2 - 2, 18, "#243845", "#bed2d3");
+            circle(a, x + w / 2, y + h / 2 - 4, 11, "#e5676a", "#f7a6a2");
+            text(a, "SOS", x + w / 2, y + h / 2 + 27, "#cde9e9", 10);
+          } else if (kind === "holotable") {
+            circle(a, x + w / 2, y + h / 2, 20, "#1b5367", "#87ecdc");
+            line(a, x + w / 2 - 16, y + h / 2, x + w / 2 + 16, y + h / 2, "#86dddc");
+            line(a, x + w / 2, y + h / 2 - 16, x + w / 2, y + h / 2 + 16, "#86dddc");
+          } else {
+            for (let k = 0; k < 3; k++) {
+              rect(a, x + 14 + (k * (w - 28)) / 3, y + 11, 13, 9, "#b0c1b7");
+              rect(a, x + 14 + (k * (w - 28)) / 3, y + h - 21, 11, 8, "#385d65");
+            }
+          }
+          return;
+        }
+        if (kind === "bed") {
+          rr(a, x + 5, y + 5, w - 10, h - 10, 5, "#93b7b7");
+          rr(a, x + 9, y + 8, w - 18, 18, 4, "#e3ece1");
+          rect(a, x + 9, y + 29, w - 18, h - 40, "#56868d");
+          return;
+        }
+        if (["reactor", "tank", "engine"].includes(kind)) {
+          rr(a, x + 8, y + 6, w - 16, h - 13, 12, "#293d53", "#9aa8ad");
+          let col = kind === "reactor" ? "#bce991" : "#5ec4cf";
+          rr(a, x + 13, y + 12, w - 26, h - 25, 10, col, "#203746");
+          for (let k = 0; k < 4; k++) rect(a, x + 10, y + 12 + (k * (h - 22)) / 4, w - 20, 5, "#2c5060aa");
+          return;
+        }
+        if (["fridge", "locker", "cabinet", "crate"].includes(kind)) {
+          rect(a, x + 5, y + 5, w - 10, h - 12, kind === "crate" ? "#a49372" : "#8c9fa7");
+          rect(a, x + 9, y + 9, w - 18, h - 20, kind === "crate" ? "#776b59" : "#566e7b");
+          line(a, x + w / 2, y + 7, x + w / 2, y + h - 8, "#263c4b", 2);
+          rect(a, x + w / 2 + 5, y + h / 2 - 3, 4, 10, "#dfd2ad");
+          if (kind === "crate") {
+            line(a, x + 8, y + 8, x + w - 8, y + h - 10, "#bda889", 3);
+            line(a, x + w - 8, y + 8, x + 8, y + h - 10, "#bda889", 3);
+          }
+          return;
+        }
+        if (kind === "vending") {
+          rect(a, x + 5, y + 5, w - 10, h - 12, "#b0444f");
+          for (let k = 0; k < 4; k++) for (let j = 0; j < 2; j++) rect(a, x + 9 + j * (w / 2 - 8), y + 10 + k * (h / 6), w / 2 - 12, h / 8, ["#f0c77c", "#9fe3b8", "#83d9ec", "#ec92ba"][(k + j) % 4]);
+          return;
+        }
+        if (kind === "kitchen") {
+          rect(a, x + 4, y + 4, w - 8, h - 12, "#c8cfd2");
+          for (let k = 0; k < 3; k++) circle(a, x + 18 + k * 30, y + h / 2 - 4, 9, "#3a4248", "#8a959b");
+          return;
+        }
+        if (kind === "servers") {
+          for (let k = 0; k < 3; k++) {
+            rect(a, x + 4 + k * (w / 3), y + 4, w / 3 - 6, h - 12, "#1c2a36");
+            for (let j = 0; j < 5; j++) rect(a, x + 8 + k * (w / 3), y + 9 + j * 9, 6, 3, j % 2 ? "#79edbc" : "#f0c77c");
+          }
+          return;
+        }
+        if (kind === "monitors") {
+          for (let k = 0; k < 5; k++) {
+            rr(a, x + 6 + k * (w / 5), y + 4, w / 5 - 8, h - 14, 3, "#102b3c", "#0a1c29");
+            rect(a, x + 9 + k * (w / 5), y + 7, w / 5 - 14, h - 20, ["#377b87", "#3f6b5a", "#4a5f8a", "#377b87", "#6b4a5a"][k]);
+            circle(a, x + 14 + k * (w / 5), y + 12, 2, "#ff7b7b");
+          }
+          return;
+        }
+        if (kind === "pilot") {
+          circle(a, x + w / 2, y + h / 2, w / 2 - 4, "#2c3c4a", "#8fa3ad");
+          circle(a, x + w / 2, y + h / 2, w / 2 - 12, "#476070");
+          return;
+        }
+        if (kind === "lab") {
+          screen(x + 6, y + 5, w * 0.42, h * 0.55);
+          for (let k = 0; k < 4; k++) {
+            circle(a, x + w * 0.63 + k * 8, y + h * 0.45, 4, ["#b6e2a2", "#83d9ec", "#dca2f4", "#f2d18a"][k]);
+            rect(a, x + w * 0.63 + k * 8 - 2, y + h * 0.45 - 8, 4, 6, "#d0e7e1");
+          }
+          return;
+        }
+        screen(x + 6, y + 5, w - 12, h * 0.52);
+        for (let k = 0; k < 5; k++) rect(a, x + 8 + k * 9, y + h - 18, 5, 5, k === 2 ? "#f0c77c" : "#94d0c4");
+      }
+      props.forEach(drawProp);
+      for (let v of vents) {
+        rr(a, v.x - 12, v.y - 10, 24, 20, 3, "#202e39", "#9eabb0");
+        for (let k = 0; k < 5; k++) rect(a, v.x - 9, v.y - 7 + k * 3, 18, 1, "#768b92");
+      }
+      for (let st of stations) {
+        if (st.type === "scan") {
+          circle(a, st.x, st.y + 4, 17, "#1d4252", "#7fe3da");
+          circle(a, st.x, st.y + 4, 10, "#2f7f86", "#a9f3ea");
+        } else if (definitions[st.id] && st.id >= 8) {
+          rr(a, st.x - 11, st.y - 22, 22, 14, 3, "#102b3c", "#9fc3cc");
+          rect(a, st.x - 7, st.y - 18, 14, 2, "#88ebd9");
+          rect(a, st.x - 7, st.y - 14, 9, 2, "#e6ce86");
+        }
+      }
+      for (let q of repairPoints.reactor) {
+        rr(a, q.x - 13, q.y - 24, 26, 18, 4, "#3a1d25", "#f08b8b");
+        circle(a, q.x, q.y - 15, 5, "#f06a6a");
+      }
+      // Space title illustration, not a screenshot or copied game art.
+      function drawSpace() {
+        let w = sc.clientWidth,
+          h = sc.clientHeight;
+        if (!w || !h) return;
+        sc.width = w * 1.5;
+        sc.height = h * 1.5;
+        sg.setTransform(1.5, 0, 0, 1.5, 0, 0);
+        let bg = sg.createLinearGradient(0, 0, w, h);
+        bg.addColorStop(0, "#050813");
+        bg.addColorStop(1, "#14223e");
+        rect(sg, 0, 0, w, h, bg);
+        for (let i = 0; i < 210; i++) {
+          let x = hash(i, 8) * w,
+            y = hash(i, 21) * h,
+            r = hash(i, 9) > 0.94 ? 1.7 : 0.6;
+          circle(sg, x, y, r, `rgba(202,230,255,${0.15 + hash(i, 6) * 0.7})`);
+        }
+        let X = w * 0.77,
+          Y = h * 0.66,
+          P = Math.min(w, h) * 0.42,
+          gr = sg.createRadialGradient(X - P * 0.45, Y - P * 0.4, 2, X, Y, P);
+        gr.addColorStop(0, "#95dce0");
+        gr.addColorStop(0.4, "#346d91");
+        gr.addColorStop(0.82, "#1f365b");
+        gr.addColorStop(1, "#071522");
+        circle(sg, X, Y, P, gr, "#699eb0");
+        sg.save();
+        sg.beginPath();
+        sg.arc(X, Y, P, 0, TAU);
+        sg.clip();
+        for (let i = 0; i < 14; i++) {
+          sg.strokeStyle = "#c8e3dd14";
+          sg.lineWidth = 4 + hash(i, 11) * 18;
+          sg.beginPath();
+          sg.ellipse(X, Y + P * (hash(i, 1) - 0.5), P * 1.2, P * 0.18, -0.3, 0, TAU);
+          sg.stroke();
+        }
+        sg.restore();
+        sg.save();
+        sg.translate(w * 0.76, h * 0.36);
+        sg.rotate(-0.25);
+        let u = Math.min(w, h) / 420;
+        sg.scale(u, u);
+        for (let d of [-1, 1]) {
+          rr(sg, d === -1 ? -165 : 42, -18, 123, 36, 3, "#314963", "#8bc2cc");
+          for (let j = 0; j < 5; j++)
+            for (let k = 0; k < 2; k++) rect(sg, (d === -1 ? -160 : 47) + j * 23, -14 + k * 15, 20, 12, "#416c94");
+          rect(sg, d === -1 ? -55 : 23, -5, 32, 10, "#9aabb7");
+        }
+        rr(sg, -43, -45, 86, 90, 16, "#738e9f", "#c3d6dd");
+        rr(sg, -28, -30, 56, 60, 8, "#243d50", "#aac6cc");
+        circle(sg, 0, 0, 19, "#4ba9ac", "#c3f5e6");
+        rr(sg, -11, -68, 22, 25, 4, "#536e80", "#acc7d0");
+        rr(sg, -11, 44, 22, 25, 4, "#536e80", "#acc7d0");
+        sg.restore();
+      }
+      window.addEventListener("resize", () => {
+        resize();
+        drawSpace();
+      });
+      function resize() {
+        let r = cv.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        let d = Math.min(devicePixelRatio || 1, 2);
+        cv.width = Math.round(r.width * d);
+        cv.height = Math.round(r.height * d);
+        cw = cv.width;
+        ch = cv.height;
+        scale = ch / 450;
+      }
+      drawSpace();
+      // Game simulation, roles, observations and navigation.
+      const personality = [
+        "analytisch",
+        "direkt",
+        "vorsichtig",
+        "gesprächig",
+        "skeptisch",
+        "freundlich",
+        "ruhig",
+        "neugierig",
+        "entspannt",
+      ];
+      const near = (a, b, d) => dist(a, b) < d && visible(a, b, d + 1);
+      const ART = { Klassenraum: "im", Reaktor: "im", Maschinenraum: "im", Lager: "im", Korridor: "im" };
+      const inR = (r) => (ART[r] || "in der") + " " + r;
+      function start() {
+        roundId++;
+        time = 0;
+        last = 0;
+        sabotage = null;
+        sabCooldown = 10;
+        openAllDoors();
+        doors.forEach((d) => (d.cool = 0));
+        emergency = 1;
+        emergencyCool = 15;
+        flash = null;
+        bodies = [];
+        players = [];
+        noticeUntil = 0;
+        $("notice").hidden = true;
+        $("tasklist").style.visibility = "visible";
+        let impIds = shuffle(Array.from({ length: 10 }, (_, i) => i)).slice(0, cfg.count);
+        if (cfg.role === "crew" && impIds.includes(0))
+          impIds[impIds.indexOf(0)] = rnd(Array.from({ length: 9 }, (_, i) => i + 1).filter((i) => !impIds.includes(i)));
+        if (cfg.role === "imp" && !impIds.includes(0)) impIds[0] = 0;
+        let colors = [palette[cfg.color], ...shuffle(palette.filter((_, i) => i !== cfg.color)).slice(0, 9)],
+          names = [cfg.name, ...botNames];
+        let spawn = navcells
+          .map(center)
+          .filter((p) => roomAt(p) === "Kantine" && dist(p, emergencyPoint) < 155)
+          .sort((a, b) => dist(a, emergencyPoint) - dist(b, emergencyPoint));
+        let assignments = Array.from({ length: 10 }, () => shuffle(stations.map((s) => s.id)).slice(0, cfg.taskCount));
+        for (let i = 0; i < 10; i++) {
+          let p = spawn[i * 2] || spawn[i] || emergencyPoint;
+          players.push({
+            id: i,
+            name: names[i],
+            color: colors[i],
+            x: p.x,
+            y: p.y,
+            imp: impIds.includes(i),
+            alive: true,
+            dir: 1,
+            angle: 0,
+            walk: false,
+            frame: 0,
+            route: [],
+            goal: null,
+            wait: i * 0.23,
+            cool: 15 + Math.random() * 12,
+            shift: 0,
+            shiftColor: null,
+            shiftName: null,
+            shiftId: null,
+            tasks: assignments[i],
+            done: new Set(),
+            seen: [],
+            visits: [],
+            lastRoom: "Kantine",
+            lastTask: null,
+            sus: {},
+            personality: personality[i - 1] || "Spieler",
+            observe: 0,
+            decide: 0,
+            ghost: false,
+            emerg: 1,
+            react: 0,
+            trust: {},
+          });
+        }
+        me = players[0];
+        jobs = me.tasks.map((id) => ({ ...stations[id], done: false }));
+        $("menu").hidden = true;
+        $("game").hidden = false;
+        phase = "intro";
+        resize();
+        camera.x = me.x;
+        camera.y = me.y;
+        vol();
+        refresh();
+        modal(
+          `<div class="rolecard"><div class="eyebrow">DEINE GEHEIME ROLLE</div><h2 class="${me.imp ? "redtext" : "green"}">${me.imp ? "IMPOSTOR" : "CREW"}</h2><p>${me.imp ? "Täusche die Crew und nutze deine Rollenfähigkeiten." : "Erledige deine Aufgaben. Finde heraus, wem du trauen kannst."}</p>${
+            me.imp
+              ? `<p>Team: ${html(
+                  players
+                    .filter((p) => p.imp && p !== me)
+                    .map((p) => p.name)
+                    .join(", ") || "Nur du",
+                )}</p>`
+              : ""
+          }<button id="begin" class="primary">RUNDE BEGINNEN</button></div>`,
+        );
+        $("begin").onclick = () => {
+          phase = "play";
+          close();
+          notify(me.imp ? "Töte Crewmitglieder, ohne gesehen zu werden. Sabotage & Türen über die Karte!" : "Folge den gelben Pfeilen zu deinen Aufgaben", 3.5);
+          beep(540);
+        };
+      }
+      function totalProgress() {
+        let crew = players.filter((p) => !p.imp);
+        return { done: crew.reduce((n, p) => n + p.done.size, 0), all: crew.reduce((n, p) => n + p.tasks.length, 0) };
+      }
+      function refresh() {
+        if (!me) return;
+        let p = totalProgress();
+        $("bar").style.width = `${(p.done / p.all) * 100 || 0}%`;
+        $("progresstext").textContent = `${p.done} / ${p.all} Aufgaben`;
+        $("rolehud").textContent =
+          (me.alive ? (me.imp ? "IMPOSTOR" : "CREW") : "BEOBACHTER") + " · " + players.filter((p) => p.alive).length + " AKTIV";
+        $("tasklist").innerHTML = me.imp
+          ? `<b>Impostor</b>${players.filter((p) => p.imp && p !== me).map((p) => `<br><span class="dot" style="background:${p.color}"></span> ${html(p.name)}${p.alive ? "" : " ✝"}`).join("")}<br>● Töten · Schächte · Sabotage &amp; Türen (Karte)<br>● Reaktor-Alarm = Sieg, wenn nicht gestoppt`
+          : `<b>Deine Aufgaben</b>${jobs.map((j) => `<div class="${j.done ? "done" : ""}">${j.done ? "✓" : "○"} ${html(j.name)} <small>· ${html(rooms[j.room].name)}</small></div>`).join("")}`;
+        if (!me.alive && !me.imp)
+          $("tasklist").insertAdjacentHTML("beforeend", "<small>Als Beobachter kannst du Aufgaben abschließen.</small>");
+        for (let id of ["ability", "vent", "shape"]) $(id).hidden = !me.imp || !me.alive || (id === "shape" && !cfg.shape);
+        $("sabotage").hidden = !me.imp;
+        $("report").hidden = !me.alive;
+        $("use").hidden = me.imp && !me.alive;
+      }
+      function stepMove(p, dx, dy) {
+        let ox = p.x,
+          oy = p.y;
+        if (!free(p.x, p.y) && gridAt(p.x + dx, p.y + dy)) {
+          // in einer Tür eingeklemmt: herauslaufen erlauben
+          p.x += dx;
+          p.y += dy;
+        } else {
+          if (free(p.x + dx, p.y)) p.x += dx;
+          if (free(p.x, p.y + dy)) p.y += dy;
+        }
+        p.walk = dist(p, { x: ox, y: oy }) > 0.01;
+        if (p.walk) {
+          if (Math.abs(dx) > 0.03) p.dir = Math.sign(dx);
+          p.angle = Math.atan2(dy, dx);
+        }
+        return p.walk;
+      }
+      function remember(b, other) {
+        let disguised = other.shift > 0 && other.shiftId !== null && !b.imp,
+          identity = disguised ? other.shiftId : other.id,
+          name = disguised ? other.shiftName : other.name;
+        let existing = b.seen.find((s) => s.id === identity && time - s.t < 8 && s.room === roomAt(other));
+        if (existing) {
+          existing.t = time;
+          return;
+        }
+        b.seen.push({ id: identity, name, room: roomAt(other), t: time });
+        if (b.seen.length > 30) b.seen.shift();
+      }
+      function setGoal(b, target, type, id) {
+        b.goal = { target, type, id };
+        b.route = path(b, target);
+        if (!b.route.length) b.route = [target];
+      }
+      const running = () => ["play", "task", "map"].includes(phase);
+      function nextBotGoal(b) {
+        if (!b.alive && b.imp) return;
+        let todo = b.tasks.filter((id) => !b.done.has(id));
+        if (sabotage && !b.imp && b.alive && b.react <= 0) {
+          let open = sabPoints();
+          // Beim Reaktor verteilen sich die Bots auf beide Stellen
+          let pick = open.sort((x, y) => dist(b, x) - dist(b, y))[sabotage.type === "reactor" && b.id % 2 && open.length > 1 ? 1 : 0];
+          if (pick && Math.random() < (sabotage.type === "reactor" ? 0.95 : 0.7)) {
+            setGoal(b, pick, "repair");
+            return;
+          }
+        }
+        if (b.imp && b.alive && b.cool <= 0) {
+          // Opfer: möglichst allein stehende Crewmitglieder
+          let possible = players
+            .filter((p) => p.alive && !p.imp && dist(b, p) < 650)
+            .map((p) => ({ p, crowd: players.filter((o) => o !== p && o.alive && !o.imp && dist(o, p) < 220).length }))
+            .sort((x, y) => x.crowd - y.crowd || dist(b, x.p) - dist(b, y.p));
+          let target = possible[0];
+          if (target && Math.random() < (target.crowd ? 0.35 : 0.8)) {
+            setGoal(b, { x: target.p.x, y: target.p.y }, "hunt", target.p.id);
+            return;
+          }
+        }
+        if (todo.length) {
+          let id = rnd(todo);
+          setGoal(b, stations[id], b.imp ? "fake" : "task", id);
+        } else {
+          let r = rnd(rooms);
+          setGoal(b, rc(r), "wander");
+        }
+      }
+      function arrive(b) {
+        let goal = b.goal;
+        b.goal = null;
+        b.route = [];
+        if (!goal) return;
+        if (goal.type === "task" && !b.imp) {
+          b.pending = goal.id;
+          b.wait = stations[goal.id].type === "scan" ? 6 : 3 + Math.random() * 4;
+          return;
+        }
+        if (goal.type === "fake") {
+          b.lastTask = { id: goal.id, t: time };
+          b.done.add(goal.id);
+          b.wait = 2 + Math.random() * 3;
+          return;
+        }
+        if (goal.type === "repair" && sabotage) {
+          let q = sabotage.points.find((x) => !x.done && near(b, x, 48));
+          if (q) {
+            b.fixing = q;
+            b.wait = sabotage.type === "reactor" ? 3 : 2.5 + Math.random() * 2;
+            return;
+          }
+        }
+        if (goal.type === "emergency" && b.alive && near(b, emergencyPoint, 60) && b.emerg > 0 && emergencyCool <= 0 && !sabotage) {
+          b.emerg--;
+          meeting("Notfallbesprechung von " + b.name, null, b);
+          return;
+        }
+        b.wait = 0.4 + Math.random() * 2;
+      }
+      function witnessSee(w, actor, kind, extra = {}) {
+        let suspect = actor.shift > 0 && actor.shiftId !== null ? actor.shiftId : actor.id;
+        w.sus[suspect] = (w.sus[suspect] || 0) + (kind === "kill" ? 9 : 6);
+        w.witness = { id: suspect, t: time, room: roomAt(actor), kind, ...extra };
+      }
+      function eliminate(target, actor) {
+        if (!target.alive || target.imp) return;
+        target.alive = false;
+        target.ghost = true;
+        target.route = [];
+        target.goal = null;
+        target.pending = undefined;
+        target.fixing = null;
+        target.wait = 0;
+        let body = {
+          id: target.id,
+          name: target.name,
+          color: target.color,
+          x: target.x,
+          y: target.y,
+          t: time,
+          room: roomAt(target),
+          reported: false,
+        };
+        bodies.push(body);
+        flash = { x: target.x, y: target.y, t: time, color: "#ff5d6c" };
+        for (let w of players)
+          if (w.alive && !w.imp && w !== actor && w !== target && w !== me && visible(w, target, 165 * LV().see) && visible(w, actor, 165 * LV().see)) {
+            witnessSee(w, actor, "kill", { target: target.name });
+            // Zeuge läuft sofort zur Leiche und meldet
+            setGoal(w, { x: body.x, y: body.y }, "body");
+            w.wait = 0.3;
+          }
+        if (actor === me) {
+          stats.kills++;
+          saveStats();
+          me.x = target.x;
+          me.y = target.y;
+          buzz(60);
+        }
+        if (target === me) {
+          if (phase === "task" || phase === "map") {
+            phase = "play";
+            close();
+          }
+          resetInput();
+          splash("DU WURDEST GETÖTET", "Als Geist kannst du durch Wände schweben" + (me.imp ? "." : " und Aufgaben weiter erledigen."), actor.shift > 0 && actor.shiftColor ? actor.shiftColor : actor.color, 2.6);
+          beep(180, 0.4);
+          buzz([100, 60, 220]);
+        } else if (actor !== me && visible(me, target, 300) && me.alive) beep(210, 0.15);
+        actor.cool = actor === me ? 25 : [32, 25, 21][cfg.level] || 25;
+        // Impostor-Bots verschwinden nach dem Töten gern in einem Schacht
+        if (actor !== me && Math.random() < 0.45) {
+          let v = vents.filter((x) => dist(x, actor) < 230).sort((x, y) => dist(actor, x) - dist(actor, y))[0];
+          if (v) {
+            actor.ventPlan = v;
+            setGoal(actor, v, "vent");
+          }
+        }
+        refresh();
+        checkWin();
+      }
+      function doVent(p, from, to) {
+        for (let w of players)
+          if (w.alive && !w.imp && w !== p && w !== me && visible(w, from, 190 * LV().see) && Math.random() < 0.85 * LV().see)
+            witnessSee(w, p, "vent");
+        p.x = to.x;
+        p.y = to.y;
+        p.route = [];
+        p.goal = null;
+      }
+      function updateBot(b, dt) {
+        if (!b.alive && b.imp) return;
+        b.cool = Math.max(0, b.cool - dt);
+        b.shift = Math.max(0, b.shift - dt);
+        b.react = Math.max(0, b.react - dt);
+        b.observe -= dt;
+        let room = roomAt(b);
+        if (room !== b.lastRoom) {
+          b.visits.push({ room, t: time });
+          if (b.visits.length > 20) b.visits.shift();
+          b.lastRoom = room;
+        }
+        if (b.observe <= 0 && b.alive) {
+          b.observe = 0.65 + Math.random() * 0.5;
+          if (b.imp && b.cool <= 0 && Math.random() < 0.05) {
+            let k = roomOf(b)?.i,
+              victims = k === undefined ? [] : players.filter((p) => p.alive && !p.imp && roomOf(p)?.i === k);
+            if (victims.length === 1 && dist(b, victims[0]) < 260) closeDoors(k, true);
+          }
+          if (b.imp && !sabotage && sabCooldown <= 0 && time > 35 && Math.random() < 0.009) {
+            startSabotage(rnd(["light", "light", "signal", "reactor"]));
+          }
+          let view = (sabotage?.type === "light" && !b.imp ? 120 : 220) * LV().see;
+          for (let p of players) if (p !== b && p.alive && visible(b, p, view)) remember(b, p);
+          if (!b.imp) {
+            let body = bodies.find((q) => !q.reported && near(b, q, b.goal?.type === "body" ? 60 : 44 * LV().see + 10) && time - q.t > 1.5);
+            if (body && (b.goal?.type === "body" || Math.random() < LV().report)) {
+              body.reported = true;
+              meeting(b.name + " hat " + body.name + " gefunden", body, b);
+              return;
+            }
+            // Notfallknopf nur bei starkem Verdacht
+            if (b.emerg > 0 && time > 30 && emergencyCool <= 0 && !sabotage && b.goal?.type !== "emergency" && b.goal?.type !== "body") {
+              let top = Math.max(0, ...players.filter((o) => o !== b && o.alive).map((o) => b.sus[o.id] || 0));
+              if (top >= 8 && Math.random() < 0.3) {
+                setGoal(b, emergencyPoint, "emergency");
+                b.wait = 0;
+              }
+            }
+            if (sabotage && b.react <= 0 && b.goal?.type !== "repair" && b.goal?.type !== "body" && !b.fixing && Math.random() < 0.35) {
+              b.route = [];
+              b.goal = null;
+              b.wait = 0;
+              b.pending = undefined;
+            }
+          } else if (b.cool <= 0) {
+            let target = players.filter((p) => p.alive && !p.imp && near(b, p, 38)).sort((a, c) => dist(b, a) - dist(b, c))[0];
+            if (target) {
+              let witnesses = players.filter((p) => p.alive && !p.imp && p !== target && visible(p, target, 150));
+              if (!witnesses.length || Math.random() < LV().witnessKill) {
+                eliminate(target, b);
+                return;
+              }
+            }
+          }
+        }
+        if (b.wait > 0) {
+          b.wait -= dt;
+          b.walk = false;
+          if (b.wait <= 0 && b.fixing) {
+            fixPoint(b.fixing);
+            b.fixing = null;
+          }
+          if (b.wait <= 0 && b.pending !== undefined) {
+            let id = b.pending;
+            b.pending = undefined;
+            b.done.add(id);
+            b.lastTask = { id, t: time };
+            // Sichtbarer Scan entlastet
+            if (stations[id].type === "scan" && b.alive)
+              for (let w of players) if (w !== b && w.alive && !w.imp && visible(w, b, 200)) w.sus[b.id] = Math.min(0, w.sus[b.id] || 0) - 4;
+            refresh();
+            checkWin();
+          }
+          return;
+        }
+        if (!b.route.length) {
+          if (b.goal?.type === "vent" && b.ventPlan && near(b, b.ventPlan, 40)) {
+            let to = rnd(ventNeighbours(b.ventPlan));
+            doVent(b, b.ventPlan, to);
+            b.ventPlan = null;
+            b.wait = 0.5;
+            return;
+          }
+          if (b.goal) arrive(b);
+          else nextBotGoal(b);
+          return;
+        }
+        let q = b.route[0],
+          d = dist(b, q),
+          speed = (b.imp ? 110 : 103) * (b.alive ? 1 : 0.9) * dt;
+        if (d <= speed) {
+          if (free(q.x, q.y)) {
+            b.x = q.x;
+            b.y = q.y;
+          }
+          b.route.shift();
+          b.walk = true;
+        } else {
+          let moved = stepMove(b, ((q.x - b.x) * speed) / d, ((q.y - b.y) * speed) / d);
+          if (!moved) {
+            b.route = [];
+            b.goal = null;
+            b.wait = 0.4;
+          }
+        }
+        if (b.walk) b.frame += dt * 13;
+      }
+      function checkWin() {
+        if (!running()) return;
+        let live = players.filter((p) => p.alive),
+          imp = live.filter((p) => p.imp).length,
+          pr = totalProgress();
+        if (imp === 0) endRound(false, "Alle Impostors wurden enttarnt.");
+        else if (imp >= live.length - imp) endRound(true, "Die Impostors haben die Kontrolle über die Station.");
+        else if (pr.done === pr.all) endRound(false, "Alle Crew-Aufgaben wurden abgeschlossen.");
+      }
+      function endRound(imps, reason) {
+        phase = "end";
+        let win = me.imp === imps;
+        stats.games++;
+        if (me.imp) {
+          stats.impGames++;
+          if (win) stats.impWins++;
+        } else {
+          stats.crewGames++;
+          if (win) stats.crewWins++;
+        }
+        saveStats();
+        beep(win ? 660 : 180, 0.5);
+        setTimeout(() => beep(win ? 880 : 140, 0.4), 220);
+        buzz(win ? [60, 50, 60] : 300);
+        let list = players
+          .map(
+            (p) =>
+              `<div class="endplayer ${p.imp ? "isimp" : ""}"><span class="dot" style="background:${p.color}"></span>${html(p.name)}${p === me ? " (du)" : ""}<small>${p.imp ? "Impostor" : "Crew · " + p.done.size + "/" + p.tasks.length}${p.alive ? "" : " · ✝"}</small></div>`,
+          )
+          .join("");
+        modal(
+          `<div class="rolecard"><div class="eyebrow">RUNDE BEENDET</div><h2 class="${win ? "green" : "redtext"}">${win ? "SIEG" : "NIEDERLAGE"}</h2><p><b>${imps ? "Impostors" : "Crew"} gewinnen.</b> ${html(reason)}</p><div class="endlist">${list}</div><small>${Math.floor(time / 60)}:${String(Math.floor(time % 60)).padStart(2, "0")} Minuten · ${totalProgress().done}/${totalProgress().all} Aufgaben</small><div class="row" style="justify-content:center;margin-top:15px"><button id="endhome">Menü</button><button class="primary" id="again">Nochmal ▶</button></div></div>`,
+        );
+        $("endhome").onclick = home;
+        $("again").onclick = () => {
+          close();
+          start();
+        };
+      }
+      function nearbyTask() {
+        return !me.imp ? jobs.filter((j) => !j.done && (me.alive ? near(me, j, 50) : dist(me, j) < 50)).sort((a, b) => dist(me, a) - dist(me, b))[0] : null;
+      }
+      function nearbyBody() {
+        return me.alive ? bodies.find((b) => !b.reported && near(me, b, 60)) : null;
+      }
+      function nearbyVent() {
+        return vents.find((v) => near(me, v, 42));
+      }
+      function nearbyTarget() {
+        return me.alive && me.imp
+          ? players.filter((p) => p.alive && !p.imp && near(me, p, 44)).sort((a, b) => dist(me, a) - dist(me, b))[0]
+          : null;
+      }
+      function nearRepair() {
+        return me.alive && sabotage ? sabPoints().find((q) => near(me, q, 55)) : null;
+      }
+      function canEmergency() {
+        return me.alive && near(me, emergencyPoint, 60) && me.emerg > 0 && emergencyCool <= 0 && !sabotage;
+      }
+      function enable(id, enabled, label) {
+        let el = $(id);
+        el.disabled = !enabled;
+        el.classList.toggle("ready", !!enabled);
+        if (label) el.querySelector("span").textContent = label;
+      }
+      let hudTick = 0;
+      function updateHud() {
+        let t = nearbyTask(),
+          b = nearbyBody(),
+          atButton = me.alive && near(me, emergencyPoint, 60),
+          e = canEmergency(),
+          fix = nearRepair();
+        enable("use", !!(t || fix), fix ? "Reparieren" : t ? "Aufgabe" : "Benutzen");
+        enable(
+          "report",
+          !!(b || e),
+          b ? "Melden" : atButton ? (me.emerg <= 0 ? "Verbraucht" : sabotage ? "Störung!" : emergencyCool > 0 ? Math.ceil(emergencyCool) + "s" : "Meeting") : "Melden",
+        );
+        enable("ability", !!nearbyTarget() && me.cool <= 0, me.cool > 0 ? Math.ceil(me.cool) + "s" : "Töten");
+        enable("sabotage", true, sabotage ? "Läuft" : sabCooldown > 0 ? "Türen" : "Sabotage");
+        enable("vent", !!nearbyVent());
+        enable("shape", me.shift <= 0, me.shift > 0 ? Math.ceil(me.shift) + "s" : "Gestalt");
+        $("location").firstElementChild.textContent = roomAt(me);
+        $("location").lastElementChild.textContent = sabotage
+          ? (sabotage.type === "reactor" ? "⚠ REAKTOR: " : "STÖRUNG: " + sabNames[sabotage.type] + " · ") + Math.ceil(sabotage.t) + "s"
+          : t
+            ? t.name
+            : me.alive
+              ? me.imp
+                ? "Unauffällig bleiben"
+                : jobs.every((j) => j.done)
+                  ? "Alle Aufgaben erledigt – beobachte die anderen"
+                  : "Folge den gelben Pfeilen"
+              : "Geist · schwebt durch Wände";
+        $("location").classList.toggle("alarm", !!sabotage);
+        if (!$("notice").hidden && time > noticeUntil) $("notice").hidden = true;
+        $("tasklist").classList.toggle("comms", sabotage?.type === "signal");
+        if (sabotage?.type === "signal") {
+          if (!me.imp) $("tasklist").style.visibility = "hidden";
+        } else $("tasklist").style.visibility = "visible";
+        let list = $("tasklist").children;
+        for (let i = 0; i < jobs.length; i++) {
+          if (list[i + 1]) list[i + 1].classList.toggle("near", jobs[i] === t);
+        }
+      }
+      function update(dt) {
+        time += dt;
+        me.cool = Math.max(0, me.cool - dt);
+        me.shift = Math.max(0, me.shift - dt);
+        sabCooldown = Math.max(0, sabCooldown - dt);
+        emergencyCool = Math.max(0, emergencyCool - dt);
+        updateDoors();
+        if (sabotage) {
+          let before = Math.ceil(sabotage.t);
+          sabotage.t -= dt;
+          sabotage.age += dt;
+          if (sabotage.type === "reactor") {
+            if (Math.ceil(sabotage.t) !== before) beep(sabotage.t < 10 ? 900 : 700, 0.08);
+            if (sabotage.t <= 0) {
+              sabotage = null;
+              endRound(true, "Der Reaktor ist durchgebrannt.");
+              return;
+            }
+          } else if (sabotage.t <= 0) {
+            sabotage = null;
+            notify("Stationssysteme wieder aktiv");
+          }
+        }
+        let dx = 0,
+          dy = 0;
+        if (phase === "play") {
+          dx = joy.x + (keys.d || keys.arrowright ? 1 : 0) - (keys.a || keys.arrowleft ? 1 : 0);
+          dy = joy.y + (keys.s || keys.arrowdown ? 1 : 0) - (keys.w || keys.arrowup ? 1 : 0);
+        }
+        let l = Math.max(1, Math.hypot(dx, dy)),
+          speed = 155 * cfg.speed * dt;
+        if (me.alive) stepMove(me, (dx / l) * speed, (dy / l) * speed);
+        else {
+          // Geister schweben frei durch Wände
+          let ox = me.x,
+            oy = me.y;
+          me.x = clamp(me.x + (dx / l) * speed * 1.2, 20, W - 20);
+          me.y = clamp(me.y + (dy / l) * speed * 1.2, 20, H - 20);
+          me.walk = Math.hypot(me.x - ox, me.y - oy) > 0.01;
+          if (Math.abs(dx) > 0.03) me.dir = Math.sign(dx);
+        }
+        if (me.walk) me.frame += dt * 15;
+        for (let b of players.slice(1)) {
+          if (!running()) break;
+          updateBot(b, dt);
+        }
+        if (phase === "play") updateHud();
+        if (running()) checkWin();
+      }
+      // Camera, original animated astronauts, visibility and effects.
+      function astronaut(c, p, ghost = false) {
+        let x = p.x,
+          y = p.y,
+          walk = p.walk ? Math.sin(p.frame) * 4 : 0,
+          dir = p.dir || 1,
+          col = p.shift > 0 && p.shiftColor ? p.shiftColor : p.color;
+        c.save();
+        c.translate(x, y);
+        if (ghost) c.globalAlpha = 0.43;
+        else {
+          c.fillStyle = "#06101b77";
+          c.beginPath();
+          c.ellipse(0, 8, 17, 7, 0, 0, TAU);
+          c.fill();
+        }
+        c.scale(dir, 1);
+        let top = -29 + (p.walk ? Math.abs(Math.sin(p.frame)) * 1.5 : 0);
+        if (!ghost) {
+          rr(c, -13, top + 14, 9, 16, 3, "#233a48", "#101923");
+          rr(c, -11, top + 32 + walk, 9, 10, 3, "#263947", "#0a1520");
+          rr(c, 3, top + 32 - walk, 9, 10, 3, "#263947", "#0a1520");
+          rect(c, -10, top + 34 + walk, 7, 4, col);
+          rect(c, 4, top + 34 - walk, 7, 4, col);
+        }
+        rr(c, -13, top, 27, 34, 10, col, "#101d2a");
+        rr(c, -9, top + 3, 19, 23, 7, "#ffffff14");
+        rr(c, -11, top + 4, 26, 17, 7, "#152b3c", "#0c1826");
+        rr(c, -8, top + 6, 21, 13, 5, "#527d91");
+        rr(c, -7, top + 7, 17, 5, 3, "#c0f1f0");
+        rect(c, 4, top + 14, 6, 2, "#83ccd3");
+        rect(c, -8, top + 24, 6, 2, "#f1f0e2");
+        rect(c, 1, top + 24, 3, 3, "#203c49");
+        if (ghost) {
+          c.beginPath();
+          c.moveTo(-12, top + 30);
+          c.lineTo(-8, top + 42);
+          c.lineTo(0, top + 36);
+          c.lineTo(7, top + 42);
+          c.lineTo(12, top + 30);
+          c.fillStyle = col;
+          c.fill();
+        }
+        c.restore();
+        c.save();
+        c.font = "700 11px system-ui";
+        c.textAlign = "center";
+        c.lineWidth = 3;
+        c.strokeStyle = "#07111d";
+        let shown = p.shift > 0 && p.shiftName && p !== me ? p.shiftName : p.name;
+        c.strokeText(shown, x, y + top - 6);
+        c.fillStyle = me.imp && p.imp ? "#ff8b99" : "#edf8ff";
+        c.fillText(shown, x, y + top - 6);
+        c.restore();
+      }
+      function marker(c, p, color, label) {
+        let pulse = 1 + Math.sin(performance.now() / 220) * 0.13;
+        c.save();
+        c.translate(p.x, p.y);
+        c.scale(pulse, pulse);
+        c.strokeStyle = color;
+        c.lineWidth = 2;
+        c.strokeRect(-11, -11, 22, 22);
+        c.fillStyle = color;
+        c.fillRect(-3, -3, 6, 6);
+        if (label) {
+          c.font = "bold 10px monospace";
+          c.textAlign = "center";
+          c.fillText(label, 0, -15);
+        }
+        c.restore();
+      }
+      function wallShadow(ox, oy, range) {
+        let X = (me.x - ox) * scale,
+          Y = (me.y - oy) * scale;
+        ctx.beginPath();
+        ctx.rect(0, 0, cw, ch);
+        let rays = 96;
+        for (let i = 0; i < rays; i++) {
+          let ang = (i * TAU) / rays,
+            dx = Math.cos(ang),
+            dy = Math.sin(ang),
+            d = 8;
+          for (; d < range; d += 8) if (!floorAt(me.x + dx * d, me.y + dy * d)) break;
+          let xx = X + dx * d * scale,
+            yy = Y + dy * d * scale;
+          if (!i) ctx.moveTo(xx, yy);
+          else ctx.lineTo(xx, yy);
+        }
+        ctx.closePath();
+        ctx.fillStyle = "#03081055";
+        ctx.fill("evenodd");
+      }
+      function drawBody(c, body) {
+        c.save();
+        c.translate(body.x, body.y);
+        c.fillStyle = "#06101b77";
+        c.beginPath();
+        c.ellipse(0, 7, 19, 7, 0, 0, TAU);
+        c.fill();
+        // untere Hälfte eines Raumanzugs, liegend
+        rr(c, -14, -6, 28, 15, 7, body.color, "#101d2a");
+        rr(c, -12, 6, 10, 9, 3, "#263947", "#0a1520");
+        rr(c, 3, 6, 10, 9, 3, "#263947", "#0a1520");
+        rect(c, -11, 9, 8, 4, body.color);
+        rect(c, 4, 9, 8, 4, body.color);
+        rr(c, -5, -13, 10, 9, 3, "#eef3ea", "#9aa7a0");
+        circle(c, -5, -14, 3.2, "#eef3ea");
+        circle(c, 5, -14, 3.2, "#eef3ea");
+        c.restore();
+      }
+      function edgeArrow(tx, ty, ox, oy, color, label) {
+        let X = (tx - ox) * scale,
+          Y = (ty - oy) * scale,
+          m = 34 * Math.min(1.4, Math.max(0.8, scale));
+        if (X > m && X < cw - m && Y > m && Y < ch - m) return;
+        let cx = cw / 2,
+          cy = ch / 2,
+          ang = Math.atan2(Y - cy, X - cx),
+          k = Math.min(Math.abs((cw / 2 - m) / Math.cos(ang)), Math.abs((ch / 2 - m) / Math.sin(ang))),
+          px = cx + Math.cos(ang) * k,
+          py = cy + Math.sin(ang) * k,
+          sz = 11 * Math.max(1, scale * 0.9);
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(ang);
+        ctx.globalAlpha = 0.85 + Math.sin(performance.now() / 200) * 0.15;
+        ctx.beginPath();
+        ctx.moveTo(sz, 0);
+        ctx.lineTo(-sz * 0.8, -sz * 0.75);
+        ctx.lineTo(-sz * 0.4, 0);
+        ctx.lineTo(-sz * 0.8, sz * 0.75);
+        ctx.closePath();
+        ctx.fillStyle = color;
+        ctx.strokeStyle = "#07111d";
+        ctx.lineWidth = 2;
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+        if (label) {
+          ctx.save();
+          ctx.font = `700 ${Math.round(10 * Math.max(1, scale * 0.9))}px system-ui`;
+          ctx.textAlign = "center";
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = "#07111d";
+          let lx = px - Math.cos(ang) * sz * 2.2,
+            ly = py - Math.sin(ang) * sz * 2.2 + 4;
+          ctx.strokeText(label, lx, ly);
+          ctx.fillStyle = color;
+          ctx.fillText(label, lx, ly);
+          ctx.restore();
+        }
+      }
+      function draw() {
+        if (!me || $("game").hidden) return;
+        let viewW = cw / scale,
+          viewH = ch / scale;
+        camera.x = clamp(me.x, viewW / 2, W - viewW / 2);
+        camera.y = clamp(me.y, viewH / 2, H - viewH / 2);
+        let ox = camera.x - viewW / 2,
+          oy = camera.y - viewH / 2;
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        rect(ctx, 0, 0, cw, ch, "#070d17");
+        ctx.setTransform(scale, 0, 0, scale, -ox * scale, -oy * scale);
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(art, 0, 0);
+        for (let d of doors)
+          if (d.until > time)
+            for (let c of d.cells) {
+              let X = (c % NX) * T,
+                Y = Math.floor(c / NX) * T;
+              rect(ctx, X, Y, T, T, "#2b3a46");
+              rect(ctx, X + 2, Y + 2, T - 4, T - 4, "#6f8796");
+              for (let k = 0; k < 4; k++) rect(ctx, X + 2, Y + 4 + k * 7, T - 4, 3, k % 2 ? "#e0b84a" : "#3a2f1e");
+              if (d.until - time < 2 && Math.sin(time * 20) > 0) rect(ctx, X, Y, T, T, "#ffffff33");
+            }
+        let showTasks = !me.imp && sabotage?.type !== "signal";
+        if (showTasks) for (let j of jobs) if (!j.done) marker(ctx, j, "#ffe49b", "");
+        for (let q of sabPoints()) marker(ctx, q, "#ff8b85", "!");
+        if (me.emerg > 0 && me.alive) marker(ctx, emergencyPoint, emergencyCool > 0 || sabotage ? "#6f8f8b" : "#b8e3dc", "");
+        let dark = sabotage?.type === "light" && !me.imp,
+          range = dark ? 125 : 310;
+        for (let body of bodies) if (!body.reported && (visible(me, body, range) || !me.alive)) drawBody(ctx, body);
+        for (let p of [...players].sort((a, b) => a.y - b.y)) {
+          if (p === me || (p.alive && (visible(me, p, range) || !me.alive)) || (!me.alive && !p.alive)) {
+            astronaut(ctx, p, !p.alive);
+          }
+        }
+        if (flash && time - flash.t < 0.7) {
+          let k = (time - flash.t) / 0.7;
+          ctx.save();
+          ctx.globalAlpha = 1 - k;
+          ctx.strokeStyle = flash.color;
+          ctx.lineWidth = 4;
+          ctx.beginPath();
+          ctx.arc(flash.x, flash.y - 10, 10 + k * 55, 0, TAU);
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        if (me.alive) {
+          wallShadow(ox, oy, range);
+          let X = (me.x - ox) * scale,
+            Y = (me.y - oy) * scale,
+            rad = range * scale;
+          let light = ctx.createRadialGradient(X, Y, Math.min(rad * 0.32, 100 * scale), X, Y, rad);
+          light.addColorStop(0, "#00000000");
+          light.addColorStop(0.78, "#02071224");
+          light.addColorStop(1, dark ? "#020712f0" : "#020712b0");
+          ctx.fillStyle = light;
+          ctx.fillRect(0, 0, cw, ch);
+        }
+        if (sabotage) {
+          let strong = sabotage.type === "reactor";
+          ctx.fillStyle = `rgba(190,44,55,${(strong ? 0.1 : 0.04) + Math.sin(time * (strong ? 8 : 5)) * (strong ? 0.07 : 0.035)})`;
+          ctx.fillRect(0, 0, cw, ch);
+        }
+        if (cfg.arrows) {
+          if (showTasks && (me.alive || !me.imp)) for (let j of jobs) if (!j.done) edgeArrow(j.x, j.y, ox, oy, "#ffe49b", "");
+          if (me.alive) for (let q of sabPoints()) edgeArrow(q.x, q.y, ox, oy, "#ff6f78", "!");
+        }
+      }
+      function use() {
+        if (phase !== "play") return;
+        let q = nearRepair();
+        if (q) {
+          repair(q);
+          return;
+        }
+        let t = nearbyTask();
+        if (t) task(t);
+      }
+      function report() {
+        if (phase !== "play" || !me.alive) return;
+        let b = nearbyBody();
+        if (b) {
+          b.reported = true;
+          meeting(me.name + " hat " + b.name + " gefunden", b, me);
+        } else if (canEmergency()) {
+          me.emerg--;
+          meeting("Notfallbesprechung von " + me.name, null, me);
+        }
+      }
+      function ability() {
+        if (phase === "play" && me.imp && me.alive && me.cool <= 0) {
+          let t = nearbyTarget();
+          if (t) {
+            eliminate(t, me);
+            beep(230);
+          }
+        }
+      }
+      function sabotageMenu() {
+        if (phase !== "play" || !me.imp) return;
+        showMap();
+        return;
+        phase = "pause";
+        modal(
+          '<h2>Stationssysteme</h2><p>Wähle eine Störung.</p><div class="sabgrid"><button id="slight">⚡ Licht<small>Crew sieht fast nichts</small></button><button id="ssignal">▧ Kommunikation<small>Aufgaben &amp; Pfeile weg</small></button><button id="sreactor" class="danger">☢ Reaktor<small>45 s – sonst gewinnt ihr!</small></button></div><button id="scancel" style="margin-top:12px">Abbrechen</button>',
+        );
+        function trigger(type) {
+          phase = "play";
+          close();
+          startSabotage(type);
+        }
+        $("slight").onclick = () => trigger("light");
+        $("ssignal").onclick = () => trigger("signal");
+        $("sreactor").onclick = () => trigger("reactor");
+        $("scancel").onclick = () => {
+          phase = "play";
+          close();
+        };
+      }
+      function ventMenu() {
+        let v = nearbyVent();
+        if (phase !== "play" || !me.imp || !me.alive || !v) return;
+        phase = "pause";
+        modal(
+          `<h2>Wartungsschacht</h2><p>Der Schacht führt nur in die Nachbarräume. <small class="muted">Wer dich beim Einsteigen sieht, wird misstrauisch.</small></p><div class="grid" id="vlist"></div><button id="vback" style="margin-top:12px">Abbrechen</button>`,
+        );
+        for (let out of ventNeighbours(v)) {
+          let b = document.createElement("button");
+          b.textContent = rooms[out.room].name;
+          b.onclick = () => {
+            doVent(me, v, out);
+            phase = "play";
+            close();
+            beep(260);
+          };
+          $("vlist").append(b);
+        }
+        $("vback").onclick = () => {
+          phase = "play";
+          close();
+        };
+      }
+      function shapeMenu() {
+        if (phase !== "play" || !me.imp || !me.alive || !cfg.shape || me.shift > 0) return;
+        phase = "pause";
+        modal(
+          '<h2>Gestaltwandler</h2><p>Übernimm für 15 Sekunden Aussehen und Namen eines Crewmitglieds. Zeugen beschuldigen dann die falsche Person!</p><div class="grid" id="slist"></div><button id="sback" style="margin-top:12px">Abbrechen</button>',
+        );
+        for (let p of players.filter((p) => p !== me && p.alive)) {
+          let b = document.createElement("button");
+          b.innerHTML = `<span class="dot" style="background:${p.color}"></span> ${html(p.name)}`;
+          b.style.borderColor = p.color;
+          b.onclick = () => {
+            me.shift = 15;
+            me.shiftColor = p.color;
+            me.shiftName = p.name;
+            me.shiftId = p.id;
+            phase = "play";
+            close();
+            beep(440);
+          };
+          $("slist").append(b);
+        }
+        $("sback").onclick = () => {
+          phase = "play";
+          close();
+        };
+      }
+      function showMap() {
+        if (phase !== "play") return;
+        phase = "map";
+        let imp = me.imp;
+        modal(
+          `<div class="maphead"><h2>${imp ? "Karte · Sabotage" : "Stationskarte"}</h2><small class="muted">${imp ? "Tippe ⚡ ▧ ☢ für Sabotage, 🚪 um die Türen eines Raums für " + DOOR_TIME + " s zu schließen" : "Gelb: deine Aufgaben · Weiß: du · Rot: Störung"}</small><button id="mclose">Schließen</button></div><div class="mapbox" id="mapbox"><div class="mapwrap" id="mapwrap"><canvas class="mapcanvas" id="mcanvas" width="980" height="600"></canvas><div id="mapbtns"></div></div></div>`,
+          true,
+        );
+        function fit() {
+          let box = $("mapbox"),
+            wrap = $("mapwrap");
+          if (!box) return;
+          let w = Math.min(box.clientWidth, (box.clientHeight * W) / H);
+          wrap.style.width = w + "px";
+          wrap.style.height = (w * H) / W + "px";
+        }
+        fit();
+        let c = $("mcanvas").getContext("2d");
+        const btns = [];
+        function addBtn(x, y, label, cls, onclick) {
+          let b = document.createElement("button");
+          b.className = "mapbtn " + cls;
+          b.style.left = (x / W) * 100 + "%";
+          b.style.top = (y / H) * 100 + "%";
+          b.innerHTML = label;
+          b.onclick = (e) => {
+            e.stopPropagation();
+            onclick();
+          };
+          $("mapbtns").append(b);
+          btns.push(b);
+          return b;
+        }
+        let sabBtns = [],
+          doorBtns = [];
+        if (imp) {
+          for (let [type, icon] of [["light", "⚡"], ["signal", "▧"], ["reactor", "☢"]])
+            for (let q of repairPoints[type].slice(0, 1))
+              sabBtns.push([
+                type,
+                addBtn(q.x, q.y - 40, icon, "sab " + type, () => {
+                  if (sabotage || sabCooldown > 0) return beep(150, 0.1);
+                  phase = "play";
+                  close();
+                  startSabotage(type);
+                }),
+              ]);
+          for (let r of rooms) {
+            let k = r.i,
+              q = { x: (r.x + r.cut + 1.4) * T, y: (r.y + 1.5) * T };
+            doorBtns.push([
+              k,
+              addBtn(q.x, q.y, "🚪", "door", () => {
+                if (!closeDoors(k)) beep(150, 0.1);
+                else beep(300, 0.1);
+              }),
+            ]);
+          }
+        }
+        function paint() {
+          if (!$("mcanvas")) return;
+          c.setTransform(1, 0, 0, 1, 0, 0);
+          c.drawImage(art, 0, 0, 980, 600);
+          c.save();
+          c.scale(980 / W, 600 / H);
+          for (let r of rooms) {
+            c.save();
+            c.lineWidth = 10;
+            c.strokeStyle = "#07111dcc";
+            c.font = "800 62px system-ui";
+            c.textAlign = "center";
+            c.strokeText(r.name, r.x * T + (r.w * T) / 2, r.y * T + r.h * T - 40);
+            c.fillStyle = "#fff";
+            c.fillText(r.name, r.x * T + (r.w * T) / 2, r.y * T + r.h * T - 40);
+            c.restore();
+          }
+          for (let d of doors) if (d.until > time) for (let cell of d.cells) rect(c, (cell % NX) * T, Math.floor(cell / NX) * T, T, T, "#e0b84a");
+          if (sabotage?.type !== "signal") for (let j of jobs.filter((j) => !j.done && !me.imp)) circle(c, j.x, j.y, 15, "#ffe79d", "#14202c");
+          if (imp) for (let v of vents) circle(c, v.x, v.y, 11, "#c58cf4", "#14202c");
+          circle(c, me.x, me.y, 18, "#fff", "#152233");
+          for (let q of sabPoints()) circle(c, q.x, q.y, 18, "#ff778b", "#14202c");
+          c.restore();
+          for (let [type, b] of sabBtns) {
+            let off = !!sabotage || sabCooldown > 0;
+            b.classList.toggle("off", off);
+            b.dataset.t = sabotage ? (sabotage.type === type ? "aktiv" : "") : sabCooldown > 0 ? Math.ceil(sabCooldown) + "s" : "";
+          }
+          for (let [k, b] of doorBtns) {
+            let d = doors[k];
+            b.classList.toggle("off", d.cool > time);
+            b.classList.toggle("shut", d.until > time);
+            b.dataset.t = d.until > time ? "zu " + Math.ceil(d.until - time) + "s" : d.cool > time ? Math.ceil(d.cool - time) + "s" : "";
+          }
+          if (phase === "map") setTimeout(paint, 250);
+        }
+        paint();
+        $("mclose").onclick = () => {
+          phase = "play";
+          close();
+        };
+      }
+      // Interaktive Aufgaben. Die Station läuft währenddessen weiter – Vorsicht!
+      function task(t) {
+        phase = "task";
+        modal(
+          `<div class="eyebrow">${html(rooms[t.room].name.toUpperCase())} / AUFGABE</div><h2>${html(t.name)}</h2><div class="taskarea" id="puzzle"></div><div class="endrow"><small id="taskinfo">Aufgabe abschließen</small><button id="tclose">Schließen</button></div>`,
+        );
+        $("tclose").onclick = () => {
+          if (phase === "task") phase = "play";
+          close();
+        };
+        let w = $("puzzle"),
+          completed = false;
+        function finish() {
+          if (completed || phase !== "task") return;
+          completed = true;
+          t.done = true;
+          me.done.add(t.id);
+          me.lastTask = { id: t.id, t: time };
+          stats.tasks++;
+          saveStats();
+          if (t.type === "scan" && me.alive)
+            for (let b of players) if (b !== me && b.alive && !b.imp && visible(b, me, 220)) b.sus[me.id] = Math.min(0, b.sus[me.id] || 0) - 4;
+          beep(680, 0.22);
+          buzz(40);
+          refresh();
+          w.innerHTML =
+            '<div style="text-align:center;padding:20px;color:#90f4c8;font-size:23px;font-weight:800">✓ Aufgabe abgeschlossen</div>';
+          $("taskinfo").textContent = jobs.filter((j) => !j.done).length + " Aufgaben übrig";
+          $("tclose").textContent = "Weiter";
+          setTimeout(() => {
+            if ($("tclose") && completed && phase === "task") $("tclose").click();
+          }, 900);
+          checkWin();
+        }
+        if (PUZ[t.type]) {
+          PUZ[t.type](w, finish, t);
+          return;
+        }
+        if (t.type === "wipe") {
+          let dirty = Array.from({ length: 24 }, (_, i) => ({ x: 28 + (i % 6) * 52, y: 20 + Math.floor(i / 6) * 45, done: false }));
+          w.innerHTML = `<p>${t.room === 0 ? "Entferne alle Kreidespuren." : "Entferne alle Ablagerungen."} Wische über die markierten Flächen.</p><canvas id="wipe" width="340" height="190"></canvas>`;
+          let c = $("wipe"),
+            g = c.getContext("2d");
+          function paint() {
+            rect(g, 0, 0, 340, 190, t.room === 0 ? "#19493e" : "#334a57");
+            for (let p of dirty)
+              if (!p.done) {
+                for (let j = 0; j < 5; j++) line(g, p.x - 15 + j * 2, p.y - 6 + j * 2, p.x + 13, p.y + 6 + j * 2, "#d7dbc5aa", 3);
+              }
+            $("taskinfo").textContent = `${dirty.filter((p) => p.done).length}/24 gereinigt`;
+          }
+          function clear(e) {
+            if (completed) return;
+            let r = c.getBoundingClientRect(),
+              x = ((e.clientX - r.left) * c.width) / r.width,
+              y = ((e.clientY - r.top) * c.height) / r.height;
+            for (let p of dirty) if (Math.hypot(p.x - x, p.y - y) < 28) p.done = true;
+            paint();
+            if (dirty.every((p) => p.done)) finish();
+          }
+          c.onpointerdown = (e) => {
+            c.setPointerCapture(e.pointerId);
+            clear(e);
+          };
+          c.onpointermove = (e) => {
+            if (c.hasPointerCapture(e.pointerId)) clear(e);
+          };
+          paint();
+        } else if (t.type === "code") {
+          let code = String(1000 + Math.floor(Math.random() * 9000)),
+            value = "";
+          w.innerHTML = `<p>Projektor-Kennung: <b>${code}</b></p><div id="typed" class="codeDisplay">____</div><div class="keys" id="pad"></div>`;
+          for (let n of [1, 2, 3, 4, 5, 6, 7, 8, 9, "⌫", 0, "OK"]) {
+            let b = document.createElement("button");
+            b.textContent = n;
+            b.onclick = () => {
+              if (n === "⌫") value = value.slice(0, -1);
+              else if (n === "OK") {
+                if (value === code) {
+                  finish();
+                  return;
+                }
+                value = "";
+                $("taskinfo").textContent = "Code falsch – erneut versuchen";
+                beep(160);
+              } else if (value.length < 4) value += n;
+              $("typed").textContent = value.padEnd(4, "_");
+            };
+            $("pad").append(b);
+          }
+        } else if (t.type === "wire") {
+          let colors = ["#b94b60", "#3469af", "#397e5c", "#b09030"],
+            names = ["Rot", "Blau", "Grün", "Gelb"],
+            left = shuffle([0, 1, 2, 3]),
+            right = shuffle([0, 1, 2, 3]),
+            selected = -1,
+            connected = new Set();
+          w.innerHTML = '<p>Wähle links ein Kabel und rechts den passenden Anschluss.</p><div class="wiregrid" id="wires"></div>';
+          function render() {
+            let el = $("wires");
+            el.innerHTML = "";
+            for (let i = 0; i < 4; i++)
+              for (let side = 0; side < 2; side++) {
+                let id = (side ? right : left)[i],
+                  b = document.createElement("button");
+                b.style.background = colors[id];
+                b.textContent = (connected.has(id) ? "✓ " : side ? "◀ " : "● ") + names[id];
+                b.disabled = connected.has(id);
+                b.classList.toggle("selected", !side && selected === id);
+                b.classList.toggle("connected", connected.has(id));
+                b.onclick = () => {
+                  if (!side) selected = id;
+                  else if (selected === id) {
+                    connected.add(id);
+                    selected = -1;
+                    beep(470);
+                  } else {
+                    beep(150);
+                    $("taskinfo").textContent = "Farbe stimmt nicht überein";
+                  }
+                  if (connected.size === 4) finish();
+                  else render();
+                };
+                el.append(b);
+              }
+          }
+          render();
+        } else if (t.type === "upload") {
+          w.innerHTML =
+            '<p>Halte die Verbindung, bis alle Daten übertragen sind.</p><div class="progress" style="width:100%;height:20px"><div id="uploadbar"></div></div><p id="uploadtext">0 %</p><button id="hold" style="width:100%;touch-action:none">GEDRÜCKT HALTEN</button>';
+          let progress = 0,
+            held = false,
+            then = performance.now();
+          let button = $("hold");
+          button.onpointerdown = (e) => {
+            held = true;
+            button.setPointerCapture(e.pointerId);
+          };
+          button.onpointerup = button.onpointercancel = button.onlostpointercapture = () => (held = false);
+          function tick(now) {
+            if (completed || phase !== "task" || !button.isConnected) return;
+            if (held) progress = Math.min(100, progress + (now - then) / 26);
+            then = now;
+            $("uploadbar").style.width = progress + "%";
+            $("uploadtext").textContent = Math.floor(progress) + " %";
+            if (progress >= 100) finish();
+            else requestAnimationFrame(tick);
+          }
+          requestAnimationFrame(tick);
+        } else if (t.type === "route") {
+          let points = [
+              { x: 35, y: 140 },
+              { x: 105, y: 100 },
+              { x: 168, y: 125 },
+              { x: 225, y: 45 },
+              { x: 310, y: 70 },
+            ],
+            n = 0;
+          w.innerHTML = '<p>Berühre die Wegpunkte in der Reihenfolge 1 bis 5.</p><canvas id="route" width="340" height="175"></canvas>';
+          let c = $("route"),
+            g = c.getContext("2d");
+          function paint() {
+            rect(g, 0, 0, 340, 175, "#10273a");
+            for (let i = 0; i < 40; i++) circle(g, hash(i, 44) * 340, hash(i, 45) * 175, 1, "#7899ad");
+            for (let i = 1; i < points.length; i++)
+              line(g, points[i - 1].x, points[i - 1].y, points[i].x, points[i].y, i < n ? "#92edcf" : "#567083", 3);
+            points.forEach((p, i) => {
+              circle(g, p.x, p.y, 15, i < n ? "#418974" : i === n ? "#ac9246" : "#254859", "#a0bac5");
+              text(g, i + 1, p.x, p.y + 4, "#fff", 12);
+            });
+          }
+          c.onpointerdown = (e) => {
+            let r = c.getBoundingClientRect(),
+              x = ((e.clientX - r.left) * 340) / r.width,
+              y = ((e.clientY - r.top) * 175) / r.height;
+            if (Math.hypot(x - points[n].x, y - points[n].y) < 25) {
+              n++;
+              beep(480);
+              if (n === points.length) finish();
+              else paint();
+            }
+          };
+          paint();
+        } else {
+          let icons = ["◆", "●", "▲", "■"],
+            seq = shuffle([0, 1, 2, 3, 0, 1, 2, 3]),
+            n = 0;
+          w.innerHTML =
+            '<p>Ordne jedes Symbol dem passenden Fach zu.</p><div id="item" class="codeDisplay"></div><div class="tiles" id="bins"></div>';
+          function showItem() {
+            $("item").textContent = icons[seq[n]];
+            $("taskinfo").textContent = n + "/8 sortiert";
+            let bins = $("bins");
+            if (bins) shuffle([...bins.children]).forEach((c) => bins.append(c));
+          }
+          icons.forEach((s, i) => {
+            let b = document.createElement("button");
+            b.textContent = s;
+            b.style.fontSize = "24px";
+            b.onclick = () => {
+              if (seq[n] === i) {
+                n++;
+                beep(500);
+                if (n === seq.length) finish();
+                else showItem();
+              } else beep(150);
+            };
+            $("bins").append(b);
+          });
+          showItem();
+        }
+      }
+      function repair(q) {
+        if (!q) return;
+        phase = "task";
+        let target = sabotage;
+        modal(
+          `<div class="eyebrow">STÖRUNG / ${html(sabNames[target.type])}</div><h2>${target.type === "reactor" ? "Reaktor stabilisieren" : "System wiederherstellen"}</h2><div class="taskarea" id="puzzle"></div><div class="endrow"><small id="taskinfo"></small><button id="repaircancel">Abbrechen</button></div>`,
+        );
+        let ok = false;
+        function done() {
+          if (ok) return;
+          ok = true;
+          if (sabotage === target) fixPoint(q);
+          if (phase === "task") phase = "play";
+          close();
+          beep(680);
+        }
+        if (target.type === "reactor") PUZ.hand($("puzzle"), done);
+        else if (target.type === "signal") PUZ.slider($("puzzle"), done, { name: "Frequenz", count: 1 });
+        else {
+          $("puzzle").innerHTML = '<p>Aktiviere alle vier Stromkreise.</p><div class="tiles" id="switches"></div>';
+          let count = 0;
+          for (let i = 0; i < 4; i++) {
+            let b = document.createElement("button");
+            b.textContent = "○ AUS";
+            b.onclick = () => {
+              b.disabled = true;
+              b.textContent = "✓ AN";
+              b.style.background = "#28765e";
+              beep(420 + count * 60, 0.06);
+              if (++count === 4) done();
+            };
+            $("switches").append(b);
+          }
+        }
+        $("repaircancel").onclick = () => {
+          if (phase === "task") phase = "play";
+          close();
+        };
+      }
+      // Neue Mini-Aufgaben (Touch-freundlich)
+      const PUZ = {
+        hold(w, finish, t) {
+          w.innerHTML =
+            '<p>Hebel gedrückt halten, bis der Behälter leer ist.</p><div class="progress" style="width:100%;height:20px"><div id="holdbar"></div></div><button id="lever" class="bigpress">⬇ HEBEL HALTEN</button>';
+          let prog = 0,
+            held = false,
+            then = performance.now(),
+            btn = $("lever");
+          btn.onpointerdown = (e) => {
+            held = true;
+            btn.setPointerCapture(e.pointerId);
+          };
+          btn.onpointerup = btn.onpointercancel = btn.onlostpointercapture = () => (held = false);
+          (function tick(now) {
+            if (!btn.isConnected) return;
+            prog = held ? Math.min(100, prog + (now - then) / 30) : prog;
+            then = now;
+            $("holdbar").style.width = prog + "%";
+            $("taskinfo").textContent = Math.floor(prog) + " %";
+            if (prog >= 100) finish();
+            else requestAnimationFrame(tick);
+          })(performance.now());
+        },
+        hand(w, finish) {
+          w.innerHTML =
+            '<p>Hand auf den Scanner legen und <b>halten</b>. Beide Stellen (Reaktor + Maschinenraum) müssen gestoppt werden!</p><button id="hand" class="bigpress handpad">✋ HALTEN</button><div class="progress" style="width:100%;height:14px"><div id="handbar"></div></div>';
+          let prog = 0,
+            held = false,
+            then = performance.now(),
+            btn = $("hand");
+          btn.onpointerdown = (e) => {
+            held = true;
+            btn.setPointerCapture(e.pointerId);
+          };
+          btn.onpointerup = btn.onpointercancel = btn.onlostpointercapture = () => (held = false);
+          (function tick(now) {
+            if (!btn.isConnected) return;
+            prog = held ? Math.min(100, prog + (now - then) / 22) : Math.max(0, prog - (now - then) / 40);
+            then = now;
+            $("handbar").style.width = prog + "%";
+            btn.classList.toggle("on", held);
+            if (prog >= 100) finish();
+            else requestAnimationFrame(tick);
+          })(performance.now());
+        },
+        scan(w, finish) {
+          w.innerHTML =
+            '<p>Bleib auf der Plattform stehen, bis der Scan fertig ist. Wer dich dabei sieht, weiß: du bist Crew.</p><canvas id="scanc" width="340" height="150"></canvas>';
+          let c = $("scanc"),
+            g = c.getContext("2d"),
+            start = performance.now(),
+            dur = 7000;
+          (function tick(now) {
+            if (!c.isConnected) return;
+            let k = Math.min(1, (now - start) / dur);
+            rect(g, 0, 0, 340, 150, "#0b2230");
+            for (let i = 0; i < 12; i++) line(g, 0, i * 13, 340, i * 13, "#16384a");
+            rr(g, 135, 20, 70, 105, 22, me.color, "#0c1826");
+            rr(g, 143, 34, 54, 30, 10, "#527d91");
+            let y = 20 + ((Math.sin(now / 260) + 1) / 2) * 105;
+            rect(g, 110, y, 120, 3, "#7ff3e0");
+            rect(g, 20, 135, 300 * k, 8, "#79edbc");
+            text(g, "ID " + me.name.toUpperCase() + " · " + Math.floor(k * 100) + " %", 170, 14, "#bfe", 11);
+            $("taskinfo").textContent = k < 1 ? "Scan läuft …" : "Scan abgeschlossen";
+            if (k >= 1) finish();
+            else requestAnimationFrame(tick);
+          })(start);
+        },
+        simon(w, finish) {
+          w.innerHTML = '<p>Merke dir die Reihenfolge der Lichter und tippe sie nach.</p><div class="simon" id="simon"></div>';
+          let pads = [],
+            seq = [],
+            input = [],
+            locked = true,
+            rounds = 4,
+            cols = ["#e8737c", "#79d2e8", "#f0cd70", "#8fe39a"];
+          for (let i = 0; i < 4; i++) {
+            let b = document.createElement("button");
+            b.style.background = cols[i];
+            b.onclick = () => {
+              if (locked) return;
+              light(i);
+              input.push(i);
+              if (seq[input.length - 1] !== i) {
+                beep(140, 0.25);
+                $("taskinfo").textContent = "Falsch – nochmal von vorn";
+                seq = [];
+                input = [];
+                setTimeout(next, 700);
+                return;
+              }
+              if (input.length === seq.length) {
+                if (seq.length >= rounds) finish();
+                else setTimeout(next, 450);
+              }
+            };
+            pads.push(b);
+            $("simon").append(b);
+          }
+          function light(i) {
+            pads[i].classList.add("lit");
+            beep(330 + i * 110, 0.15);
+            setTimeout(() => pads[i]?.classList.remove("lit"), 260);
+          }
+          function next() {
+            if (!$("simon")) return;
+            locked = true;
+            input = [];
+            seq.push(Math.floor(Math.random() * 4));
+            $("taskinfo").textContent = `Runde ${seq.length}/${rounds} – zuschauen`;
+            seq.forEach((i, k) => setTimeout(() => light(i), 500 + k * 480));
+            setTimeout(() => {
+              locked = false;
+              if ($("taskinfo")) $("taskinfo").textContent = `Runde ${seq.length}/${rounds} – du bist dran`;
+            }, 500 + seq.length * 480);
+          }
+          next();
+        },
+        timing(w, finish) {
+          w.innerHTML =
+            '<p>Tippe auf <b>STOPP</b>, wenn die Nadel im grünen Bereich ist. 3 Treffer nötig.</p><canvas id="tim" width="340" height="70"></canvas><button id="tstop" class="bigpress">STOPP</button>';
+          let c = $("tim"),
+            g = c.getContext("2d"),
+            hits = 0,
+            zone = 0.4 + Math.random() * 0.3,
+            width = 0.14,
+            t0 = performance.now(),
+            pos = 0,
+            sp = 0.9;
+          (function tick(now) {
+            if (!c.isConnected) return;
+            pos = (Math.sin(((now - t0) / 1000) * sp * Math.PI) + 1) / 2;
+            rect(g, 0, 0, 340, 70, "#0d2433");
+            rr(g, 10, 25, 320, 20, 6, "#24414f");
+            rect(g, 10 + 320 * (zone - width / 2), 25, 320 * width, 20, "#3fbf86");
+            rect(g, 10 + 320 * pos - 2, 12, 4, 46, "#ffe49b");
+            for (let i = 0; i < 3; i++) circle(g, 150 + i * 20, 8, 5, i < hits ? "#79edbc" : "#35505c");
+            requestAnimationFrame(tick);
+          })(t0);
+          $("tstop").onclick = () => {
+            if (Math.abs(pos - zone) <= width / 2 + 0.01) {
+              hits++;
+              beep(520 + hits * 80, 0.1);
+              zone = 0.15 + Math.random() * 0.7;
+              sp += 0.25;
+              if (hits >= 3) finish();
+            } else {
+              beep(150, 0.2);
+              $("taskinfo").textContent = "Daneben!";
+            }
+          };
+        },
+        slider(w, finish, t) {
+          let n = t?.count || 3,
+            name = t?.name || "Regler";
+          w.innerHTML = `<p>Schiebe ${n > 1 ? "jeden Regler" : "den Regler"} genau auf die Markierung und lass los.</p><div id="sliders"></div>`;
+          let ok = 0;
+          for (let i = 0; i < n; i++) {
+            let target = 15 + Math.floor(Math.random() * 70),
+              row = document.createElement("div");
+            row.className = "sliderrow";
+            row.innerHTML = `<div class="track"><div class="mark" style="left:${target}%"></div><input type="range" min="0" max="100" value="${target > 50 ? 5 : 95}"></div><span>○</span>`;
+            let inp = row.querySelector("input"),
+              lab = row.querySelector("span"),
+              done = false;
+            const check = () => {
+              if (done) return;
+              if (Math.abs(+inp.value - target) <= 3) {
+                done = true;
+                inp.disabled = true;
+                lab.textContent = "✓";
+                row.classList.add("ok");
+                beep(500 + ok * 90, 0.1);
+                if (++ok === n) finish();
+              }
+            };
+            inp.onchange = check;
+            inp.onpointerup = check;
+            inp.ontouchend = check;
+            $("sliders").append(row);
+          }
+          $("taskinfo").textContent = name;
+        },
+      };
+      // Besprechungen: Bots argumentieren mit dem, was sie in der Simulation wirklich gesehen haben. Kein Netzwerk.
+      let splashTimer = 0;
+      function splash(title, sub, color, secs = 1.4) {
+        let el = $("splash");
+        el.innerHTML = `<div class="splashbox" style="--c:${color || "#e5676a"}"><div class="splashicon"></div><h1>${html(title)}</h1><p>${html(sub || "")}</p></div>`;
+        el.hidden = false;
+        clearTimeout(splashTimer);
+        splashTimer = setTimeout(() => (el.hidden = true), secs * 1000);
+      }
+      function gather() {
+        let spots = navcells
+          .map(center)
+          .filter((p) => roomAt(p) === "Kantine" && dist(p, emergencyPoint) < 155 && dist(p, emergencyPoint) > 40)
+          .sort((a, b) => Math.atan2(a.y - emergencyPoint.y, a.x - emergencyPoint.x) - Math.atan2(b.y - emergencyPoint.y, b.x - emergencyPoint.x));
+        let k = 0,
+          step = Math.max(1, Math.floor(spots.length / 10));
+        for (let p of players) {
+          p.route = [];
+          p.goal = null;
+          p.pending = undefined;
+          p.fixing = null;
+          p.wait = 0.5 + Math.random() * 1.5;
+          if (!p.alive) continue;
+          let q = spots[(k++ * step) % spots.length] || emergencyPoint;
+          p.x = q.x;
+          p.y = q.y;
+        }
+      }
+      function meeting(reason, body, reporter) {
+        if (!running()) return;
+        if (phase !== "play") close();
+        phase = "meeting";
+        resetInput();
+        let id = roundId;
+        splash(body ? "LEICHE GEMELDET" : "NOTFALL!", reason, body ? body.color : "#e5676a", 1.5);
+        beep(body ? 300 : 520, 0.25);
+        setTimeout(() => beep(body ? 220 : 620, 0.3), 200);
+        buzz([80, 60, 80]);
+        setTimeout(() => {
+          if (roundId === id && phase === "meeting")
+            try {
+              openMeeting(reason, body, reporter);
+            } catch (e) {
+              console.error(e);
+              ejectScreen(null);
+            }
+        }, 1500);
+      }
+      function openMeeting(reason, body, reporter) {
+        let live = players.filter((p) => p.alive),
+          id = roundId,
+          voteDone = false,
+          votes = new Map(),
+          selected = null,
+          talkLeft = cfg.talk,
+          timers = [],
+          mustVote = !body,
+          L = LV();
+        const later = (fn, ms) => timers.push(setTimeout(() => roundId === id && !voteDone && $("chat") && fn(), ms));
+        let topic = body?.room || roomAt(reporter);
+        // Wer war kurz vor dem Fund am Tatort?
+        for (let b of live.filter((p) => !p.imp)) {
+          if (body && b.id !== reporter.id) {
+            for (let s of b.seen.filter((s) => s.room === body.room && Math.abs(s.t - body.t) < 14)) {
+              b.sus[s.id] = (b.sus[s.id] || 0) + 0.8;
+            }
+          }
+        }
+        modal(
+          `<div class="meethead"><div><div class="eyebrow">BESPRECHUNG / ${live.length} AKTIV</div><h2>${html(reason)}</h2></div><div class="timer"><b id="mtime">${talkLeft}</b><small>Sek.</small></div></div><div class="progress mbar"><div id="mbar" style="width:100%"></div></div><div class="chatlayout"><div class="chatcol"><div id="chat" class="chat" aria-live="polite"></div><div class="chips" id="chips"></div><div class="chatinput"><input id="msg" maxlength="160" placeholder="${me.alive ? "Eigene Nachricht …" : "Geister können nicht reden"}" ${me.alive ? "" : "disabled"}><button id="send" ${me.alive ? "" : "disabled"}>➤</button></div></div><div class="votecol">${mustVote ? '<div class="mustvote">NOTFALL: Jeder muss jemanden wählen – kein Überspringen!</div>' : ""}<div id="voters" class="votegrid"></div><button id="skip" style="width:100%;margin-top:6px" ${me.alive ? "" : "disabled"} ${mustVote && me.alive ? "hidden" : ""}>${me.alive ? "Überspringen" : "Du bist ein Geist – nur zuschauen"}</button><small class="muted" id="votehint">${me.alive ? "Name antippen = auswählen · nochmal tippen = abstimmen" : ""}</small></div></div>`,
+          true,
+        );
+        function say(p, msg) {
+          if (!$("chat")) return;
+          let div = document.createElement("div"),
+            b = document.createElement("b");
+          b.innerHTML = `<span class="dot" style="background:${p.color}"></span> `;
+          b.append(p.name + ": ");
+          b.style.color = p.color || "#cce5e7";
+          div.append(b, document.createTextNode(msg));
+          if (p === me) div.className = "mine";
+          $("chat").append(div);
+          $("chat").scrollTop = $("chat").scrollHeight;
+          if (p !== me) beep(760 + (p.id % 4) * 40, 0.04);
+        }
+        let queue = [],
+          busy = false;
+        let urgent = 0;
+        function speak(p, msg, delay, first = false) {
+          if (!p || !p.alive) return;
+          // Antworten auf den Spieler kommen vor dem allgemeinen Gerede
+          if (first) queue.splice(urgent++, 0, [p, msg]);
+          else queue.push([p, msg]);
+          if (!busy) pump(delay ?? 300);
+        }
+        let pumpId = 0;
+        function pump(d) {
+          busy = true;
+          let my = ++pumpId;
+          later(() => {
+            let item = queue.shift();
+            if (urgent > 0) urgent--;
+            try {
+              if (item) {
+                let txt = typeof item[1] === "function" ? item[1]() : item[1];
+                if (txt) say(item[0], txt);
+              }
+            } catch (e) {
+              console.error(e);
+            }
+            if (queue.length) pump(700 + Math.random() * 900);
+            else busy = false;
+          }, d);
+          // Sicherheitsnetz: falls ein Timer verloren geht, Warteschlange wieder freigeben
+          setTimeout(() => {
+            if (busy && queue.length && !voteDone && pumpId === my) pump(100);
+          }, d + 2500);
+        }
+        const crew = () => live.filter((p) => !p.imp);
+        function bestSus(b) {
+          let candidates = live
+            .filter((o) => o !== b && (!b.imp || !o.imp))
+            .map((o) => ({ o, v: b.sus[o.id] || 0 }))
+            .sort((a, c) => c.v - a.v);
+          return candidates[0]?.v > L.susNeed ? candidates[0].o : null;
+        }
+        const PROPNAME = { board: "der Tafel", desk: "den Bänken", table: "einem Tisch", emergency: "dem Notfallknopf", bed: "den Betten", reactor: "dem Reaktorkern", tank: "einem Tank", engine: "einem Triebwerk", crate: "den Kisten", lab: "der Laborbank", power: "dem Verteilerkasten", console: "einer Konsole", holotable: "dem Holotisch", dish: "der Satellitenschüssel", servers: "den Servern", monitors: "der Monitorwand", kitchen: "der Küche", vending: "dem Automaten", fridge: "dem Kühlschrank", cables: "den Kabeln", pilot: "dem Pilotensitz", med: "dem Medizinschrank", locker: "einem Spind", cabinet: "einem Schrank", plant: "einer Pflanze", projector: "dem Beamer" };
+        function bodySpot() {
+          if (!body) return "";
+          let near = props
+            .map((p) => ({ p, d: Math.hypot(p.x + p.w / 2 - body.x, p.y + p.h / 2 - body.y) }))
+            .filter((o) => o.d < 220)
+            .sort((x, y) => x.d - y.d)[0];
+          return inR(body.room) + (near && PROPNAME[near.p.kind] ? `, direkt bei ${PROPNAME[near.p.kind]}` : body.room === "Korridor" ? "" : ", mitten im Raum");
+        }
+        function bodyAnswer(asker) {
+          if (!body) {
+            if (reporter !== me) return [reporter, "Nein, keine Leiche. Ich hab den Notfallknopf gedrückt, weil mir jemand verdächtig vorkommt."];
+            return [live.find((p) => p !== me), `Nein, keine Leiche – ${me.name} hat den Notfallknopf gedrückt. Also, ${me.name}: wen verdächtigst du?`];
+          }
+          if (reporter !== me && reporter.alive) return [reporter, `${body.name} lag ${bodySpot()}. Vor ${Math.max(3, Math.round(time - body.t))} Sekunden war da noch nichts – glaube ich.`];
+          let other = live.find((p) => p !== me && p !== asker) || reporter;
+          return [other, `${reporter.name} hat ${body.name} ${bodySpot()} gefunden.`];
+        }
+        function withWhom(b) {
+          let loc = b.lastRoom || roomAt(b);
+          let mate = b.seen.filter((s) => s.room === loc && time - s.t < 25 && s.id !== b.id && players[s.id]?.alive).at(-1);
+          return mate ? ` mit ${mate.name}` : "";
+        }
+        function alibi(b) {
+          let loc = b.lastRoom || roomAt(b),
+            last = b.lastTask ? stations[b.lastTask.id] : null;
+          if (b.imp && Math.random() < 0.5) {
+            // Impostor lügen über ihren Aufenthaltsort
+            let fake = rnd(stations);
+            return `Ich war bei ${fake.name} ${inR(rooms[fake.room].name)}. Nichts Auffälliges gesehen.`;
+          }
+          return `Ich war ${inR(loc)}${withWhom(b)}.${last ? ` Zuletzt: ${last.name}.` : ""}`;
+        }
+        function witnessLine(b) {
+          let w = b.witness,
+            who = players[w.id].name;
+          b.witnessSaid = w.t;
+          return w.kind === "vent"
+            ? `${who} ist ${inR(w.room)} in einen SCHACHT gestiegen! Das kann nur ein Impostor!`
+            : `Ich hab's gesehen! ${who} hat ${w.target} ${inR(w.room)} getötet!`;
+        }
+        function hasFreshWitness(b) {
+          return !b.imp && b.witness && time - b.witness.t < 120 && b.witnessSaid !== b.witness.t;
+        }
+        function reply(b, query) {
+          let q = query.toLowerCase(),
+            mentioned = live.find((o) => o !== b && q.includes(o.name.toLowerCase())),
+            loc = b.lastRoom || roomAt(b),
+            seen = b.seen.filter((s) => time - s.t < 90).slice(-5),
+            last = b.lastTask,
+            known = mentioned ? seen.filter((s) => s.id === mentioned.id).at(-1) : seen.at(-1),
+            sus = bestSus(b);
+          if (hasFreshWitness(b) && /wer|gesehen|verdacht|beweis|impost|passiert|was/.test(q)) return witnessLine(b);
+          if (/aufgab|gemacht|task|fertig/.test(q)) {
+            let task = last ? stations[last.id] : null;
+            return task
+              ? `Letzte Aufgabe: ${task.name} ${inR(rooms[task.room].name)}. ${b.imp ? "Läuft gut." : `Ich habe ${b.done.size} von ${b.tasks.length} fertig.`}`
+              : `Ich war ${inR(loc)}, meine erste Aufgabe ist noch nicht fertig.`;
+          }
+          if (/wo |wo\?|wo$|raum|warst|herkomm|ort|alibi/.test(q)) {
+            let prev = b.visits.at(-2)?.room;
+            if (b.imp && Math.random() < 0.5) return alibi(b);
+            return `${b.personality === "vorsichtig" ? "Soweit ich weiß: " : ""}Zuletzt ${inR(loc)}${withWhom(b)}${prev && prev !== loc ? ", davor " + inR(prev) : ""}.${known && mentioned ? ` ${known.name} war ${known.room === loc ? "auch dort" : inR(known.room)}.` : ""}`;
+          }
+          if (/stimm|wähl|vote|wen /.test(q)) return sus ? `Ich stimme für ${sus.name}.` : "Ohne Beweis würde ich überspringen.";
+          if (/gesehen|wer|verdacht|impost|beweis|passiert|warum|sus|was/.test(q)) {
+            if (b.imp && Math.random() < 0.6) {
+              let scape = rnd(crew().filter((o) => o !== b));
+              if (scape) {
+                blame(scape, 0.3);
+                return `Ich hab ${scape.name} vorhin ziemlich allein rumlaufen sehen. Komisch.`;
+              }
+            }
+            if (sus && known && known.id === sus.id) return `${sus.name} war ${inR(known.room)}, vor ${Math.max(2, Math.round(time - known.t))} Sekunden. Finde ich verdächtig.`;
+            if (sus) return `Mein Verdacht liegt bei ${sus.name}.`;
+            if (known) return `Ich hab ${known.name} ${inR(known.room)} gesehen, aber das heißt noch nichts.`;
+            return "Ich habe nichts Eindeutiges gesehen.";
+          }
+          if (/bist du|deine rolle|crew\?/.test(q)) return b.imp ? "Natürlich Crew. Fragt lieber, wer wo war." : "Ich bin Crew, ganz sicher.";
+          return alibi(b);
+        }
+        // Verdacht verbreiten (Bots glauben einander je nach Vertrauen)
+        function blame(target, amount, from) {
+          for (let c of crew()) {
+            if (c === target || c === from) continue;
+            let trust = from ? clamp(1 - (c.sus[from.id] || 0) / 6, 0.1, 1) : 1;
+            c.sus[target.id] = (c.sus[target.id] || 0) + amount * trust;
+          }
+        }
+        function chatter() {
+          if (voteDone) return;
+          let speakers = live.filter((p) => p !== me);
+          // Zeugen zuerst
+          let w = speakers.find(hasFreshWitness);
+          let b = w || rnd(speakers);
+          if (!b) return;
+          if (!w && Math.random() < 0.45 && !(bestSus(b) && Math.random() < 0.5)) {
+            later(chatter, (8000 + Math.random() * 6000) * (cfg.talk / 60));
+            return;
+          }
+          let accusedOf = votesAgainst(b);
+          if (w) {
+            speak(w, () => witnessLine(w));
+            blame(players[w.witness.id], 2.2, w);
+          } else if (b.imp) {
+            let crowdTarget = mostVoted();
+            if (accusedOf >= 2) {
+              let scape = rnd(crew().filter((o) => o !== b));
+              speak(b, `Ich?! Ich war die ganze Zeit ${inR(b.lastRoom)}. ${scape ? scape.name + " lenkt hier nur ab." : ""}`);
+              if (scape) blame(scape, 0.6, b);
+            } else if (crowdTarget && !crowdTarget.imp && Math.random() < 0.6) {
+              speak(b, `Ich bin auch für ${crowdTarget.name}.`);
+              blame(crowdTarget, 0.4, b);
+            } else speak(b, () => alibi(b));
+          } else {
+            let sus = bestSus(b);
+            if (sus && Math.random() < 0.75) {
+              let seenAt = body ? b.seen.filter((s) => s.id === sus.id && s.room === body.room && Math.abs(s.t - body.t) < 20).at(-1) : null;
+              speak(b, seenAt ? `${sus.name} war kurz vorher ${inR(body.room)}. Das ist mir zu verdächtig.` : `Ich traue ${sus.name} nicht.`);
+              blame(sus, 0.35, b);
+            } else if (accusedOf >= 2) speak(b, `Ich bin's nicht! ${alibi(b)}`);
+            else speak(b, () => (Math.random() < 0.3 ? "Ohne Beweis würde ich lieber überspringen." : alibi(b)));
+          }
+          later(chatter, (10000 + Math.random() * 8000) * (cfg.talk / 60));
+        }
+        function votesAgainst(p) {
+          let n = 0;
+          for (let v of votes.values()) if (v === p.id) n++;
+          return n;
+        }
+        function mostVoted() {
+          let c = {};
+          for (let v of votes.values()) if (v >= 0) c[v] = (c[v] || 0) + 1;
+          let top = Object.entries(c).sort((a, b) => b[1] - a[1])[0];
+          return top ? players[+top[0]] : null;
+        }
+        // Gesprächseinstieg
+        if (reporter !== me) {
+          if (hasFreshWitness(reporter)) blame(players[reporter.witness.id], 2.2, reporter);
+          speak(reporter, () => (hasFreshWitness(reporter) ? witnessLine(reporter) : body ? `Ich habe ${body.name} ${inR(body.room)} gefunden!` : "Ich hab den Notfallknopf gedrückt."), 200);
+        }
+        live
+          .filter((p) => p !== me && p !== reporter && hasFreshWitness(p))
+          .forEach((w) => {
+            speak(w, () => witnessLine(w));
+            blame(players[w.witness.id], 2.2, w);
+          });
+        shuffle(live.filter((p) => p !== me && p !== reporter && !hasFreshWitness(p)))
+          .slice(0, 1)
+          .forEach((b) => speak(b, () => (body ? reply(b, "wo warst du") : reply(b, "was hast du gesehen"))));
+        later(chatter, 9000);
+        // Spieler-Nachrichten
+        let lastAccused = null;
+        function send(text) {
+          if (!me.alive || voteDone) return;
+          let q = (text ?? $("msg").value).trim();
+          if (!q) return;
+          $("msg").value = "";
+          say(me, q);
+          let low = q.toLowerCase(),
+            others = live.filter((b) => b !== me),
+            targets = others.filter((b) => low.includes(b.name.toLowerCase())),
+            dead = players.filter((b) => !b.alive && b !== me && low.includes(b.name.toLowerCase())),
+            accuse = /impost|imposter|war es|war's|wars|verdächtig|sus|raus|wählt|vote|lügt|schacht|markiert|getötet|tötet|killer|mörder|er war|sie war|böse|verräter/.test(low),
+            clear = /sicher|safe|clear|unschuldig|vertrau|war bei mir|mit mir|nicht impost|kein impost/.test(low),
+            proof = /gesehen|beweis|weil|vent|schacht|hab.*gesehen/.test(low);
+          const P = (b, m) => speak(b, m, 250, true);
+          if (/leiche|wo lag|wo liegt|gefunden|fundort/.test(low) && !targets.length) {
+            let [who, txt] = bodyAnswer(me);
+            if (who && who !== me) P(who, txt);
+            return;
+          }
+          if (dead.length && !targets.length) {
+            P(rnd(others), `${dead[0].name} ist schon raus, ${me.name}. Wir müssen über die Lebenden reden.`);
+            return;
+          }
+          // Begründung zu einer früheren Anschuldigung
+          if (!targets.length && lastAccused && lastAccused.alive && proof) {
+            blame(lastAccused, 1.3, me);
+            let b = rnd(crew().filter((c) => c !== lastAccused && c !== me));
+            if (b) P(b, (b.sus[me.id] || 0) > 3 ? `Hm, das sagst du so, ${me.name}…` : `Okay, das ist ein Argument. Ich behalte ${lastAccused.name} im Auge.`);
+            P(lastAccused, lastAccused.imp ? `Das stimmt nicht! ${me.name} lügt!` : `Nein, das muss jemand anderes gewesen sein. ${alibi(lastAccused)}`);
+            return;
+          }
+          for (let t of targets) {
+            if (accuse && !clear && t === lastAccused) {
+              // Nachlegen gegen dieselbe Person
+              blame(t, proof ? 1.6 : 0.7, me);
+              P(t, t.imp ? rnd([`Das ist gelogen! Warum hackst du so auf mir rum, ${me.name}?`, `Ich war's nicht! Schaut euch lieber ${rnd(crew().filter((c) => c !== t && c !== me))?.name || "die anderen"} an.`]) : rnd([`Ich sag's nochmal: Ich war's nicht!`, `Bitte, ich bin Crew! Fragt doch ${rnd(others.filter((c) => c !== t))?.name}.`]));
+              let c = rnd(others.filter((x) => x !== t));
+              if (c) P(c, proof ? (c.imp ? `Hm, gesehen? Ich weiß nicht…` : `Wenn du das gesehen hast, stimme ich für ${t.name}.`) : rnd([`Du hast ${t.name} schon beschuldigt. Hast du einen Beweis?`, `Ich bin noch nicht überzeugt.`]));
+              continue;
+            }
+            if (accuse && !clear) {
+              lastAccused = t;
+              blame(t, 1.1, me);
+              if (t.imp && Math.random() < 0.4) blame(me, 0.4, t);
+              P(t, t.imp ? `Ich?! ${alibi(t)} ${Math.random() < 0.5 ? me.name + " will nur ablenken!" : "Wie kommst du darauf?"}` : `Was? Nein! ${alibi(t)}`);
+              // 1–2 andere reagieren: zustimmen, widersprechen oder nachfragen
+              let reactors = shuffle(others.filter((c) => c !== t)).slice(0, 2);
+              for (let c of reactors) {
+                let s2 = c.sus[t.id] || 0,
+                  together = c.seen.some((x) => x.id === t.id && time - x.t < 25 && x.room === c.lastRoom);
+                if (c.imp && !t.imp) P(c, `Ja, ${t.name} war mir auch nicht ganz geheuer.`);
+                else if (c.imp && t.imp) P(c, `Ich glaube nicht, dass es ${t.name} war. Hast du einen Beweis, ${me.name}?`);
+                else if (s2 > L.susNeed) P(c, `Stimmt, ${t.name} kam mir auch komisch vor.`);
+                else if (together) P(c, `Moment, ${t.name} war gerade noch ${inR(c.lastRoom)} bei mir.`);
+                else if ((c.sus[me.id] || 0) > 2) P(c, `Und warum sollten wir dir glauben, ${me.name}?`);
+                else P(c, rnd([`Warum glaubst du das, ${me.name}?`, `Hast du das gesehen, ${me.name}?`, `Hm, möglich. Was sagt ${t.name} dazu?`]));
+                if (together) c.sus[t.id] = (c.sus[t.id] || 0) - 1;
+              }
+            } else if (clear) {
+              for (let c of crew()) if (c !== t) c.sus[t.id] = (c.sus[t.id] || 0) - 0.9 * clamp(1 - (c.sus[me.id] || 0) / 6, 0.1, 1);
+              P(t, "Danke! Genau so war's.");
+              let c = rnd(others.filter((x) => x !== t));
+              if (c) P(c, (c.sus[t.id] || 0) > L.susNeed ? `Da bin ich mir nicht so sicher.` : `Okay, dann ${t.name} nicht.`);
+            } else {
+              P(t, () => reply(t, q));
+              if (/\?/.test(q) && Math.random() < 0.5) {
+                let c = rnd(others.filter((x) => x !== t));
+                if (c) P(c, () => reply(c, q));
+              }
+            }
+          }
+          if (!targets.length) {
+            let resp = shuffle(others);
+            let first = resp.find(hasFreshWitness);
+            let n = /^(ja|nein|ok|okay|stimmt|genau|hm+|lol)\b/.test(low) ? 1 : 2;
+            if (n === 1 && !first) {
+              P(resp[0], rnd(["Also, wen wählen wir?", "Wir brauchen mehr Infos.", "Wer war zuletzt allein unterwegs?", "Okay."]));
+              return;
+            }
+            (first ? [first, ...resp.filter((x) => x !== first)] : resp).slice(0, n).forEach((b) => P(b, () => reply(b, q)));
+          }
+        }
+        $("send").onclick = () => send();
+        $("msg").onkeydown = (e) => {
+          if (e.key === "Enter") send();
+        };
+        function renderChips() {
+          let n = selected !== null ? players[selected].name : null,
+            list = n
+              ? [`${n}, wo warst du?`, `${n}, was hast du gesehen?`, `Ich glaube, ${n} war es!`, `${n} ist sicher.`]
+              : [body ? "Wo lag die Leiche?" : "Gibt es eine Leiche?", "Wer war's?", "Wo wart ihr alle?", "Was habt ihr gesehen?", "Wen wählt ihr?"];
+          $("chips").innerHTML = "";
+          for (let c of list) {
+            let b = document.createElement("button");
+            b.textContent = c;
+            b.disabled = !me.alive;
+            b.onclick = () => send(c);
+            $("chips").append(b);
+          }
+        }
+        renderChips();
+        // Stimmzettel
+        function renderVoters() {
+          let el = $("voters");
+          if (!el) return;
+          el.innerHTML = "";
+          for (let b of live) {
+            let button = document.createElement("button"),
+              voted = votes.has(b.id);
+            button.innerHTML = `<span class="dot" style="background:${b.color}"></span><span class="vn">${html(b.name)}${b === me ? " (du)" : ""}${b === reporter ? " 📣" : ""}</span>${voted ? '<span class="voted">✓</span>' : ""}${selected === b.id ? '<span class="confirm">Abstimmen?</span>' : ""}`;
+            button.disabled = !me.alive || votes.has(me.id);
+            button.classList.toggle("sel", selected === b.id);
+            if (me.alive && votes.get(me.id) === b.id) button.classList.add("myvote");
+            button.onclick = () => {
+              if (selected === b.id && b !== me) castMine(b.id);
+              else {
+                selected = b === me ? null : b.id;
+                renderVoters();
+                renderChips();
+              }
+            };
+            el.append(button);
+          }
+          $("skip").disabled = !me.alive || votes.has(me.id);
+        }
+        function castMine(choice) {
+          if (votes.has(me.id) || !me.alive || voteDone) return;
+          votes.set(me.id, choice);
+          selected = null;
+          beep(500, 0.1);
+          $("votehint").textContent = choice < 0 ? "Du hast übersprungen." : `Du hast für ${players[choice].name} gestimmt.`;
+          renderVoters();
+          renderChips();
+          maybeEnd();
+        }
+        $("skip").onclick = () => castMine(-1);
+        renderVoters();
+        // Bots stimmen nach und nach ab
+        for (let b of live.filter((p) => p !== me)) {
+          later(
+            () => {
+              let pick;
+              let target = bestSus(b);
+              if (b.imp) {
+                let mv = mostVoted();
+                let options = live.filter((o) => !o.imp && o !== b);
+                pick = mv && !mv.imp ? mv.id : target ? target.id : Math.random() < 0.4 && !mustVote ? -1 : (rnd(options)?.id ?? -1);
+              } else if (target && Math.random() < L.vote + 0.2) pick = target.id;
+              else {
+                let mv = mostVoted();
+                pick = mv && mv !== b && votesAgainst(mv) >= 3 && (b.sus[mv.id] || 0) > 0.3 ? mv.id : -1;
+                if (mustVote && pick < 0) {
+                  // Pflichtwahl: den am wenigsten vertrauenswürdigen nehmen
+                  let others = live
+                    .filter((o) => o !== b && (o !== reporter || (b.sus[o.id] || 0) > 1))
+                    .map((o) => ({ o, v: (b.sus[o.id] || 0) + Math.random() * 1.6 }))
+                    .sort((x, y) => y.v - x.v);
+                  pick = others[0]?.o.id ?? -1;
+                }
+              }
+              votes.set(b.id, pick);
+              renderVoters();
+              maybeEnd();
+            },
+            cfg.talk * (0.9 + Math.random() * 0.08) * 1000,
+          );
+        }
+        function maybeEnd() {
+          if (live.every((p) => votes.has(p.id) || (p === me && !me.alive))) timers.push(setTimeout(() => finishVote(), 1200));
+        }
+        let clock = setInterval(() => {
+          if (roundId !== id || voteDone || !$("mtime")) return clearInterval(clock);
+          talkLeft--;
+          $("mtime").textContent = Math.max(0, talkLeft);
+          $("mbar").style.width = (Math.max(0, talkLeft) / cfg.talk) * 100 + "%";
+          if (talkLeft <= 10) {
+            $("mtime").parentElement.classList.add("hurry");
+            if (talkLeft > 0) beep(880, 0.05);
+          }
+          if (talkLeft <= 0) {
+            if (mustVote && me.alive && !votes.has(me.id)) {
+              $("votehint").innerHTML = "<b class='redtext'>Du musst noch abstimmen!</b>";
+              return;
+            }
+            clearInterval(clock);
+            finishVote();
+          }
+        }, 1000);
+        timers.push(clock);
+        function finishVote() {
+          if (voteDone || roundId !== id || phase !== "meeting") return;
+          voteDone = true;
+          timers.forEach((t) => (clearTimeout(t), clearInterval(t)));
+          for (let p of live) if (!votes.has(p.id) && (p !== me || me.alive)) votes.set(p.id, mustVote ? (rnd(live.filter((o) => o !== p))?.id ?? -1) : -1);
+          let counts = {};
+          for (let v of votes.values()) counts[v] = (counts[v] || 0) + 1;
+          let order = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+          let out = +order[0][0];
+          let eject = out >= 0 && (!order[1] || order[0][1] > order[1][1]);
+          let voterDots = (to) =>
+            [...votes.entries()]
+              .filter(([, v]) => v === to)
+              .map(([from]) => `<span class="dot" title="${html(players[from].name)}" style="background:${players[from].color}"></span>`)
+              .join("");
+          let rows = [...live.map((p) => p.id), ...(mustVote ? [] : [-1])]
+            .map(
+              (i) =>
+                `<div class="resrow ${eject && i === out ? "out" : ""}"><b>${i < 0 ? "Übersprungen" : `<span class="dot" style="background:${players[i].color}"></span> ${html(players[i].name)}`}</b><span class="voterdots">${voterDots(i)}</span></div>`,
+            )
+            .join("");
+          modal(
+            `<h2>Abstimmung beendet</h2><div class="taskarea results resgrid">${rows}</div><p>${eject ? `<b>${html(players[out].name)}</b> hat die meisten Stimmen.` : order[0][0] === "-1" ? "Die meisten haben übersprungen." : "Gleichstand – niemand scheidet aus."}</p><button id="continue" class="primary">Weiter</button>`,
+          );
+          $("continue").onclick = () => ejectScreen(eject ? players[out] : null);
+        }
+      }
+      function ejectScreen(p) {
+        let id = roundId;
+        if (p) {
+          p.alive = false;
+          p.ghost = true;
+          p.route = [];
+          p.goal = null;
+          p.pending = undefined;
+          p.wait = 0;
+          if (p.imp && !me.imp) {
+            stats.ejectedImps++;
+            saveStats();
+          }
+        }
+        let impsLeft = players.filter((x) => x.alive && x.imp).length;
+        modal(
+          `<div class="ejectscreen"><div class="drift" style="--c:${p ? p.color : "#5f7b8c"}"></div><h2>${p ? `${html(p.name)} ${p.imp ? "war ein Impostor." : "war kein Impostor."}` : "Niemand wurde rausgewählt."}</h2><p class="muted">${impsLeft} Impostor${impsLeft === 1 ? "" : "s"} übrig</p></div>`,
+        );
+        beep(p ? (p.imp ? 620 : 200) : 400, 0.4);
+        setTimeout(() => {
+          if (roundId !== id || phase !== "meeting") return;
+          bodies.forEach((b) => (b.reported = true));
+          sabotage = null;
+          openAllDoors();
+          gather();
+          for (let q of players) {
+            q.cool = Math.max(q.cool, 15);
+            q.sus = Object.fromEntries(Object.entries(q.sus).map(([k, v]) => [k, v * 0.7]));
+          }
+          me.cool = Math.max(me.cool, 15);
+          emergencyCool = 15;
+          sabCooldown = Math.max(sabCooldown, 15);
+          phase = "play";
+          close();
+          $("notice").hidden = true;
+          refresh();
+          checkWin();
+          if (phase === "play" && p === me) notify("Du wurdest rausgewählt – als Geist geht's weiter.", 4);
+        }, 3200);
+      }
+      $("use").onclick = use;
+      $("report").onclick = report;
+      $("ability").onclick = ability;
+      $("sabotage").onclick = sabotageMenu;
+      $("vent").onclick = ventMenu;
+      $("shape").onclick = shapeMenu;
+      $("mapbutton").onclick = showMap;
+      window.addEventListener("keydown", (e) => {
+        if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
+        let k = e.key.toLowerCase();
+        if (phase !== "play") return;
+        keys[k] = true;
+        if (["arrowleft", "arrowright", "arrowup", "arrowdown", " "].includes(k)) e.preventDefault();
+        if (!e.repeat) {
+          if (k === "e") use();
+          if (k === "r") report();
+          if (k === "f") ability();
+          if (k === "m") showMap();
+          if (k === "q") sabotageMenu();
+          if (k === "v") ventMenu();
+          if (k === "g") shapeMenu();
+          if (k === "escape") settings(true);
+        }
+      });
+      window.addEventListener("keyup", (e) => (keys[e.key.toLowerCase()] = false));
+      window.addEventListener("blur", resetInput);
+      let joystick = $("joystick");
+      function jmove(e) {
+        let r = joystick.getBoundingClientRect(),
+          x = e.clientX - r.left - r.width / 2,
+          y = e.clientY - r.top - r.height / 2,
+          rad = r.width * 0.31,
+          d = Math.max(rad, Math.hypot(x, y));
+        joy = { x: x / d, y: y / d };
+        $("knob").style.transform = `translate(calc(-50% + ${joy.x * rad}px),calc(-50% + ${joy.y * rad}px))`;
+      }
+      joystick.onpointerdown = (e) => {
+        if (phase === "play") {
+          joystick.setPointerCapture(e.pointerId);
+          jmove(e);
+        }
+      };
+      joystick.onpointermove = (e) => {
+        if (joystick.hasPointerCapture(e.pointerId)) jmove(e);
+      };
+      joystick.onpointerup = joystick.onpointercancel = joystick.onlostpointercapture = resetInput;
+      function loop(ts) {
+        let dt = Math.min(0.04, Math.max(0, (ts - last) / 1000 || 0));
+        last = ts;
+        if (running() && !matchMedia("(orientation:portrait)").matches && !document.hidden) update(dt);
+        if (phase !== "menu" && phase !== "lobby" && me) draw();
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+      // Read-only diagnostics plus direct local test hooks for browser QA. No external connection.
+      window.orionDiagnostics = () => ({
+        phase,
+        roomCount: rooms.length,
+        props: props.length,
+        stations: stations.map((s) => ({
+          name: s.name,
+          room: roomAt(s),
+          reachable: path(emergencyPoint, s).length > 0,
+          free: free(s.x, s.y),
+        })),
+        roomReachable: rooms.map((r) => ({ name: r.name, reachable: path(emergencyPoint, rc(r)).length > 0 })),
+        players: players.map((p) => ({
+          name: p.name,
+          alive: p.alive,
+          imp: p.imp,
+          x: p.x,
+          y: p.y,
+          free: free(p.x, p.y),
+          done: p.done.size,
+        })),
+        progress: me ? totalProgress() : null,
+        collisionRejects: props.every((p) => !free(p.x + p.w / 2, p.y + p.h / 2)),
+        world: { w: W, h: H },
+      });
+    </script>
+  </body>
+</html>
