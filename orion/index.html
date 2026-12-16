@@ -1301,6 +1301,8 @@
         "#5b83ae",
       ];
       const botNames = ["Alex", "Max", "Robin", "Sam", "Charlie", "Luca", "Ben", "Jamie", "Chris"];
+      // Können der Bots: [als Impostor, als Crew] von 0 (schlecht) bis 1 (sehr gut)
+      const SKILL = { Alex: [0.95, 0.2], Sam: [0.9, 0.25], Charlie: [0.2, 0.95], Robin: [0.25, 0.9], Max: [0.6, 0.5], Luca: [0.5, 0.6], Ben: [0.45, 0.65], Jamie: [0.55, 0.5], Chris: [0.5, 0.55] };
       let cfg = {
         name: "Nick",
         count: 2,
@@ -1366,6 +1368,7 @@
         roundId = 0,
         emergencyCool = 0,
         flash = null,
+        dk = null, // geplanter Doppelkill
         eventsLog = [];
       // Online mit Freunden: role "host" rechnet das Spiel (inkl. Bots), "guest" schickt nur Eingaben
       let net = { ws: null, role: null, id: null, code: "", members: [], inGame: false, view: "", epoch: 0, pr: { done: 0, all: 1 }, upT: 0, sendT: 0, waitT: 0, meet: null, gm: null, byOid: {}, shape: true };
@@ -1524,7 +1527,7 @@
       };
       $("help").onclick = () => {
         modal(
-          '<h2>Wie funktioniert DAS SPIEL?</h2><p><b>Crew:</b> Erledige deine Aufgaben (gelbe Pfeile zeigen den Weg), beobachte die anderen, melde gefundene Crewmitglieder und stimme in Besprechungen ab. Die Crew gewinnt, wenn alle Aufgaben fertig sind oder alle Impostors rausgewählt wurden.</p><p><b>Impostor:</b> Täusche die Crew, töte Crewmitglieder, reise durch Schächte und störe die Station. Über die <b>Karte</b> (oder den Sabotage-Knopf) startest du Sabotagen und schließt in jedem Raum die <b>Türen</b> für 10 Sekunden. <b>Reaktor-Alarm:</b> Wird er nicht rechtzeitig an beiden Stellen (Reaktor + Maschinenraum) gestoppt, gewinnen die Impostors.</p><p><b>Besprechung:</b> Tippe auf einen Namen und dann eine Schnellfrage – oder schreib selbst. Zum Abstimmen zweimal auf einen Namen tippen. Wer bei Ablauf der Zeit nicht abgestimmt hat, überspringt. Mit „Wo lag die Leiche?“ erfährst du den Fundort.</p><p><b>Notfallknopf</b> (Kantine): einmal pro Runde, nicht während einer Störung. Bei einem Notfall-Meeting <b>muss</b> jeder jemanden wählen – Überspringen geht nicht.</p><p><b>Schächte</b> führen nur in die benachbarten Räume.</p><p>Tastatur: WASD / Pfeile · E Benutzen · R Melden · F Töten · Q Sabotage-Karte · V Schacht · M Karte · Esc Pause</p><button id="hclose">Zurück</button>',
+          '<h2>Wie funktioniert DAS SPIEL?</h2><p><b>Crew:</b> Erledige deine Aufgaben (gelbe Pfeile zeigen den Weg), beobachte die anderen, melde gefundene Crewmitglieder und stimme in Besprechungen ab. Die Crew gewinnt, wenn alle Aufgaben fertig sind oder alle Impostors rausgewählt wurden.</p><p><b>Impostor:</b> Täusche die Crew, töte Crewmitglieder, reise durch Schächte und störe die Station. Über die <b>Karte</b> (oder den Sabotage-Knopf) startest du Sabotagen und schließt in jedem Raum die <b>Türen</b> für 10 Sekunden. <b>Reaktor-Alarm:</b> Wird er nicht rechtzeitig an beiden Stellen (Reaktor + Maschinenraum) gestoppt, gewinnen die Impostors.</p><p><b>Besprechung:</b> Tippe auf einen Namen und dann eine Schnellfrage – oder schreib selbst. Zum Abstimmen zweimal auf einen Namen tippen. Wer bei Ablauf der Zeit nicht abgestimmt hat, überspringt. Mit „Wo lag die Leiche?“ erfährst du den Fundort.</p><p><b>Notfallknopf</b> (Kantine): einmal pro Runde, nicht während einer Störung. Bei einem Notfall-Meeting <b>muss</b> jeder jemanden wählen – Überspringen geht nicht.</p><p><b>Schächte</b> führen nur in die benachbarten Räume.</p><p><b>Bots mit Charakter:</b> Alex und Sam sind gefährliche Impostors, aber als Crew machen sie schlechte Calls. Charlie und Robin sind starke Crewmitglieder, aber schwache Impostors. Die anderen sind mittel. Sind zwei Impostors zusammen und nur zwei Crewmitglieder in der Nähe, planen sie einen <b>Doppelkill</b> – auch mit dir als Partner.</p><p>Tastatur: WASD / Pfeile · E Benutzen · R Melden · F Töten · Q Sabotage-Karte · V Schacht · M Karte · Esc Pause</p><button id="hclose">Zurück</button>',
         );
         $("hclose").onclick = close;
       };
@@ -2298,10 +2301,13 @@
           emerg: 1,
           react: 0,
           trust: {},
+          impSkill: (SKILL[name] || [0.5, 0.5])[0],
+          crewSkill: (SKILL[name] || [0.5, 0.5])[1],
         };
       }
       function resetRound() {
         roundId++;
+        dk = null;
         time = 0;
         last = 0;
         sabotage = null;
@@ -2485,7 +2491,7 @@
             .map((p) => ({ p, crowd: players.filter((o) => o !== p && o.alive && !o.imp && dist(o, p) < 220).length }))
             .sort((x, y) => x.crowd - y.crowd || dist(b, x.p) - dist(b, y.p));
           let target = possible[0];
-          if (target && Math.random() < (target.crowd ? 0.35 : 0.8)) {
+          if (target && Math.random() < (target.crowd ? 0.5 - 0.4 * b.impSkill : 0.55 + 0.4 * b.impSkill)) {
             setGoal(b, { x: target.p.x, y: target.p.y }, "hunt", target.p.id);
             return;
           }
@@ -2541,6 +2547,56 @@
         }
         b.wait = 0.4 + Math.random() * 2;
       }
+      // Zwei Impostors nah beieinander, genau zwei Crewmitglieder in der Nähe, sonst niemand: gleichzeitig töten
+      function planDouble(b) {
+        let mate = players.find((p) => p !== b && p.imp && p.alive && p.cool <= 0 && dist(p, b) < 300 && (isBot(p) || p === me));
+        if (!mate || (mate === me && phase !== "play")) return;
+        let mid = { x: (b.x + mate.x) / 2, y: (b.y + mate.y) / 2 },
+          near = players.filter((p) => p.alive && !p.imp && dist(p, mid) < 340);
+        if (near.length !== 2) return;
+        if (players.some((p) => p.alive && !p.imp && !near.includes(p) && (visible(p, b, 260) || visible(p, mate, 260)))) return;
+        let [va, vb] = dist(b, near[0]) + dist(mate, near[1]) <= dist(b, near[1]) + dist(mate, near[0]) ? near : [near[1], near[0]];
+        dk = { a: b, m: mate, va, vb, until: time + (mate === me ? 9 : 6) };
+        if (mate === me) {
+          notify(`${b.name}: Doppelkill! Ich nehme ${va.name}, du ${vb.name}!`, 4);
+          beep(330, 0.15);
+          buzz(60);
+        }
+      }
+      function runDouble(b) {
+        let d = dk;
+        if (time > d.until || !d.a.alive || !d.m.alive || (!d.va.alive && !d.vb.alive) || !running()) {
+          dk = null;
+          return false;
+        }
+        let mine = b === d.a ? d.va : d.vb,
+          other = b === d.a ? d.m : d.a,
+          theirs = b === d.a ? d.vb : d.va;
+        if (!mine.alive) return false;
+        if (dist(b, mine) > 38) {
+          if (b.goal?.type !== "double" || time - (b.dkT || 0) > 0.6) {
+            setGoal(b, { x: mine.x, y: mine.y }, "double");
+            b.dkT = time;
+            b.wait = 0;
+          }
+          return false;
+        }
+        // in Reichweite: warten, bis der Partner auch bereit ist
+        if (isBot(other) && (!theirs.alive || dist(other, theirs) < 40)) {
+          dk = null;
+          eliminate(mine, b);
+          if (theirs.alive && other.alive) eliminate(theirs, other);
+          return true;
+        }
+        if (!isBot(other) && !theirs.alive) {
+          dk = null;
+          eliminate(mine, b);
+          return true;
+        }
+        b.walk = false;
+        b.route = [];
+        return true;
+      }
       function witnessSee(w, actor, kind, extra = {}) {
         let suspect = actor.shift > 0 && actor.shiftId !== null ? actor.shiftId : actor.id;
         w.sus[suspect] = (w.sus[suspect] || 0) + (kind === "kill" ? 9 : 6);
@@ -2548,6 +2604,11 @@
       }
       function eliminate(target, actor) {
         if (!target.alive || target.imp) return;
+        if (dk && actor === me && dk.m === me && target !== dk.va && dk.va.alive && dist(dk.a, dk.va) < 90 && dk.a.alive) {
+          let d = dk;
+          dk = null;
+          eliminate(d.va, d.a);
+        }
         target.alive = false;
         target.ghost = true;
         target.route = [];
@@ -2596,7 +2657,7 @@
         actor.cool = actor === me || actor.remote ? 25 : [32, 25, 21][cfg.level] || 25;
         if (actor.remote) toOne(actor, { k: "me", cool: actor.cool });
         // Impostor-Bots verschwinden nach dem Töten gern in einem Schacht
-        if (isBot(actor) && Math.random() < 0.45) {
+        if (isBot(actor) && Math.random() < 0.15 + 0.7 * actor.impSkill) {
           let v = vents.filter((x) => dist(x, actor) < 230).sort((x, y) => dist(actor, x) - dist(actor, y))[0];
           if (v) {
             actor.ventPlan = v;
@@ -2623,6 +2684,7 @@
       }
       function updateBot(b, dt) {
         if (!b.alive && b.imp) return;
+        if (dk && b.alive && (dk.a === b || dk.m === b) && runDouble(b)) return;
         b.cool = Math.max(0, b.cool - dt);
         b.shift = Math.max(0, b.shift - dt);
         b.react = Math.max(0, b.react - dt);
@@ -2639,21 +2701,31 @@
             let k = roomOf(b)?.i,
               victims = k === undefined ? [] : players.filter((p) => p.alive && !p.imp && roomOf(p)?.i === k);
             // Opfer einsperren: allein im Raum mit dem Impostor
-            if (b.cool <= 2 && victims.length === 1 && dist(b, victims[0]) < 300 && Math.random() < 0.35) closeDoors(k, true);
+            if (b.cool <= 2 && victims.length === 1 && dist(b, victims[0]) < 300 && Math.random() < 0.08 + 0.5 * b.impSkill) closeDoors(k, true);
             // ab und zu Türen woanders zuschlagen, um die Crew zu trennen
-            else if (time > 25 && Math.random() < 0.012) {
+            else if (time > 25 && Math.random() < 0.003 + 0.02 * b.impSkill) {
               let busy = rooms.filter((r) => r.i !== k && players.filter((p) => p.alive && !p.imp && roomOf(p)?.i === r.i).length >= 2);
               if (busy.length) closeDoors(rnd(busy).i, true);
             }
           }
+          if (b.imp && b.cool <= 0 && !dk && time > 8 && Math.random() < 0.3 + 0.7 * b.impSkill) planDouble(b);
           if (b.imp && !sabotage && sabCooldown <= 0 && time > 30) {
             // Licht aus, wenn ein Opfer in der Nähe ist; sonst zufällig – Reaktor seltener
             let prey = b.cool <= 3 && players.some((p) => p.alive && !p.imp && dist(b, p) < 400);
-            if (Math.random() < (prey ? 0.06 : 0.025)) startSabotage(prey ? rnd(["light", "light", "signal"]) : rnd(["light", "signal", "signal", "reactor"]));
+            if (Math.random() < (prey ? 0.06 : 0.025) * (0.25 + 1.3 * b.impSkill)) startSabotage(prey ? rnd(["light", "light", "signal"]) : rnd(["light", "signal", "signal", "reactor"]));
           }
-          let view = (sabotage?.type === "light" && !b.imp ? 120 : 220) * LV().see;
+          let view = (sabotage?.type === "light" && !b.imp ? 120 : 220) * LV().see * (b.imp ? 1 : 0.75 + 0.5 * b.crewSkill);
           for (let p of players) if (p !== b && p.alive && visible(b, p, view)) remember(b, p);
           if (!b.imp) {
+            // Leiche von Weitem sehen und hingehen (gute Crew fast immer)
+            if (b.goal?.type !== "body") {
+              let seenBody = bodies.find((q) => !q.reported && time - q.t > 1 && visible(b, q, view));
+              if (seenBody && Math.random() < 0.15 + 0.8 * b.crewSkill) {
+                setGoal(b, { x: seenBody.x, y: seenBody.y }, "body");
+                b.wait = 0;
+                b.pending = undefined;
+              }
+            }
             let body = bodies.find((q) => !q.reported && near(b, q, b.goal?.type === "body" ? 60 : 44 * LV().see + 10) && time - q.t > 1.5);
             if (body && (b.goal?.type === "body" || Math.random() < LV().report)) {
               body.reported = true;
@@ -2677,8 +2749,8 @@
           } else if (b.cool <= 0) {
             let target = players.filter((p) => p.alive && !p.imp && near(b, p, 38)).sort((a, c) => dist(b, a) - dist(b, c))[0];
             if (target) {
-              let witnesses = players.filter((p) => p.alive && !p.imp && p !== target && visible(p, target, 150));
-              if (!witnesses.length || Math.random() < LV().witnessKill) {
+              let witnesses = players.filter((p) => p.alive && !p.imp && p !== target && visible(p, target, 130 + 90 * b.impSkill));
+              if (!witnesses.length || Math.random() < LV().witnessKill * (2 - 1.8 * b.impSkill)) {
                 eliminate(target, b);
                 return;
               }
@@ -3876,7 +3948,14 @@
           firstAccuser = {},
           spoke = new Set(),
           impsLeft = players.filter((p) => p.alive && p.imp).length,
-          critical = live.length - 2 * impsLeft <= 1;
+          critical = live.length - 2 * impsLeft <= 1,
+          noise = {};
+        // Schlechte Crew hat falsche Bauchgefühle
+        for (let b of live) {
+          b.lastLine = null;
+          noise[b.id] = {};
+          if (!b.imp) for (let o of live) if (o !== b) noise[b.id][o.id] = (1 - b.crewSkill) * Math.random() * 3.2;
+        }
         // Wer war kurz vor dem Fund am Tatort?
         for (let b of live.filter((p) => !p.imp)) {
           if (body && b.id !== reporter.id) {
@@ -3925,7 +4004,10 @@
             try {
               if (item) {
                 let txt = typeof item[1] === "function" ? item[1]() : item[1];
-                if (txt) say(item[0], txt);
+                if (txt && item[0].lastLine !== txt) {
+                  item[0].lastLine = txt;
+                  say(item[0], txt);
+                }
               }
             } catch (e) {
               console.error(e);
@@ -3942,7 +4024,7 @@
         function bestSus(b) {
           let candidates = live
             .filter((o) => o !== b && (!b.imp || !o.imp))
-            .map((o) => ({ o, v: b.sus[o.id] || 0 }))
+            .map((o) => ({ o, v: (b.sus[o.id] || 0) + (noise[b.id]?.[o.id] || 0) }))
             .sort((a, c) => c.v - a.v);
           return candidates[0]?.v > L.susNeed ? candidates[0].o : null;
         }
@@ -3972,7 +4054,7 @@
         function alibi(b) {
           let loc = b.lastRoom || roomAt(b),
             last = b.lastTask ? stations[b.lastTask.id] : null;
-          if (b.imp && Math.random() < 0.5) {
+          if (b.imp && (b.impSkill > 0.7 ? body && loc === body.room && Math.random() < 0.9 : Math.random() < 0.9 - 0.6 * b.impSkill)) {
             // Impostor lügen über ihren Aufenthaltsort
             let fake = rnd(stations);
             later(() => checkClaim(b, rooms[fake.room].name), 1400);
@@ -4038,9 +4120,10 @@
           }
         }
         // Behauptung „ich war in X“ mit dem eigenen Gedächtnis vergleichen
+        const c_skill = (x) => x.crewSkill;
         function checkClaim(sp, room) {
           if (!sp || !room || voteDone) return;
-          for (let c of shuffle(live.filter((x) => isBot(x) && x !== sp && !x.imp))) {
+          for (let c of shuffle(live.filter((x) => isBot(x) && x !== sp && !x.imp && Math.random() < 0.1 + c_skill(x)))) {
             let saw = c.seen.filter((x) => x.id === sp.id && time - x.t < 50 && x.room !== "Korridor").at(-1);
             if (!saw) continue;
             if (saw.room !== room) {
@@ -4083,6 +4166,24 @@
             return;
           }
           let accusedOf = votesAgainst(b);
+          if (!w && !b.imp && b.crewSkill < 0.4 && Math.random() < 0.55) {
+            // schlechter Call ohne Beweis
+            let t = rnd(live.filter((o) => o !== b));
+            if (t) {
+              speak(b, rnd([`Ich glaube, ${t.name} war's. Reines Bauchgefühl.`, `${t.name} läuft so komisch rum. Voll verdächtig!`, `${t.name} war mir zu still. Ich wähle ${t.name}.`, `Ich hab ${t.name} irgendwo gesehen, glaub ich. Also ${t.name}!`]));
+              blame(t, 0.3, b);
+              noise[b.id][t.id] = (noise[b.id][t.id] || 0) + 2;
+            }
+            later(chatter, (9000 + Math.random() * 6000) * (cfg.talk / 60));
+            return;
+          }
+          if (!w && b.imp && b.impSkill < 0.4 && accusedOf === 0 && Math.random() < 0.35) {
+            // schlechter Impostor verteidigt sich, obwohl ihn keiner beschuldigt
+            speak(b, rnd(["Also ich war's jedenfalls nicht!", "Warum guckt ihr alle mich an? Ich hab nichts gemacht!"]));
+            for (let c of crew()) c.sus[b.id] = (c.sus[b.id] || 0) + 0.4 + 0.6 * c.crewSkill;
+            later(chatter, (9000 + Math.random() * 6000) * (cfg.talk / 60));
+            return;
+          }
           if (w) {
             speak(w, () => witnessLine(w));
             blame(players[w.witness.id], 2.2, w);
@@ -4146,8 +4247,12 @@
             others = pool.filter(isBot),
             targets = pool.filter((b) => low.includes(b.name.toLowerCase())),
             dead = players.filter((b) => !b.alive && b !== who && low.includes(b.name.toLowerCase())),
-            accuse = /impost|imposter|war es|war's|wars\b|verdächtig|sus|raus|wählt|vote|lügt|schacht|markiert|getötet|tötet|killer|mörder|er war|sie war|böse|verräter/.test(low),
-            clear = /sicher|safe|clear|unschuldig|vertrau|war bei mir|mit mir|nicht impost|kein impost/.test(low),
+            ACC = /impost|imposter|war es|war's|wars\b|verdächtig|sus\b|raus|wählt|vote|lügt|schacht|markiert|getötet|tötet|killer|mörder|er war|sie war|böse|verräter|stimm\w* für|alle für/,
+            CLR = /sicher|safe|clear|unschuldig|vertrau|war bei mir|mit mir|nicht impost|kein impost/,
+            parts = low.split(/[.!?;,]|\bund\b|\baber\b/),
+            about = (t, re) => parts.some((c) => c.includes(t.name.toLowerCase()) && re.test(c)),
+            accuse = ACC.test(low),
+            clear = CLR.test(low),
             proof = /gesehen|beweis|weil|vent|schacht|hab.*gesehen/.test(low);
           const P = (b, m) => speak(b, m, 250, true);
           if (/\bich (war|bin|hab|habe)\b|\bwar (in|im|bei)\b/.test(low)) {
@@ -4159,7 +4264,7 @@
             if (ans && ans !== who) P(ans, txt);
             return;
           }
-          if (dead.length && !targets.length) {
+          if (dead.length && !targets.length && accuse && !/leiche|lag|gefunden|tot\b|getötet/.test(low)) {
             P(rnd(others), `${dead[0].name} ist schon raus, ${who.name}. Wir müssen über die Lebenden reden.`);
             return;
           }
@@ -4172,6 +4277,9 @@
             return;
           }
           for (let t of targets) {
+            let accuse = about(t, ACC) || (targets.length === 1 && ACC.test(low)),
+              clear = about(t, CLR) || (targets.length === 1 && CLR.test(low));
+            if (!accuse && !clear && targets.length > 1 && !/\?/.test(q)) continue; // nur erwähnt (z. B. als Zeuge)
             if (accuse && !clear && t === lastAcc[who.id]) {
               // Nachlegen gegen dieselbe Person
               blame(t, proof ? 1.6 : 0.7, who);
@@ -4299,7 +4407,8 @@
                 let mv = mostVoted();
                 let options = live.filter((o) => !o.imp && o !== b);
                 pick = mv && !mv.imp ? mv.id : target ? target.id : Math.random() < 0.4 && !mustVote ? -1 : (rnd(options)?.id ?? -1);
-              } else if (target && Math.random() < L.vote + 0.2) pick = target.id;
+              } else if (b.crewSkill < 0.4 && Math.random() < 0.35) pick = rnd(live.filter((o) => o !== b))?.id ?? -1;
+              else if (target && Math.random() < L.vote + 0.2) pick = target.id;
               else if (critical) {
                 // Endspiel: nicht überspringen
                 let o = live.filter((x) => x !== b).sort((x, y) => (b.sus[y.id] || 0) - (b.sus[x.id] || 0))[0];
