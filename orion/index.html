@@ -1802,7 +1802,10 @@
         d.until = time + DOOR_TIME;
         d.cool = time + DOOR_COOL;
         for (let c of d.cells) closedCells[c] = 1;
-        if (me && visible(me, rc(rooms[k]), 400)) beep(110, 0.25);
+        if (me && visible(me, rc(rooms[k]), 400)) {
+          beep(110, 0.25);
+          if (byBot && !me.imp) notify("Die Türen " + inR(rooms[k].name) + " wurden geschlossen!", 2.5);
+        }
         if (!byBot && me?.imp) notify("Türen: " + rooms[k].name + " für " + DOOR_TIME + "s zu", 2);
         return true;
       }
@@ -2632,13 +2635,21 @@
         }
         if (b.observe <= 0 && b.alive) {
           b.observe = 0.65 + Math.random() * 0.5;
-          if (b.imp && b.cool <= 0 && Math.random() < 0.05) {
+          if (b.imp) {
             let k = roomOf(b)?.i,
               victims = k === undefined ? [] : players.filter((p) => p.alive && !p.imp && roomOf(p)?.i === k);
-            if (victims.length === 1 && dist(b, victims[0]) < 260) closeDoors(k, true);
+            // Opfer einsperren: allein im Raum mit dem Impostor
+            if (b.cool <= 2 && victims.length === 1 && dist(b, victims[0]) < 300 && Math.random() < 0.35) closeDoors(k, true);
+            // ab und zu Türen woanders zuschlagen, um die Crew zu trennen
+            else if (time > 25 && Math.random() < 0.012) {
+              let busy = rooms.filter((r) => r.i !== k && players.filter((p) => p.alive && !p.imp && roomOf(p)?.i === r.i).length >= 2);
+              if (busy.length) closeDoors(rnd(busy).i, true);
+            }
           }
-          if (b.imp && !sabotage && sabCooldown <= 0 && time > 35 && Math.random() < 0.009) {
-            startSabotage(rnd(["light", "light", "signal", "reactor"]));
+          if (b.imp && !sabotage && sabCooldown <= 0 && time > 30) {
+            // Licht aus, wenn ein Opfer in der Nähe ist; sonst zufällig – Reaktor seltener
+            let prey = b.cool <= 3 && players.some((p) => p.alive && !p.imp && dist(b, p) < 400);
+            if (Math.random() < (prey ? 0.06 : 0.025)) startSabotage(prey ? rnd(["light", "light", "signal"]) : rnd(["light", "signal", "signal", "reactor"]));
           }
           let view = (sabotage?.type === "light" && !b.imp ? 120 : 220) * LV().see;
           for (let p of players) if (p !== b && p.alive && visible(b, p, view)) remember(b, p);
