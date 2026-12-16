@@ -2301,6 +2301,8 @@
           emerg: 1,
           react: 0,
           trust: {},
+          pace: 0.95 + Math.random() * 0.08,
+          tail: null,
           impSkill: (SKILL[name] || [0.5, 0.5])[0],
           crewSkill: (SKILL[name] || [0.5, 0.5])[1],
         };
@@ -2464,10 +2466,51 @@
         b.seen.push({ id: identity, name, room: roomAt(other), t: time });
         if (b.seen.length > 30) b.seen.shift();
       }
+      const WALK = 132; // Lauftempo aller Figuren
+      // Freie Sicht für einen Körper zwischen zwei Punkten?
+      function clearLine(a, c) {
+        let n = Math.ceil(dist(a, c) / 10);
+        for (let i = 1; i < n; i++) if (!free(a.x + ((c.x - a.x) * i) / n, a.y + ((c.y - a.y) * i) / n)) return false;
+        return true;
+      }
+      // Weg glätten: unnötige Ecken weglassen und Wegpunkte leicht versetzen (nicht mehr wie auf Schienen)
+      function smooth(b, route) {
+        if (route.length < 3) return route;
+        let out = [],
+          from = b,
+          i = 0;
+        while (i < route.length) {
+          let j = Math.min(route.length - 1, i + 7);
+          while (j > i && !clearLine(from, route[j])) j--;
+          let q = route[j];
+          if (j < route.length - 1) {
+            let o = { x: q.x + (Math.random() - 0.5) * 14, y: q.y + (Math.random() - 0.5) * 14 };
+            if (free(o.x, o.y) && clearLine(from, o)) q = o;
+          }
+          out.push(q);
+          from = q;
+          i = j + 1;
+        }
+        return out;
+      }
       function setGoal(b, target, type, id) {
         b.goal = { target, type, id };
-        b.route = path(b, target);
+        b.route = smooth(b, path(b, target));
         if (!b.route.length) b.route = [target];
+      }
+      // ein paar Schritte auf der Stelle herumlaufen (umschauen, im Kreis)
+      function mill(b, n = 3) {
+        let pts = [];
+        for (let k = 0; k < 12 && pts.length < n; k++) {
+          let a = Math.random() * TAU,
+            r = 25 + Math.random() * 45,
+            q = { x: (pts.at(-1) || b).x + Math.cos(a) * r, y: (pts.at(-1) || b).y + Math.sin(a) * r };
+          if (free(q.x, q.y) && clearLine(pts.at(-1) || b, q)) pts.push(q);
+        }
+        if (pts.length) {
+          b.goal = { target: pts.at(-1), type: "mill" };
+          b.route = pts;
+        }
       }
       const running = () => ["play", "task", "map"].includes(phase) || (net.role === "host" && net.inGame && (phase === "pause" || phase === "intro"));
       const isBot = (p) => p !== me && !p.remote;
@@ -2505,6 +2548,11 @@
           setGoal(b, rc(rnd(rooms)), "wander");
           return;
         }
+        if (b.imp && b.alive && Math.random() < 0.25) {
+          let id = rnd(stations).id;
+          setGoal(b, stations[id], "fake", id);
+          return;
+        }
         if (todo.length) {
           let id = rnd(todo);
           setGoal(b, stations[id], b.imp ? "fake" : "task", id);
@@ -2529,7 +2577,8 @@
         if (goal.type === "fake") {
           b.lastTask = { id: goal.id, t: time };
           b.done.add(goal.id);
-          b.wait = taskTime(stations[goal.id].type) * (0.7 + Math.random() * 0.4);
+          // gute Impostors faken die richtige Dauer, schlechte brechen auffällig früh ab
+          b.wait = taskTime(stations[goal.id].type) * (Math.random() < 0.7 * b.impSkill + 0.2 ? 0.85 + Math.random() * 0.3 : 0.25 + Math.random() * 0.3);
           return;
         }
         if (goal.type === "repair" && sabotage) {
@@ -2543,6 +2592,10 @@
         if (goal.type === "emergency" && b.alive && near(b, emergencyPoint, 60) && b.emerg > 0 && emergencyCool <= 0 && !sabotage) {
           b.emerg--;
           meeting("Notfallbesprechung von " + b.name, null, b);
+          return;
+        }
+        if (b.alive && goal.type === "wander" && Math.random() < 0.5) {
+          mill(b, 2 + Math.floor(Math.random() * 3));
           return;
         }
         b.wait = 0.4 + Math.random() * 2;
@@ -2760,6 +2813,7 @@
         if (b.wait > 0) {
           b.wait -= dt;
           b.walk = false;
+          if (b.alive && Math.random() < dt * 0.7) b.dir = -b.dir || 1;
           if (b.wait <= 0 && b.fixing) {
             fixPoint(b.fixing);
             b.fixing = null;
@@ -2789,9 +2843,50 @@
           else nextBotGoal(b);
           return;
         }
+        let calm = b.alive && !["hunt", "body", "repair", "double", "emergency", "vent"].includes(b.goal?.type);
+        if (calm) {
+          // kurz stehen bleiben
+          if (Math.random() < dt * 0.05) {
+            b.wait = 0.4 + Math.random() * 1.1;
+            return;
+          }
+          // jemanden in der Nähe mustern – Verdächtige auch mal verfolgen
+          if (Math.random() < dt * 0.5) {
+            let o = players.find((x) => x !== b && x.alive && dist(x, b) < 90 && visible(b, x, 90));
+            if (o) {
+              let sus = b.imp ? 0 : b.sus[o.id] || 0;
+              if (sus > 2 && Math.random() < 0.25 + 0.5 * b.crewSkill) {
+                b.tail = { p: o, until: time + 5 + Math.random() * 5 };
+                b.route = [];
+                b.goal = null;
+              } else if (Math.random() < 0.25) {
+                b.dir = o.x < b.x ? -1 : 1;
+                b.wait = 0.8 + Math.random() * 1.6;
+                return;
+              }
+            }
+          }
+        }
+        if (b.tail && b.alive) {
+          if (time > b.tail.until || !b.tail.p.alive || dist(b, b.tail.p) > 400) b.tail = null;
+          else if (!b.route.length || time - (b.tailT || 0) > 1) {
+            b.tailT = time;
+            let t = b.tail.p;
+            if (dist(b, t) > 75) {
+              b.route = smooth(b, path(b, t));
+              b.goal = { target: t, type: "tail" };
+            } else {
+              b.route = [];
+              b.walk = false;
+              b.dir = t.x < b.x ? -1 : 1;
+              return;
+            }
+          }
+          if (!b.route.length) return;
+        }
         let q = b.route[0],
           d = dist(b, q),
-          speed = (b.imp ? 110 : 103) * (b.alive ? 1 : 0.9) * dt;
+          speed = WALK * (b.pace || 1) * (b.alive ? 1 : 0.9) * dt;
         if (d <= speed) {
           if (free(q.x, q.y)) {
             b.x = q.x;
@@ -2800,7 +2895,11 @@
           b.route.shift();
           b.walk = true;
         } else {
-          let moved = stepMove(b, ((q.x - b.x) * speed) / d, ((q.y - b.y) * speed) / d);
+          // leichte Schlangenlinie statt Lineal
+          let wob = calm ? Math.sin(time * 2.3 + b.id * 1.7) * 0.28 : 0,
+            ux = (q.x - b.x) / d,
+            uy = (q.y - b.y) / d;
+          let moved = stepMove(b, (ux - uy * wob) * speed, (uy + ux * wob) * speed);
           if (!moved) {
             b.route = [];
             b.goal = null;
@@ -2979,7 +3078,7 @@
           dy = joy.y + (keys.s || keys.arrowdown ? 1 : 0) - (keys.w || keys.arrowup ? 1 : 0);
         }
         let l = Math.max(1, Math.hypot(dx, dy)),
-          speed = 155 * cfg.speed * dt;
+          speed = WALK * cfg.speed * dt;
         if (me.alive) stepMove(me, (dx / l) * speed, (dy / l) * speed);
         else {
           // Geister schweben frei durch Wände
@@ -3902,6 +4001,7 @@
           p.route = [];
           p.goal = null;
           p.pending = undefined;
+          p.tail = null;
           p.fixing = null;
           p.wait = 0.5 + Math.random() * 1.5;
           if (!p.alive) continue;
