@@ -473,3 +473,16 @@ in der Mitte, U-förmige Halle mit 2 Treppen über dem Pool, Poolterrasse an der
 ## Anrufe: Auftrag aussuchen (19.11., Nick bekam 5× Radjs Lieferung)
 - `missions.js` `updatePhones`: nie zweimal hintereinander derselbe Auftrag (`phone.last`), alle 4 gleich wahrscheinlich.
 - Anruf-Box: Reihe mit 🏁 🏜️ 🎯 📦 (`#callPick`, `showCallOffer()`), antippen wechselt den Auftrag (Zeit mind. 12 s).
+
+## Winter-Season 16.12.2026–17.01.2027 (Casino, `tools/patch_winter.py`)
+- Keine Season 2, sondern Winterpause: `WI_D0`/`WI_D1`, `wiOn()`, `wiDay()`. `psNow()` liefert im Winter `{p:99, wi:1, din, wk, left}`,
+  danach startet Pass 2 (p=1) am Mo 18.01.
+- Winter-Pass: eigener Stand `DD.s.wps`, 25 Stufen (`psWiTrack`), neue Rahmen fw1–fw4, Namensfarben nw1–nw4, Titel tw1–tw5. Aufgaben-Bits ×2.
+- Pass 1 bleibt (`DD.s.ps`): Tab „🎫 PASS 1“, erreichte Stufen gratis, verpasste mit Bits (`psBuyPrice`: Bits ×2, Pack 20.000, Kosmetik 4.500–20.000).
+- ×2 die ganze Zeit: `ssW()` = 4 im Winter (Minispiele + Dildi City), `ssDay()` = 30 + Wintertag.
+- Adventskalender/Winter-Geschenk (`WiGift` in `LobbyHead`): täglich 1 von 3 Geschenken (`DD.s.wg`), 20.12. ×3, 24.12. 25.000 + Pack,
+  25./26.12. ×2, 31.12. 20.000, 1.1. 10.000 + 2 Packs.
+- Winterlook Lobby: Schnee statt Funken, vereistes Schild, Lichterkette. Winter-Rangliste: Tab „❄️ Winter“, `DD.s.wu` (Einsatz über `bxWager`).
+- Offen (Teil 2): Preise für Winter-Rangliste Platz 1–3 am Ende, Schnee in Dildi City.
+- Fix 16.12. (`tools/patch_winter_fix.py`): Nick hatte nach Mitternacht noch die alte Version → Pass 1 auf p=1/0 XP zurückgesetzt.
+  `jfix` repariert im Winter einmal (`fixPs2`): Stufen bis zur höchsten eigenen Kosmetik = abgeholt, XP = eine Stufe mehr.
