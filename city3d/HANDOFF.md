@@ -491,3 +491,4 @@ in der Mitte, U-förmige Halle mit 2 Treppen über dem Pool, Poolterrasse an der
 - Schnee in Dildi City (`season.winter` in `util.js`: GCFG.wi, sonst Datum 16.12.–17.01.): `src/winter.js` (`buildWinter`) –
   1800 Schneeflocken (Points, wandern mit der Kamera) + Weihnachtsbaum im Park (`world.xmasPos`, Lichter blinken, Geschenke,
   Kollision). Wiese/Park/Flughafen-Gras weiß (`world.js`, `outskirts.js`), Brunnen gefroren, Schneegrenze der Berge tiefer.
+- Name (`tools/patch_winter_name.py`): im Winter heißt der Pass im Lobby-Menü und in der Überschrift „❄️ WINTER-PASS“ statt Sigma-Pass.
