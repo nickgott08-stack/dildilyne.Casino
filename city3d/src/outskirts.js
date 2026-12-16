@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import './dildi_cars.js';
 const DC = globalThis.DildiCars;
-import { cbox, ccyl, merge, canvasTex, neonSign, srand, srange, spick, colorize, place, lerp, clamp, tiledMeshes } from './util.js';
+import { cbox, ccyl, merge, canvasTex, neonSign, srand, srange, spick, colorize, place, lerp, clamp, tiledMeshes, season } from './util.js';
 import { world, roadC, RW, BOUND, H } from './world.js';
 import { ROADS, POI, RUNWAY, LAKE, ISLAND, COAST_Z, BRIDGE_S, WALL_OUT, WORLD, DESERTS, terrainH, rawH, deckAt, inIsland, onBridgeS, slopeAt  , radjGround, KREISEL, WENDE, BUS_STOP, CROSSINGS } from './geo.js';
 
@@ -132,9 +132,10 @@ export function buildOutskirts(scene, K) {
           c.copy(sand).lerp(sand2, n * 0.6);
           if (sl > 0.42 || y > 26) c.lerp(rock, clamp((sl - 0.42) * 3 + (y - 26) / 14, 0, 1));
           if (y > 60) c.lerp(rock2, 0.5);
-          if (y > 85) c.lerp(snow, clamp((y - 85) / 20, 0, 0.8));
+          if (y > (season.winter ? 45 : 85)) c.lerp(snow, clamp((y - (season.winter ? 45 : 85)) / 20, 0, 0.8)); // winter: lower snow line
         } else {
           c.copy(grass).lerp(grass2, n);
+          if (season.winter) c.lerp(snow, 0.82).lerp(grass2, n * 0.08); // winter: snow on the meadows
           if (sl > 0.45 || y > 18) c.lerp(rock, clamp((sl - 0.45) * 3 + (y - 18) / 18, 0, 1));
         }
         col[k] = c.r; col[k + 1] = c.g; col[k + 2] = c.b;
@@ -328,7 +329,7 @@ export function buildOutskirts(scene, K) {
     gA.rotateX(-Math.PI / 2);
     gA.translate((AIRPORT.x0 - 20 + AIRPORT.x1) / 2, 0.004, (A.z0 + A.z1) / 2);
     K.worldUV(gA, 8);
-    const mA = new THREE.Mesh(gA, new THREE.MeshStandardMaterial({ map: noiseTex('#6f9a48', 26), roughness: 1 }));
+    const mA = new THREE.Mesh(gA, new THREE.MeshStandardMaterial({ map: noiseTex(season.winter ? '#e3eaee' : '#6f9a48', season.winter ? 14 : 26), roughness: 1 }));
     mA.receiveShadow = true;
     scene.add(mA);
     // island edge: low curb + colliders, gap for the bridge
@@ -646,7 +647,7 @@ export function buildOutskirts(scene, K) {
     const kerb = new THREE.CylinderGeometry(ri + 0.35, ri + 0.45, 0.35, 48);
     colorize(kerb, '#cfc9bb'); kerb.translate(K2.x, 0.17, K2.z);
     const lawn = new THREE.CylinderGeometry(ri, ri, 0.42, 48);
-    colorize(lawn, '#4f8f3a'); lawn.translate(K2.x, 0.2, K2.z);
+    colorize(lawn, season.winter ? '#e6edf1' : '#4f8f3a'); lawn.translate(K2.x, 0.2, K2.z);
     plain.push(kerb, lawn);
     plain.push(ccyl(2.4, 2.8, 1.2, 12, K2.x, 1.0, K2.z, '#e8e0cf'), ccyl(0.7, 0.9, 3.2, 10, K2.x, 3.2, K2.z, '#c9a227'), ccyl(1.0, 0.7, 1.1, 10, K2.x, 5.3, K2.z, '#c9a227'));
     for (let k = 0; k < 6; k++) {
@@ -682,7 +683,7 @@ export function buildOutskirts(scene, K) {
     const kerb = new THREE.CylinderGeometry(ri + 0.35, ri + 0.45, 0.35, 40);
     colorize(kerb, '#cfc9bb'); kerb.translate(W2.x, 0.17, W2.z);
     const lawn = new THREE.CylinderGeometry(ri, ri, 0.42, 40);
-    colorize(lawn, '#4f8f3a'); lawn.translate(W2.x, 0.2, W2.z);
+    colorize(lawn, season.winter ? '#e6edf1' : '#4f8f3a'); lawn.translate(W2.x, 0.2, W2.z);
     plain.push(kerb, lawn);
     addCirc(W2.x, W2.z, ri + 0.4, 1.4, -1);
     const bx = BUS_STOP.x, bz = BUS_STOP.z + 5.2; // shelter on the north side of the road

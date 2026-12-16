@@ -193,6 +193,8 @@ export const season = {
   day: GCFG ? Math.max(0, +GCFG.sd || 0) : 0,
   // im Casino entscheidet das Casino (Saisonstart Mo 16.11.), sonst das Datum
   on: GCFG ? !!GCFG.son : Date.now() >= new Date(2026, 10, 16).getTime(),
+  // Winter-Season (Schnee, Weihnachtsbaum): im Casino sagt es das Casino, sonst das Datum (16.12.2026 bis 17.01.2027)
+  winter: GCFG && GCFG.wi != null ? !!GCFG.wi : Date.now() >= new Date(2026, 11, 16).getTime() && Date.now() < new Date(2027, 0, 18).getTime(),
 };
 // vor Saisonstart alles wie früher (Kurs 10:1, alte Beträge), danach neue Wirtschaft
 export const ecoPay = (n) => (season.on ? Math.max(1, Math.round(n * 0.1 * WKM[season.wk])) : Math.round(n));

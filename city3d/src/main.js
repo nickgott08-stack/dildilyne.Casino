@@ -12,6 +12,7 @@ import { TrafficDriver, PoliceDriver, OutDriver, Ped, randomSidewalkPoint, rando
 import { BUS_STOP, TRUCK_STOP } from './geo.js';
 import { FX } from './fx.js';
 import { Online } from './online.js';
+import { buildWinter } from './winter.js';
 import { Audio } from './audio.js';
 import { Input } from './input.js';
 import { clamp, lerp, damp, dampAngle, angleWrap, rand, randi, pick, store, casino, ecoPay, season, P10, stat } from './util.js';
@@ -96,6 +97,8 @@ const sky = createSky(scene);
   scene.environmentIntensity = 0.6;
 }
 buildWorld(scene, Q);
+const winter = buildWinter(scene); // Winter-Season: snowfall + Christmas tree
+G.winter = winter;
 const fx = new FX(scene);
 G.fx = fx;
 const audio = new Audio();
@@ -1812,6 +1815,7 @@ function render(dt) {
   mapT -= dt;
   if (mapT <= 0) { mapT = 1 / 30; drawMini(); }
   online.update(dt);
+  if (winter) winter.update(dt, camera);
   renderer.render(scene, camera);
   // no automatic quality/resolution changes any more (Nick picks the level himself in the pause menu)
 }
