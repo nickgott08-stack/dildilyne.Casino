@@ -484,3 +484,5 @@ in der Mitte, U-förmige Halle mit 2 Treppen über dem Pool, Poolterrasse an der
   25./26.12. ×2, 31.12. 20.000, 1.1. 10.000 + 2 Packs.
 - Winterlook Lobby: Schnee statt Funken, vereistes Schild, Lichterkette. Winter-Rangliste: Tab „❄️ Winter“, `DD.s.wu` (Einsatz über `bxWager`).
 - Offen (Teil 2): Preise für Winter-Rangliste Platz 1–3 am Ende, Schnee in Dildi City.
+- Fix 16.12. (`tools/patch_winter_fix.py`): Nick hatte nach Mitternacht noch die alte Version → Pass 1 auf p=1/0 XP zurückgesetzt.
+  `jfix` repariert im Winter einmal (`fixPs2`): Stufen bis zur höchsten eigenen Kosmetik = abgeholt, XP = eine Stufe mehr.
