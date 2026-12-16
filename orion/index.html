@@ -1170,6 +1170,7 @@
           <p style="color: #b4cadb; margin: 0">Zehn Crewmitglieder. Verborgene Rollen.<br />Wem kannst du vertrauen?</p>
           <div class="menu-buttons">
             <button class="primary" id="play">SPIEL MIT BOTS <span>▶</span></button
+            ><button class="primary" id="online">MIT FREUNDEN ONLINE <span>🌐</span></button
             ><button id="settings">EINSTELLUNGEN <span>⚙</span></button><button id="help">SPIELREGELN <span>?</span></button
             ><button id="statsbtn">STATISTIK <span>★</span></button><button id="casinobtn" hidden>ZURÜCK INS CASINO <span>🎰</span></button>
           </div>
@@ -1312,6 +1313,8 @@
         emergencyCool = 0,
         flash = null,
         eventsLog = [];
+      // Online mit Freunden: role "host" rechnet das Spiel (inkl. Bots), "guest" schickt nur Eingaben
+      let net = { ws: null, role: null, id: null, code: "", members: [], inGame: false, view: "", epoch: 0, pr: { done: 0, all: 1 }, upT: 0, sendT: 0, waitT: 0, meet: null, gm: null, byOid: {}, shape: true };
       function audioInit() {
         try {
           if (!audio) {
@@ -1389,6 +1392,7 @@
       function home() {
         phase = "menu";
         roundId++;
+        netLeave();
         close();
         $("menu").hidden = false;
         $("game").hidden = true;
@@ -1735,6 +1739,12 @@
       function closeDoors(k, byBot = false) {
         let d = doors[k];
         if (!d || d.cool > time || !d.cells.length) return false;
+        if (net.role === "guest") {
+          toHost({ k: "door", room: k });
+          d.cool = time + 1;
+          notify("Türen: " + rooms[k].name + " für " + DOOR_TIME + "s zu", 2);
+          return true;
+        }
         d.until = time + DOOR_TIME;
         d.cool = time + DOOR_COOL;
         for (let c of d.cells) closedCells[c] = 1;
@@ -1754,16 +1764,26 @@
         closedCells.fill(0);
       }
       function startSabotage(type) {
+        if (net.role === "guest") return toHost({ k: "sab", type });
         sabotage = { type, t: type === "reactor" ? 45 : 60, age: 0, points: repairPoints[type].map((q) => ({ ...q, done: false })) };
         sabCooldown = 50;
+        sabAlert(type);
+        for (let b of players) if (!b.imp && b.alive && b !== me) b.react = 2 + Math.random() * 6 / LV().see;
+      }
+      function sabAlert(type) {
         let msg = { light: "Lichtstörung! Reparatur in der Elektrik", signal: "Kommunikation gestört! Reparatur in Kommunikation", reactor: "REAKTOR-ALARM! Stoppen in Reaktor UND Maschinenraum" }[type];
         notify(msg, 4);
         beep(140, 0.3);
         buzz(type === "reactor" ? [200, 100, 200] : 120);
-        for (let b of players) if (!b.imp && b.alive && b !== me) b.react = 2 + Math.random() * 6 / LV().see;
       }
       function fixPoint(q) {
         if (!sabotage || q.done) return;
+        if (net.role === "guest") {
+          toHost({ k: "fix", type: sabotage.type, i: sabotage.points.indexOf(q) });
+          q.done = true;
+          if (sabotage.points.some((x) => !x.done)) notify("Ein Teil gestoppt – der zweite fehlt noch!", 3);
+          return;
+        }
         q.done = true;
         if (sabotage.points.every((x) => x.done)) {
           sabotage = null;
@@ -2186,7 +2206,44 @@
       const near = (a, b, d) => dist(a, b) < d && visible(a, b, d + 1);
       const ART = { Klassenraum: "im", Reaktor: "im", Maschinenraum: "im", Lager: "im", Korridor: "im" };
       const inR = (r) => (ART[r] || "in der") + " " + r;
-      function start() {
+      function makePlayer(i, name, color, imp, tasks, p) {
+        return {
+          id: i,
+          name,
+          color,
+          x: p.x,
+          y: p.y,
+          imp,
+          alive: true,
+          dir: 1,
+          angle: 0,
+          walk: false,
+          frame: 0,
+          route: [],
+          goal: null,
+          wait: i * 0.23,
+          cool: 15 + Math.random() * 12,
+          shift: 0,
+          shiftColor: null,
+          shiftName: null,
+          shiftId: null,
+          tasks,
+          done: new Set(),
+          seen: [],
+          visits: [],
+          lastRoom: "Kantine",
+          lastTask: null,
+          sus: {},
+          personality: personality[i - 1] || "Spieler",
+          observe: 0,
+          decide: 0,
+          ghost: false,
+          emerg: 1,
+          react: 0,
+          trust: {},
+        };
+      }
+      function resetRound() {
         roundId++;
         time = 0;
         last = 0;
@@ -2202,12 +2259,33 @@
         noticeUntil = 0;
         $("notice").hidden = true;
         $("tasklist").style.visibility = "visible";
+      }
+      function start(online = false) {
+        resetRound();
+        net.inGame = online;
+        let humans = online ? net.members.slice(0, 10) : [];
         let impIds = shuffle(Array.from({ length: 10 }, (_, i) => i)).slice(0, cfg.count);
-        if (cfg.role === "crew" && impIds.includes(0))
+        if (!online && cfg.role === "crew" && impIds.includes(0))
           impIds[impIds.indexOf(0)] = rnd(Array.from({ length: 9 }, (_, i) => i + 1).filter((i) => !impIds.includes(i)));
-        if (cfg.role === "imp" && !impIds.includes(0)) impIds[0] = 0;
+        if (!online && cfg.role === "imp" && !impIds.includes(0)) impIds[0] = 0;
         let colors = [palette[cfg.color], ...shuffle(palette.filter((_, i) => i !== cfg.color)).slice(0, 9)],
           names = [cfg.name, ...botNames];
+        if (online) {
+          // Menschen zuerst (Host = Platz 0), doppelte Farben/Namen auflösen, Rest Bots
+          colors = [];
+          names = [];
+          for (let h of humans) {
+            let c = palette.includes(h.color) && !colors.includes(h.color) ? h.color : palette.find((x) => !colors.includes(x));
+            colors.push(c);
+            let n = h.name,
+              k = 2;
+            while (names.includes(n)) n = h.name + " " + k++;
+            names.push(n);
+          }
+          colors.push(...shuffle(palette.filter((c) => !colors.includes(c))));
+          names.push(...botNames.filter((n) => !names.includes(n)));
+          colors.length = names.length = 10;
+        }
         let spawn = navcells
           .map(center)
           .filter((p) => roomAt(p) === "Kantine" && dist(p, emergencyPoint) < 155)
@@ -2215,43 +2293,34 @@
         let assignments = Array.from({ length: 10 }, () => shuffle(stations.map((s) => s.id)).slice(0, cfg.taskCount));
         for (let i = 0; i < 10; i++) {
           let p = spawn[i * 2] || spawn[i] || emergencyPoint;
-          players.push({
-            id: i,
-            name: names[i],
-            color: colors[i],
-            x: p.x,
-            y: p.y,
-            imp: impIds.includes(i),
-            alive: true,
-            dir: 1,
-            angle: 0,
-            walk: false,
-            frame: 0,
-            route: [],
-            goal: null,
-            wait: i * 0.23,
-            cool: 15 + Math.random() * 12,
-            shift: 0,
-            shiftColor: null,
-            shiftName: null,
-            shiftId: null,
-            tasks: assignments[i],
-            done: new Set(),
-            seen: [],
-            visits: [],
-            lastRoom: "Kantine",
-            lastTask: null,
-            sus: {},
-            personality: personality[i - 1] || "Spieler",
-            observe: 0,
-            decide: 0,
-            ghost: false,
-            emerg: 1,
-            react: 0,
-            trust: {},
-          });
+          players.push(makePlayer(i, names[i], colors[i], impIds.includes(i), assignments[i], p));
         }
         me = players[0];
+        if (online) {
+          net.byOid = {};
+          net.epoch++;
+          humans.forEach((h, i) => {
+            if (!i) return;
+            let p = players[i];
+            p.remote = true;
+            p.oid = h.id;
+            p.wait = 0;
+            net.byOid[h.id] = p;
+            toOne(p, {
+              k: "start",
+              slot: i,
+              e: net.epoch,
+              players: players.map((o) => ({ n: o.name, c: o.color, x: Math.round(o.x), y: Math.round(o.y) })),
+              imps: p.imp ? players.filter((o) => o.imp).map((o) => o.id) : [],
+              tasks: p.tasks,
+              cool: Math.round(p.cool),
+              shape: cfg.shape,
+            });
+          });
+        }
+        beginRound();
+      }
+      function beginRound() {
         jobs = me.tasks.map((id) => ({ ...stations[id], done: false }));
         $("menu").hidden = true;
         $("game").hidden = false;
@@ -2281,6 +2350,7 @@
         };
       }
       function totalProgress() {
+        if (net.role === "guest") return net.pr;
         let crew = players.filter((p) => !p.imp);
         return { done: crew.reduce((n, p) => n + p.done.size, 0), all: crew.reduce((n, p) => n + p.tasks.length, 0) };
       }
@@ -2296,7 +2366,7 @@
           : `<b>Deine Aufgaben</b>${jobs.map((j) => `<div class="${j.done ? "done" : ""}">${j.done ? "✓" : "○"} ${html(j.name)} <small>· ${html(rooms[j.room].name)}</small></div>`).join("")}`;
         if (!me.alive && !me.imp)
           $("tasklist").insertAdjacentHTML("beforeend", "<small>Als Beobachter kannst du Aufgaben abschließen.</small>");
-        for (let id of ["ability", "vent", "shape"]) $(id).hidden = !me.imp || !me.alive || (id === "shape" && !cfg.shape);
+        for (let id of ["ability", "vent", "shape"]) $(id).hidden = !me.imp || !me.alive || (id === "shape" && !shapeOn());
         $("sabotage").hidden = !me.imp;
         $("report").hidden = !me.alive;
         $("use").hidden = me.imp && !me.alive;
@@ -2336,7 +2406,9 @@
         b.route = path(b, target);
         if (!b.route.length) b.route = [target];
       }
-      const running = () => ["play", "task", "map"].includes(phase);
+      const running = () => ["play", "task", "map"].includes(phase) || (net.role === "host" && net.inGame && (phase === "pause" || phase === "intro"));
+      const isBot = (p) => p !== me && !p.remote;
+      const shapeOn = () => (net.role === "guest" ? net.shape : cfg.shape);
       function nextBotGoal(b) {
         if (!b.alive && b.imp) return;
         let todo = b.tasks.filter((id) => !b.done.has(id));
@@ -2433,6 +2505,8 @@
             setGoal(w, { x: body.x, y: body.y }, "body");
             w.wait = 0.3;
           }
+        if (target.remote) toOne(target, { k: "dead", c: actor.shift > 0 && actor.shiftColor ? actor.shiftColor : actor.color });
+        toAll({ k: "flash", x: Math.round(target.x), y: Math.round(target.y) });
         if (actor === me) {
           stats.kills++;
           saveStats();
@@ -2450,9 +2524,10 @@
           beep(180, 0.4);
           buzz([100, 60, 220]);
         } else if (actor !== me && visible(me, target, 300) && me.alive) beep(210, 0.15);
-        actor.cool = actor === me ? 25 : [32, 25, 21][cfg.level] || 25;
+        actor.cool = actor === me || actor.remote ? 25 : [32, 25, 21][cfg.level] || 25;
+        if (actor.remote) toOne(actor, { k: "me", cool: actor.cool });
         // Impostor-Bots verschwinden nach dem Töten gern in einem Schacht
-        if (actor !== me && Math.random() < 0.45) {
+        if (isBot(actor) && Math.random() < 0.45) {
           let v = vents.filter((x) => dist(x, actor) < 230).sort((x, y) => dist(actor, x) - dist(actor, y))[0];
           if (v) {
             actor.ventPlan = v;
@@ -2463,6 +2538,12 @@
         checkWin();
       }
       function doVent(p, from, to) {
+        if (net.role === "guest") {
+          toHost({ k: "vent", from: vents.indexOf(from), to: vents.indexOf(to) });
+          p.x = to.x;
+          p.y = to.y;
+          return;
+        }
         for (let w of players)
           if (w.alive && !w.imp && w !== p && w !== me && visible(w, from, 190 * LV().see) && Math.random() < 0.85 * LV().see)
             witnessSee(w, p, "vent");
@@ -2580,7 +2661,7 @@
         if (b.walk) b.frame += dt * 13;
       }
       function checkWin() {
-        if (!running()) return;
+        if (!running() || net.role === "guest") return;
         let live = players.filter((p) => p.alive),
           imp = live.filter((p) => p.imp).length,
           pr = totalProgress();
@@ -2603,6 +2684,17 @@
         beep(win ? 660 : 180, 0.5);
         setTimeout(() => beep(win ? 880 : 140, 0.4), 220);
         buzz(win ? [60, 50, 60] : 300);
+        if (net.role === "host" && net.inGame) {
+          toAll({
+            k: "end",
+            imps,
+            reason,
+            tm: Math.round(time),
+            pr: [totalProgress().done, totalProgress().all],
+            list: players.map((p) => ({ n: p.name, c: p.color, i: p.imp ? 1 : 0, d: p.done.size, t: p.tasks.length, a: p.alive ? 1 : 0 })),
+          });
+          netSend({ t: "or", a: "lobby" });
+        }
         let list = players
           .map(
             (p) =>
@@ -2610,12 +2702,19 @@
           )
           .join("");
         modal(
-          `<div class="rolecard"><div class="eyebrow">RUNDE BEENDET</div><h2 class="${win ? "green" : "redtext"}">${win ? "SIEG" : "NIEDERLAGE"}</h2><p><b>${imps ? "Impostors" : "Crew"} gewinnen.</b> ${html(reason)}</p><div class="endlist">${list}</div><small>${Math.floor(time / 60)}:${String(Math.floor(time % 60)).padStart(2, "0")} Minuten · ${totalProgress().done}/${totalProgress().all} Aufgaben</small><div class="row" style="justify-content:center;margin-top:15px"><button id="endhome">Menü</button><button class="primary" id="again">Nochmal ▶</button></div></div>`,
+          `<div class="rolecard"><div class="eyebrow">RUNDE BEENDET</div><h2 class="${win ? "green" : "redtext"}">${win ? "SIEG" : "NIEDERLAGE"}</h2><p><b>${imps ? "Impostors" : "Crew"} gewinnen.</b> ${html(reason)}</p><div class="endlist">${list}</div><small>${Math.floor(time / 60)}:${String(Math.floor(time % 60)).padStart(2, "0")} Minuten · ${totalProgress().done}/${totalProgress().all} Aufgaben</small><div class="row" style="justify-content:center;margin-top:15px"><button id="endhome">${net.inGame ? "Raum verlassen" : "Menü"}</button>${net.inGame ? '<button id="tolobby">Zur Lobby</button>' : ""}<button class="primary" id="again">Nochmal ▶</button></div></div>`,
         );
         $("endhome").onclick = home;
+        if (net.inGame)
+          $("tolobby").onclick = () => {
+            toAll({ k: "lobby" });
+            net.inGame = false;
+            roomView();
+          };
         $("again").onclick = () => {
           close();
-          start();
+          if (net.inGame) hostStart();
+          else start();
         };
       }
       function nearbyTask() {
@@ -2707,6 +2806,23 @@
             notify("Stationssysteme wieder aktiv");
           }
         }
+        moveMe(dt);
+        for (let b of players.slice(1)) {
+          if (!running()) break;
+          if (b.remote) remoteTick(b, dt);
+          else updateBot(b, dt);
+        }
+        if (phase === "play") updateHud();
+        if (running()) checkWin();
+        if (net.role === "host" && net.inGame && running()) {
+          net.upT -= dt;
+          if (net.upT <= 0) {
+            net.upT = 0.1;
+            hostSnap();
+          }
+        }
+      }
+      function moveMe(dt) {
         let dx = 0,
           dy = 0;
         if (phase === "play") {
@@ -2726,12 +2842,6 @@
           if (Math.abs(dx) > 0.03) me.dir = Math.sign(dx);
         }
         if (me.walk) me.frame += dt * 15;
-        for (let b of players.slice(1)) {
-          if (!running()) break;
-          updateBot(b, dt);
-        }
-        if (phase === "play") updateHud();
-        if (running()) checkWin();
       }
       // Camera, original animated astronauts, visibility and effects.
       function astronaut(c, p, ghost = false) {
@@ -2968,6 +3078,13 @@
       function report() {
         if (phase !== "play" || !me.alive) return;
         let b = nearbyBody();
+        if (net.role === "guest") {
+          if (net.waitT > time) return;
+          net.waitT = time + 1.5;
+          if (b) toHost({ k: "report", id: b.id });
+          else if (canEmergency()) toHost({ k: "emerg" });
+          return;
+        }
         if (b) {
           b.reported = true;
           meeting(me.name + " hat " + b.name + " gefunden", b, me);
@@ -2979,7 +3096,11 @@
       function ability() {
         if (phase === "play" && me.imp && me.alive && me.cool <= 0) {
           let t = nearbyTarget();
-          if (t) {
+          if (t && net.role === "guest") {
+            toHost({ k: "kill", id: t.id });
+            me.cool = 2;
+            beep(230);
+          } else if (t) {
             eliminate(t, me);
             beep(230);
           }
@@ -3030,7 +3151,7 @@
         };
       }
       function shapeMenu() {
-        if (phase !== "play" || !me.imp || !me.alive || !cfg.shape || me.shift > 0) return;
+        if (phase !== "play" || !me.imp || !me.alive || !shapeOn() || me.shift > 0) return;
         phase = "pause";
         modal(
           '<h2>Gestaltwandler</h2><p>Übernimm für 15 Sekunden Aussehen und Namen eines Crewmitglieds. Zeugen beschuldigen dann die falsche Person!</p><div class="grid" id="slist"></div><button id="sback" style="margin-top:12px">Abbrechen</button>',
@@ -3044,6 +3165,7 @@
             me.shiftColor = p.color;
             me.shiftName = p.name;
             me.shiftId = p.id;
+            if (net.role === "guest") toHost({ k: "shape", id: p.id });
             phase = "play";
             close();
             beep(440);
@@ -3174,6 +3296,7 @@
           t.done = true;
           me.done.add(t.id);
           me.lastTask = { id: t.id, t: time };
+          if (net.role === "guest") toHost({ k: "task", id: t.id });
           stats.tasks++;
           saveStats();
           if (t.type === "scan" && me.alive)
@@ -3626,6 +3749,7 @@
         phase = "meeting";
         resetInput();
         let id = roundId;
+        toAll({ k: "meet", reason, c: body ? body.color : "", body: !!body });
         splash(body ? "LEICHE GEMELDET" : "NOTFALL!", reason, body ? body.color : "#e5676a", 1.5);
         beep(body ? 300 : 520, 0.25);
         setTimeout(() => beep(body ? 220 : 620, 0.3), 200);
@@ -3651,6 +3775,7 @@
           mustVote = !body,
           L = LV();
         const later = (fn, ms) => timers.push(setTimeout(() => roundId === id && !voteDone && $("chat") && fn(), ms));
+        toAll({ k: "mopen", reason, live: live.map((p) => p.id), talk: cfg.talk, must: mustVote, rep: reporter.id, body: !!body });
         let topic = body?.room || roomAt(reporter);
         // Wer war kurz vor dem Fund am Tatort?
         for (let b of live.filter((p) => !p.imp)) {
@@ -3676,12 +3801,13 @@
           $("chat").append(div);
           $("chat").scrollTop = $("chat").scrollHeight;
           if (p !== me) beep(760 + (p.id % 4) * 40, 0.04);
+          toAll({ k: "say", id: p.id, text: String(msg) });
         }
         let queue = [],
           busy = false;
         let urgent = 0;
         function speak(p, msg, delay, first = false) {
-          if (!p || !p.alive) return;
+          if (!p || !p.alive || !isBot(p)) return;
           // Antworten auf den Spieler kommen vor dem allgemeinen Gerede
           if (first) queue.splice(urgent++, 0, [p, msg]);
           else queue.push([p, msg]);
@@ -3729,11 +3855,11 @@
         }
         function bodyAnswer(asker) {
           if (!body) {
-            if (reporter !== me) return [reporter, "Nein, keine Leiche. Ich hab den Notfallknopf gedrückt, weil mir jemand verdächtig vorkommt."];
-            return [live.find((p) => p !== me), `Nein, keine Leiche – ${me.name} hat den Notfallknopf gedrückt. Also, ${me.name}: wen verdächtigst du?`];
+            if (isBot(reporter)) return [reporter, "Nein, keine Leiche. Ich hab den Notfallknopf gedrückt, weil mir jemand verdächtig vorkommt."];
+            return [live.find((p) => isBot(p) && p !== asker) || live.find(isBot), `Nein, keine Leiche – ${reporter.name} hat den Notfallknopf gedrückt. Also, ${reporter.name}: wen verdächtigst du?`];
           }
-          if (reporter !== me && reporter.alive) return [reporter, `${body.name} lag ${bodySpot()}. Vor ${Math.max(3, Math.round(time - body.t))} Sekunden war da noch nichts – glaube ich.`];
-          let other = live.find((p) => p !== me && p !== asker) || reporter;
+          if (isBot(reporter) && reporter.alive) return [reporter, `${body.name} lag ${bodySpot()}. Vor ${Math.max(3, Math.round(time - body.t))} Sekunden war da noch nichts – glaube ich.`];
+          let other = live.find((p) => isBot(p) && p !== asker) || reporter;
           return [other, `${reporter.name} hat ${body.name} ${bodySpot()} gefunden.`];
         }
         function withWhom(b) {
@@ -3809,7 +3935,7 @@
         }
         function chatter() {
           if (voteDone) return;
-          let speakers = live.filter((p) => p !== me);
+          let speakers = live.filter(isBot);
           // Zeugen zuerst
           let w = speakers.find(hasFreshWitness);
           let b = w || rnd(speakers);
@@ -3855,82 +3981,83 @@
           return top ? players[+top[0]] : null;
         }
         // Gesprächseinstieg
-        if (reporter !== me) {
+        if (isBot(reporter)) {
           if (hasFreshWitness(reporter)) blame(players[reporter.witness.id], 2.2, reporter);
           speak(reporter, () => (hasFreshWitness(reporter) ? witnessLine(reporter) : body ? `Ich habe ${body.name} ${inR(body.room)} gefunden!` : "Ich hab den Notfallknopf gedrückt."), 200);
         }
         live
-          .filter((p) => p !== me && p !== reporter && hasFreshWitness(p))
+          .filter((p) => isBot(p) && p !== reporter && hasFreshWitness(p))
           .forEach((w) => {
             speak(w, () => witnessLine(w));
             blame(players[w.witness.id], 2.2, w);
           });
-        shuffle(live.filter((p) => p !== me && p !== reporter && !hasFreshWitness(p)))
+        shuffle(live.filter((p) => isBot(p) && p !== reporter && !hasFreshWitness(p)))
           .slice(0, 1)
           .forEach((b) => speak(b, () => (body ? reply(b, "wo warst du") : reply(b, "was hast du gesehen"))));
         later(chatter, 9000);
         // Spieler-Nachrichten
-        let lastAccused = null;
-        function send(text) {
-          if (!me.alive || voteDone) return;
+        let lastAcc = {};
+        function send(text, who = me) {
+          if (!who.alive || voteDone) return;
           let q = (text ?? $("msg").value).trim();
           if (!q) return;
-          $("msg").value = "";
-          say(me, q);
+          if (who === me) $("msg").value = "";
+          say(who, q);
           let low = q.toLowerCase(),
-            others = live.filter((b) => b !== me),
-            targets = others.filter((b) => low.includes(b.name.toLowerCase())),
-            dead = players.filter((b) => !b.alive && b !== me && low.includes(b.name.toLowerCase())),
-            accuse = /impost|imposter|war es|war's|wars|verdächtig|sus|raus|wählt|vote|lügt|schacht|markiert|getötet|tötet|killer|mörder|er war|sie war|böse|verräter/.test(low),
+            pool = live.filter((b) => b !== who),
+            others = pool.filter(isBot),
+            targets = pool.filter((b) => low.includes(b.name.toLowerCase())),
+            dead = players.filter((b) => !b.alive && b !== who && low.includes(b.name.toLowerCase())),
+            accuse = /impost|imposter|war es|war's|wars\b|verdächtig|sus|raus|wählt|vote|lügt|schacht|markiert|getötet|tötet|killer|mörder|er war|sie war|böse|verräter/.test(low),
             clear = /sicher|safe|clear|unschuldig|vertrau|war bei mir|mit mir|nicht impost|kein impost/.test(low),
             proof = /gesehen|beweis|weil|vent|schacht|hab.*gesehen/.test(low);
           const P = (b, m) => speak(b, m, 250, true);
           if (/leiche|wo lag|wo liegt|gefunden|fundort/.test(low) && !targets.length) {
-            let [who, txt] = bodyAnswer(me);
-            if (who && who !== me) P(who, txt);
+            let [ans, txt] = bodyAnswer(who);
+            if (ans && ans !== who) P(ans, txt);
             return;
           }
           if (dead.length && !targets.length) {
-            P(rnd(others), `${dead[0].name} ist schon raus, ${me.name}. Wir müssen über die Lebenden reden.`);
+            P(rnd(others), `${dead[0].name} ist schon raus, ${who.name}. Wir müssen über die Lebenden reden.`);
             return;
           }
           // Begründung zu einer früheren Anschuldigung
-          if (!targets.length && lastAccused && lastAccused.alive && proof) {
-            blame(lastAccused, 1.3, me);
-            let b = rnd(crew().filter((c) => c !== lastAccused && c !== me));
-            if (b) P(b, (b.sus[me.id] || 0) > 3 ? `Hm, das sagst du so, ${me.name}…` : `Okay, das ist ein Argument. Ich behalte ${lastAccused.name} im Auge.`);
-            P(lastAccused, lastAccused.imp ? `Das stimmt nicht! ${me.name} lügt!` : `Nein, das muss jemand anderes gewesen sein. ${alibi(lastAccused)}`);
+          if (!targets.length && lastAcc[who.id] && lastAcc[who.id].alive && proof) {
+            blame(lastAcc[who.id], 1.3, who);
+            let b = rnd(crew().filter((c) => c !== lastAcc[who.id] && c !== who));
+            if (b) P(b, (b.sus[who.id] || 0) > 3 ? `Hm, das sagst du so, ${who.name}…` : `Okay, das ist ein Argument. Ich behalte ${lastAcc[who.id].name} im Auge.`);
+            P(lastAcc[who.id], lastAcc[who.id].imp ? `Das stimmt nicht! ${who.name} lügt!` : `Nein, das muss jemand anderes gewesen sein. ${alibi(lastAcc[who.id])}`);
             return;
           }
           for (let t of targets) {
-            if (accuse && !clear && t === lastAccused) {
+            if (accuse && !clear && t === lastAcc[who.id]) {
               // Nachlegen gegen dieselbe Person
-              blame(t, proof ? 1.6 : 0.7, me);
-              P(t, t.imp ? rnd([`Das ist gelogen! Warum hackst du so auf mir rum, ${me.name}?`, `Ich war's nicht! Schaut euch lieber ${rnd(crew().filter((c) => c !== t && c !== me))?.name || "die anderen"} an.`]) : rnd([`Ich sag's nochmal: Ich war's nicht!`, `Bitte, ich bin Crew! Fragt doch ${rnd(others.filter((c) => c !== t))?.name}.`]));
+              blame(t, proof ? 1.6 : 0.7, who);
+              P(t, t.imp ? rnd([`Das ist gelogen! Warum hackst du so auf mir rum, ${who.name}?`, `Ich war's nicht! Schaut euch lieber ${rnd(crew().filter((c) => c !== t && c !== who))?.name || "die anderen"} an.`]) : rnd([`Ich sag's nochmal: Ich war's nicht!`, `Bitte, ich bin Crew! Fragt doch ${rnd(others.filter((c) => c !== t))?.name}.`]));
               let c = rnd(others.filter((x) => x !== t));
               if (c) P(c, proof ? (c.imp ? `Hm, gesehen? Ich weiß nicht…` : `Wenn du das gesehen hast, stimme ich für ${t.name}.`) : rnd([`Du hast ${t.name} schon beschuldigt. Hast du einen Beweis?`, `Ich bin noch nicht überzeugt.`]));
               continue;
             }
             if (accuse && !clear) {
-              lastAccused = t;
-              blame(t, 1.1, me);
-              if (t.imp && Math.random() < 0.4) blame(me, 0.4, t);
-              P(t, t.imp ? `Ich?! ${alibi(t)} ${Math.random() < 0.5 ? me.name + " will nur ablenken!" : "Wie kommst du darauf?"}` : `Was? Nein! ${alibi(t)}`);
+              lastAcc[who.id] = t;
+              blame(t, 1.1, who);
+              if (t.imp && Math.random() < 0.4) blame(who, 0.4, t);
+              P(t, t.imp ? `Ich?! ${alibi(t)} ${Math.random() < 0.5 ? who.name + " will nur ablenken!" : "Wie kommst du darauf?"}` : `Was? Nein! ${alibi(t)}`);
               // 1–2 andere reagieren: zustimmen, widersprechen oder nachfragen
               let reactors = shuffle(others.filter((c) => c !== t)).slice(0, 2);
               for (let c of reactors) {
                 let s2 = c.sus[t.id] || 0,
                   together = c.seen.some((x) => x.id === t.id && time - x.t < 25 && x.room === c.lastRoom);
                 if (c.imp && !t.imp) P(c, `Ja, ${t.name} war mir auch nicht ganz geheuer.`);
-                else if (c.imp && t.imp) P(c, `Ich glaube nicht, dass es ${t.name} war. Hast du einen Beweis, ${me.name}?`);
+                else if (c.imp && t.imp) P(c, `Ich glaube nicht, dass es ${t.name} war. Hast du einen Beweis, ${who.name}?`);
                 else if (s2 > L.susNeed) P(c, `Stimmt, ${t.name} kam mir auch komisch vor.`);
                 else if (together) P(c, `Moment, ${t.name} war gerade noch ${inR(c.lastRoom)} bei mir.`);
-                else if ((c.sus[me.id] || 0) > 2) P(c, `Und warum sollten wir dir glauben, ${me.name}?`);
-                else P(c, rnd([`Warum glaubst du das, ${me.name}?`, `Hast du das gesehen, ${me.name}?`, `Hm, möglich. Was sagt ${t.name} dazu?`]));
+                else if ((c.sus[who.id] || 0) > 2) P(c, `Und warum sollten wir dir glauben, ${who.name}?`);
+                else P(c, rnd([`Warum glaubst du das, ${who.name}?`, `Hast du das gesehen, ${who.name}?`, `Hm, möglich. Was sagt ${t.name} dazu?`]));
                 if (together) c.sus[t.id] = (c.sus[t.id] || 0) - 1;
               }
             } else if (clear) {
-              for (let c of crew()) if (c !== t) c.sus[t.id] = (c.sus[t.id] || 0) - 0.9 * clamp(1 - (c.sus[me.id] || 0) / 6, 0.1, 1);
+              for (let c of crew()) if (c !== t) c.sus[t.id] = (c.sus[t.id] || 0) - 0.9 * clamp(1 - (c.sus[who.id] || 0) / 6, 0.1, 1);
               P(t, "Danke! Genau so war's.");
               let c = rnd(others.filter((x) => x !== t));
               if (c) P(c, (c.sus[t.id] || 0) > L.susNeed ? `Da bin ich mir nicht so sicher.` : `Okay, dann ${t.name} nicht.`);
@@ -3999,6 +4126,7 @@
         function castMine(choice) {
           if (votes.has(me.id) || !me.alive || voteDone) return;
           votes.set(me.id, choice);
+          toAll({ k: "voted", id: me.id });
           selected = null;
           beep(500, 0.1);
           $("votehint").textContent = choice < 0 ? "Du hast übersprungen." : `Du hast für ${players[choice].name} gestimmt.`;
@@ -4009,7 +4137,18 @@
         $("skip").onclick = () => castMine(-1);
         renderVoters();
         // Bots stimmen nach und nach ab
-        for (let b of live.filter((p) => p !== me)) {
+        net.meet = {
+          chat: (p, text) => send(text, p),
+          vote: (p, v) => {
+            if (voteDone || !live.includes(p) || votes.has(p.id)) return;
+            if (v < 0 ? mustVote : !live.some((o) => o.id === v)) return;
+            votes.set(p.id, v);
+            toAll({ k: "voted", id: p.id });
+            renderVoters();
+            maybeEnd();
+          },
+        };
+        for (let b of live.filter(isBot)) {
           later(
             () => {
               let pick;
@@ -4032,6 +4171,7 @@
                 }
               }
               votes.set(b.id, pick);
+              toAll({ k: "voted", id: b.id });
               renderVoters();
               maybeEnd();
             },
@@ -4039,7 +4179,7 @@
           );
         }
         function maybeEnd() {
-          if (live.every((p) => votes.has(p.id) || (p === me && !me.alive))) timers.push(setTimeout(() => finishVote(), 1200));
+          if (live.every((p) => votes.has(p.id) || !p.alive)) timers.push(setTimeout(() => finishVote(), 1200));
         }
         let clock = setInterval(() => {
           if (roundId !== id || voteDone || !$("mtime")) return clearInterval(clock);
@@ -4051,8 +4191,10 @@
             if (talkLeft > 0) beep(880, 0.05);
           }
           if (talkLeft <= 0) {
-            if (mustVote && me.alive && !votes.has(me.id)) {
-              $("votehint").innerHTML = "<b class='redtext'>Du musst noch abstimmen!</b>";
+            let pending = live.filter((p) => !isBot(p) && p.alive && !votes.has(p.id));
+            if (mustVote && pending.length && talkLeft > -25) {
+              if (pending.includes(me)) $("votehint").innerHTML = "<b class='redtext'>Du musst noch abstimmen!</b>";
+              else $("votehint").textContent = "Warte auf: " + pending.map((p) => p.name).join(", ");
               return;
             }
             clearInterval(clock);
@@ -4064,7 +4206,8 @@
           if (voteDone || roundId !== id || phase !== "meeting") return;
           voteDone = true;
           timers.forEach((t) => (clearTimeout(t), clearInterval(t)));
-          for (let p of live) if (!votes.has(p.id) && (p !== me || me.alive)) votes.set(p.id, mustVote ? (rnd(live.filter((o) => o !== p))?.id ?? -1) : -1);
+          net.meet = null;
+          for (let p of live) if (!votes.has(p.id) && p.alive) votes.set(p.id, mustVote ? (rnd(live.filter((o) => o !== p))?.id ?? -1) : -1);
           let counts = {};
           for (let v of votes.values()) counts[v] = (counts[v] || 0) + 1;
           let order = Object.entries(counts).sort((a, b) => b[1] - a[1]);
@@ -4081,10 +4224,18 @@
                 `<div class="resrow ${eject && i === out ? "out" : ""}"><b>${i < 0 ? "Übersprungen" : `<span class="dot" style="background:${players[i].color}"></span> ${html(players[i].name)}`}</b><span class="voterdots">${voterDots(i)}</span></div>`,
             )
             .join("");
+          let verdict = eject ? `<b>${html(players[out].name)}</b> hat die meisten Stimmen.` : order[0][0] === "-1" ? "Die meisten haben übersprungen." : "Gleichstand – niemand scheidet aus.";
+          toAll({ k: "result", rows, verdict });
           modal(
-            `<h2>Abstimmung beendet</h2><div class="taskarea results resgrid">${rows}</div><p>${eject ? `<b>${html(players[out].name)}</b> hat die meisten Stimmen.` : order[0][0] === "-1" ? "Die meisten haben übersprungen." : "Gleichstand – niemand scheidet aus."}</p><button id="continue" class="primary">Weiter</button>`,
+            `<h2>Abstimmung beendet</h2><div class="taskarea results resgrid">${rows}</div><p>${verdict}</p><button id="continue" class="primary">Weiter</button>`,
           );
-          $("continue").onclick = () => ejectScreen(eject ? players[out] : null);
+          let went = false;
+          $("continue").onclick = () => {
+            if (went) return;
+            went = true;
+            ejectScreen(eject ? players[out] : null);
+          };
+          if (net.inGame) setTimeout(() => roundId === id && $("continue")?.click(), 7000);
         }
       }
       function ejectScreen(p) {
@@ -4102,6 +4253,7 @@
           }
         }
         let impsLeft = players.filter((x) => x.alive && x.imp).length;
+        toAll({ k: "eject", id: p ? p.id : -1, imp: p?.imp ? 1 : 0, left: impsLeft });
         modal(
           `<div class="ejectscreen"><div class="drift" style="--c:${p ? p.color : "#5f7b8c"}"></div><h2>${p ? `${html(p.name)} ${p.imp ? "war ein Impostor." : "war kein Impostor."}` : "Niemand wurde rausgewählt."}</h2><p class="muted">${impsLeft} Impostor${impsLeft === 1 ? "" : "s"} übrig</p></div>`,
         );
@@ -4119,6 +4271,15 @@
           me.cool = Math.max(me.cool, 15);
           emergencyCool = 15;
           sabCooldown = Math.max(sabCooldown, 15);
+          if (net.inGame) {
+            net.epoch++;
+            toAll({ k: "resume", e: net.epoch, pos: players.map((q) => [Math.round(q.x), Math.round(q.y)]) });
+            for (let q of players)
+              if (q.remote) {
+                q.tx = undefined;
+                toOne(q, { k: "me", cool: Math.round(q.cool), emerg: q.emerg });
+              }
+          }
           phase = "play";
           close();
           $("notice").hidden = true;
@@ -4127,6 +4288,602 @@
           if (phase === "play" && p === me) notify("Du wurdest rausgewählt – als Geist geht's weiter.", 4);
         }, 3200);
       }
+      // ===================== ONLINE MIT FREUNDEN =====================
+      const NET_URL = new URLSearchParams(location.search).get("server") || "wss://dildilyne-casino-1.onrender.com/ws";
+      function netSend(o) {
+        if (net.ws && net.ws.readyState === 1) net.ws.send(JSON.stringify(o));
+      }
+      const toHost = (d) => netSend({ t: "or", a: "in", d });
+      const toAll = (d) => net.role === "host" && net.inGame && netSend({ t: "or", a: "ev", d });
+      const toOne = (p, d) => net.role === "host" && p.remote && netSend({ t: "or", a: "pv", to: p.oid, d });
+      function netConnect(then) {
+        if (net.ws && net.ws.readyState === 1) return then();
+        if (net.ws) return;
+        let ws;
+        try {
+          ws = new WebSocket(NET_URL);
+        } catch {
+          return onlineMenu("Keine Verbindung möglich.");
+        }
+        net.ws = ws;
+        ws.onopen = then;
+        ws.onmessage = (e) => {
+          let m;
+          try {
+            m = JSON.parse(e.data);
+          } catch {
+            return;
+          }
+          if (m && m.t === "or")
+            try {
+              netMsg(m);
+            } catch (err) {
+              console.error(err);
+            }
+        };
+        ws.onclose = () => {
+          if (net.ws !== ws) return;
+          net.ws = null;
+          netLost();
+        };
+      }
+      function netLeave() {
+        let ws = net.ws;
+        net.ws = null;
+        if (ws) {
+          try {
+            if (ws.readyState === 1) ws.send(JSON.stringify({ t: "or", a: "leave" }));
+            ws.close();
+          } catch {}
+        }
+        net.role = null;
+        net.inGame = false;
+        net.view = "";
+        net.meet = net.gm = null;
+        net.members = [];
+        for (let p of players) p.remote = false;
+      }
+      function netLost() {
+        let wasGuest = net.role === "guest",
+          wasHost = net.role === "host",
+          inGame = net.inGame;
+        net.role = null;
+        net.inGame = false;
+        net.view = "";
+        if (wasHost && inGame) {
+          for (let p of players) p.remote = false;
+          notify("Verbindung zum Server verloren – Bots übernehmen deine Freunde.", 5);
+          return;
+        }
+        if (phase === "menu") return;
+        if (wasGuest && inGame) home();
+        onlineMenu("Verbindung zum Server verloren.");
+      }
+      function colorRow() {
+        palette.forEach((c, i) => {
+          let b = document.createElement("button");
+          b.className = "swatch" + (i === cfg.color ? " selected" : "");
+          b.style.background = c;
+          b.title = "Farbe " + (i + 1);
+          b.onclick = () => {
+            cfg.color = i;
+            [...$("colors").children].forEach((n, j) => n.classList.toggle("selected", j === i));
+          };
+          $("colors").append(b);
+        });
+      }
+      function onlineMenu(msg = "") {
+        audioInit();
+        phase = "lobby";
+        net.view = "menu";
+        modal(
+          `<div class="eyebrow">ONLINE / BIS ZU 10 SPIELER</div><h2>Mit Freunden spielen</h2><p class="muted">Erstelle einen Raum und sag deinen Freunden den Code. Freie Plätze füllen Bots auf.</p><div class="grid"><label class="field">Dein Name<input id="oname" maxlength="16" value="${html(cfg.name)}"></label><label class="field">Raum-Code (zum Beitreten)<input id="ocode" maxlength="4" autocomplete="off" placeholder="z. B. KQXA" style="text-transform:uppercase;letter-spacing:4px;font-weight:800"></label></div><div class="row" id="colors"></div><p id="ostat" class="${msg ? "redtext" : "muted"}" style="min-height:1.3em">${html(msg)}</p><div class="endrow"><button id="oback">Zurück</button><button id="ojoin">BEITRETEN</button><button class="primary" id="ohost">RAUM ERSTELLEN</button></div>`,
+        );
+        colorRow();
+        const go = (a) => {
+          let code = $("ocode").value.trim().toUpperCase();
+          if (a === "join" && code.length < 4) {
+            $("ostat").className = "redtext";
+            $("ostat").textContent = "Gib den 4-stelligen Code deines Freundes ein.";
+            return;
+          }
+          cfg.name = $("oname").value.trim() || "Spieler";
+          save();
+          $("ostat").className = "muted";
+          $("ostat").textContent = "Verbinde … (wenn der Server schläft, kann das bis zu 1 Minute dauern)";
+          $("ohost").disabled = $("ojoin").disabled = true;
+          netConnect(() => netSend({ t: "or", a, code, name: cfg.name, color: palette[cfg.color] }));
+        };
+        $("ohost").onclick = () => go("host");
+        $("ojoin").onclick = () => go("join");
+        $("ocode").onkeydown = (e) => e.key === "Enter" && go("join");
+        $("oback").onclick = home;
+      }
+      function roomView() {
+        phase = "lobby";
+        net.view = "room";
+        let host = net.role === "host";
+        modal(
+          `<div class="eyebrow">ONLINE-RAUM</div><h2>Raum-Code: <span style="letter-spacing:6px;color:#76e9de">${html(net.code)}</span></h2><p class="muted">Freunde tippen im Hauptmenü auf „Mit Freunden online“ und geben diesen Code ein.</p><div id="olist" class="taskarea" style="display:flex;flex-wrap:wrap;gap:6px 14px"></div>${
+            host
+              ? `<div class="grid"><label class="field">Impostors<select id="lcount"><option value="1">1 von 10</option><option value="2">2 von 10</option></select></label><label class="field">Aufgaben<select id="ltasks"><option value="3">3 · Kurz</option><option value="5">5 · Normal</option><option value="8">8 · Lang</option></select></label><label class="field">Bots<select id="llevel"><option value="0">Leicht</option><option value="1">Normal</option><option value="2">Schwer</option></select></label><label class="field">Besprechungszeit<select id="ltalk"><option value="45">45 Sekunden</option><option value="60">60 Sekunden</option><option value="90">90 Sekunden</option></select></label></div><label class="toggle"><input id="lshape" type="checkbox" ${cfg.shape ? "checked" : ""}> Gestaltwandler erlauben</label>`
+              : `<p class="muted">Warte, bis der Host die Runde startet …</p>`
+          }<div class="endrow"><button id="oleave">Raum verlassen</button>${host ? '<button class="primary" id="ostart">STARTEN ▶</button>' : ""}</div>`,
+        );
+        renderMembers();
+        $("oleave").onclick = home;
+        if (host) {
+          $("lcount").value = cfg.count;
+          $("ltasks").value = cfg.taskCount;
+          $("llevel").value = cfg.level;
+          $("ltalk").value = cfg.talk;
+          $("ostart").onclick = () => {
+            cfg.count = +$("lcount").value;
+            cfg.taskCount = +$("ltasks").value;
+            cfg.level = +$("llevel").value;
+            cfg.talk = +$("ltalk").value;
+            cfg.shape = $("lshape").checked;
+            save();
+            if (matchMedia("(pointer:coarse)").matches) fullscreen();
+            hostStart();
+          };
+        }
+      }
+      function renderMembers() {
+        let el = $("olist");
+        if (!el || net.view !== "room") return;
+        el.innerHTML =
+          net.members.map((m, i) => `<span><span class="dot" style="background:${m.color}"></span> <b>${html(m.name)}</b>${i === 0 ? " 👑" : ""}${m.id === net.id ? " (du)" : ""}</span>`).join("") +
+          `<small class="muted" style="width:100%">${net.members.length} Mensch${net.members.length === 1 ? "" : "en"} · ${10 - Math.min(10, net.members.length)} Bots</small>`;
+      }
+      function hostStart() {
+        netSend({ t: "or", a: "start" });
+        net.view = "";
+        close();
+        start(true);
+      }
+      function netMsg(m) {
+        if (m.a === "welcome") {
+          net.id = m.id;
+          net.code = m.code;
+          net.role = m.host ? "host" : "guest";
+          roomView();
+        } else if (m.a === "lobby") {
+          net.members = m.list || [];
+          renderMembers();
+        } else if (m.a === "err") {
+          if (net.view === "menu") {
+            $("ostat").className = "redtext";
+            $("ostat").textContent = m.m;
+            $("ohost").disabled = $("ojoin").disabled = false;
+          } else notify(m.m, 4);
+        } else if (m.a === "closed") {
+          home();
+          onlineMenu(m.m || "Der Raum wurde geschlossen.");
+        } else if (m.a === "gone") {
+          let p = net.byOid[m.id];
+          if (p && net.inGame && players.includes(p)) {
+            p.remote = false;
+            p.route = [];
+            p.goal = null;
+            p.wait = 0.5;
+            notify(p.name + " ist weg – ein Bot übernimmt.", 3);
+            toAll({ k: "left", name: p.name });
+          }
+        } else if (m.a === "in") {
+          if (net.role === "host" && net.inGame) hostInput(net.byOid[m.from], m.d || {});
+        } else if (net.role === "guest") {
+          if (m.a === "up") guestUp(m.d);
+          else guestMsg(m.d || {});
+        }
+      }
+      // ---------- Host ----------
+      function hostInput(p, d) {
+        if (!p || !players.includes(p) || !p.remote) return;
+        if (d.k === "pos") {
+          if (d.e !== net.epoch || !running() || typeof d.x !== "number" || typeof d.y !== "number") return;
+          p.tx = clamp(d.x, 0, W);
+          p.ty = clamp(d.y, 0, H);
+          p.dir = d.d < 0 ? -1 : 1;
+          p.walk = !!d.w;
+          return;
+        }
+        if (d.k === "chat") return net.meet?.chat(p, String(d.text || "").slice(0, 160));
+        if (d.k === "vote") return net.meet?.vote(p, +d.v);
+        if (!running()) return;
+        if (d.k === "task") {
+          if (!p.imp && p.tasks.includes(d.id) && !p.done.has(d.id)) {
+            p.done.add(d.id);
+            p.lastTask = { id: d.id, t: time };
+            refresh();
+            checkWin();
+          }
+        } else if (d.k === "kill") {
+          let t = players[d.id];
+          if (p.imp && p.alive && p.cool <= 0 && t && t.alive && !t.imp && dist(p, t) < 110) eliminate(t, p);
+        } else if (d.k === "report") {
+          let b = bodies.find((x) => x.id === d.id && !x.reported);
+          if (p.alive && b && dist(p, b) < 130) {
+            b.reported = true;
+            meeting(p.name + " hat " + b.name + " gefunden", b, p);
+          }
+        } else if (d.k === "emerg") {
+          if (p.alive && p.emerg > 0 && emergencyCool <= 0 && !sabotage && dist(p, emergencyPoint) < 110) {
+            p.emerg--;
+            toOne(p, { k: "me", emerg: p.emerg });
+            meeting("Notfallbesprechung von " + p.name, null, p);
+          }
+        } else if (d.k === "sab") {
+          if (p.imp && !sabotage && sabCooldown <= 0 && repairPoints[d.type]) startSabotage(d.type);
+        } else if (d.k === "door") {
+          if (p.imp && rooms[d.room]) closeDoors(d.room, true);
+        } else if (d.k === "fix") {
+          let q = sabotage && sabotage.type === d.type ? sabotage.points[d.i] : null;
+          if (q && !q.done) fixPoint(q);
+        } else if (d.k === "vent") {
+          let a = vents[d.from],
+            b = vents[d.to];
+          if (p.imp && p.alive && a && b && ventNeighbours(a).includes(b)) {
+            doVent(p, a, b);
+            p.tx = b.x;
+            p.ty = b.y;
+          }
+        } else if (d.k === "shape") {
+          let o = players[d.id];
+          if (p.imp && p.alive && cfg.shape && o && p.shift <= 0) {
+            p.shift = 15;
+            p.shiftColor = o.color;
+            p.shiftName = o.name;
+            p.shiftId = o.id;
+          }
+        }
+      }
+      function remoteTick(p, dt) {
+        p.cool = Math.max(0, p.cool - dt);
+        p.shift = Math.max(0, p.shift - dt);
+        if (p.tx !== undefined) {
+          let d = Math.hypot(p.tx - p.x, p.ty - p.y);
+          if (d > 170) {
+            p.x = p.tx;
+            p.y = p.ty;
+          } else {
+            let k = Math.min(1, dt * 14);
+            p.x += (p.tx - p.x) * k;
+            p.y += (p.ty - p.y) * k;
+          }
+        }
+        if (p.walk) p.frame += dt * 15;
+        let room = roomAt(p);
+        if (room !== p.lastRoom) {
+          p.visits.push({ room, t: time });
+          if (p.visits.length > 20) p.visits.shift();
+          p.lastRoom = room;
+        }
+      }
+      function hostSnap() {
+        let pr = totalProgress();
+        netSend({
+          t: "or",
+          a: "up",
+          d: {
+            p: players.map((p) => [Math.round(p.x), Math.round(p.y), p.dir < 0 ? -1 : 1, p.walk ? 1 : 0, p.alive ? 1 : 0, p.shift > 0 && p.shiftId !== null ? p.shiftId : -1]),
+            b: bodies.filter((b) => !b.reported).map((b) => [b.id, Math.round(b.x), Math.round(b.y)]),
+            s: sabotage ? [sabotage.type, Math.round(sabotage.t * 10) / 10, sabotage.points.map((q) => (q.done ? 1 : 0))] : 0,
+            dr: doors.map((d) => [d.until > time ? Math.round((d.until - time) * 10) / 10 : 0, d.cool > time ? Math.ceil(d.cool - time) : 0]),
+            pr: [pr.done, pr.all],
+            ec: Math.ceil(emergencyCool),
+            sc: Math.ceil(sabCooldown),
+          },
+        });
+      }
+      // ---------- Gast ----------
+      function guestStart(d) {
+        resetRound();
+        net.inGame = true;
+        net.view = "";
+        net.epoch = d.e;
+        net.shape = d.shape !== false;
+        net.pr = { done: 0, all: 1 };
+        net.gm = null;
+        players = d.players.map((q, i) => makePlayer(i, q.n, q.c, (d.imps || []).includes(i), i === d.slot ? d.tasks : [], { x: q.x, y: q.y }));
+        me = players[d.slot];
+        me.cool = d.cool || 15;
+        close();
+        if (matchMedia("(pointer:coarse)").matches) fullscreen();
+        beginRound();
+      }
+      function guestUp(d) {
+        if (!net.inGame || !me || !d || !Array.isArray(d.p)) return;
+        d.p.forEach((a, i) => {
+          let p = players[i];
+          if (!p) return;
+          if (p !== me) {
+            p.tx = a[0];
+            p.ty = a[1];
+            p.dir = a[2];
+            p.walk = !!a[3];
+            if (a[5] >= 0 && players[a[5]]) {
+              p.shift = 1;
+              p.shiftId = a[5];
+              p.shiftColor = players[a[5]].color;
+              p.shiftName = players[a[5]].name;
+            } else p.shift = 0;
+          }
+          let was = p.alive;
+          p.alive = !!a[4];
+          p.ghost = !p.alive;
+          if (was !== p.alive) net.dirty = true;
+        });
+        bodies = (d.b || []).map(([id, x, y]) => {
+          let old = bodies.find((b) => b.id === id);
+          return old || { id, name: players[id]?.name || "?", color: players[id]?.color || "#999", x, y, t: time, room: roomAt({ x, y }), reported: false };
+        });
+        if (!d.s) {
+          if (sabotage) {
+            sabotage = null;
+            notify("Stationsstörung behoben");
+          }
+        } else {
+          if (!sabotage || sabotage.type !== d.s[0]) {
+            sabotage = { type: d.s[0], t: d.s[1], age: 0, points: repairPoints[d.s[0]].map((q) => ({ ...q, done: false })) };
+            sabAlert(d.s[0]);
+          }
+          sabotage.t = d.s[1];
+          sabotage.points.forEach((q, i) => (q.done = q.done || !!d.s[2][i]));
+        }
+        (d.dr || []).forEach(([u, c], i) => {
+          let door = doors[i];
+          if (!door) return;
+          if (u > 0 && !(door.until > time) && me && visible(me, rc(rooms[i]), 400)) beep(110, 0.25);
+          door.until = u > 0 ? time + u : 0;
+          door.cool = Math.max(door.cool > time + 1.5 ? 0 : door.cool, c > 0 ? time + c : 0);
+        });
+        closedCells.fill(0);
+        for (let door of doors) if (door.until > time) for (let c of door.cells) closedCells[c] = 1;
+        emergencyCool = d.ec || 0;
+        sabCooldown = d.sc || 0;
+        if (d.pr && (d.pr[0] !== net.pr.done || d.pr[1] !== net.pr.all)) {
+          net.pr = { done: d.pr[0], all: d.pr[1] };
+          net.dirty = true;
+        }
+        if (net.dirty) {
+          net.dirty = false;
+          refresh();
+        }
+      }
+      function guestUpdate(dt) {
+        time += dt;
+        me.cool = Math.max(0, me.cool - dt);
+        me.shift = Math.max(0, me.shift - dt);
+        emergencyCool = Math.max(0, emergencyCool - dt);
+        sabCooldown = Math.max(0, sabCooldown - dt);
+        if (sabotage) sabotage.t = Math.max(0, sabotage.t - dt);
+        updateDoors();
+        moveMe(dt);
+        for (let p of players) {
+          if (p === me || p.tx === undefined) continue;
+          let d = Math.hypot(p.tx - p.x, p.ty - p.y);
+          if (d > 170) {
+            p.x = p.tx;
+            p.y = p.ty;
+          } else {
+            let k = Math.min(1, dt * 12);
+            p.x += (p.tx - p.x) * k;
+            p.y += (p.ty - p.y) * k;
+          }
+          if (p.walk) p.frame += dt * 13;
+        }
+        if (phase === "play") updateHud();
+        net.sendT -= dt;
+        if (net.sendT <= 0) {
+          net.sendT = 1 / 12;
+          toHost({ k: "pos", x: Math.round(me.x), y: Math.round(me.y), d: me.dir, w: me.walk ? 1 : 0, e: net.epoch });
+        }
+      }
+      function guestMsg(d) {
+        if (d.k === "start") return guestStart(d);
+        if (!net.inGame || !me) return;
+        if (d.k === "me") {
+          if (d.cool !== undefined) me.cool = d.cool;
+          if (d.emerg !== undefined) me.emerg = d.emerg;
+        } else if (d.k === "dead") {
+          me.alive = false;
+          me.ghost = true;
+          if (phase === "task" || phase === "map" || phase === "pause") {
+            phase = "play";
+            close();
+          }
+          resetInput();
+          splash("DU WURDEST GETÖTET", "Als Geist kannst du durch Wände schweben" + (me.imp ? "." : " und Aufgaben weiter erledigen."), d.c, 2.6);
+          beep(180, 0.4);
+          buzz([100, 60, 220]);
+          refresh();
+        } else if (d.k === "flash") flash = { x: d.x, y: d.y, t: time, color: "#ff5d6c" };
+        else if (d.k === "left") notify(d.name + " ist weg – ein Bot übernimmt.", 3);
+        else if (d.k === "meet") {
+          if (phase !== "play") close();
+          phase = "meeting";
+          resetInput();
+          splash(d.body ? "LEICHE GEMELDET" : "NOTFALL!", d.reason, d.c || "#e5676a", 1.5);
+          beep(d.body ? 300 : 520, 0.25);
+          buzz([80, 60, 80]);
+        } else if (d.k === "mopen") guestMeeting(d);
+        else if (d.k === "say") net.gm?.say(players[d.id], d.text);
+        else if (d.k === "voted") net.gm?.voted(d.id);
+        else if (d.k === "result") {
+          if (net.gm) net.gm.stop();
+          net.gm = null;
+          modal(`<h2>Abstimmung beendet</h2><div class="taskarea results resgrid">${d.rows}</div><p>${d.verdict}</p><small class="muted">Gleich geht's weiter …</small>`);
+        } else if (d.k === "eject") {
+          let p = players[d.id];
+          if (p) {
+            p.alive = false;
+            p.ghost = true;
+          }
+          modal(
+            `<div class="ejectscreen"><div class="drift" style="--c:${p ? p.color : "#5f7b8c"}"></div><h2>${p ? `${html(p.name)} ${d.imp ? "war ein Impostor." : "war kein Impostor."}` : "Niemand wurde rausgewählt."}</h2><p class="muted">${d.left} Impostor${d.left === 1 ? "" : "s"} übrig</p></div>`,
+          );
+          beep(p ? (d.imp ? 620 : 200) : 400, 0.4);
+          if (p === me) net.ejectedMe = true;
+        } else if (d.k === "resume") {
+          net.epoch = d.e;
+          (d.pos || []).forEach(([x, y], i) => {
+            let p = players[i];
+            if (!p) return;
+            p.x = x;
+            p.y = y;
+            p.tx = p === me ? undefined : x;
+            p.ty = y;
+          });
+          bodies = [];
+          sabotage = null;
+          openAllDoors();
+          phase = "play";
+          close();
+          $("notice").hidden = true;
+          refresh();
+          if (net.ejectedMe) notify("Du wurdest rausgewählt – als Geist geht's weiter.", 4);
+          net.ejectedMe = false;
+        } else if (d.k === "end") guestEnd(d);
+        else if (d.k === "lobby") {
+          net.inGame = false;
+          roomView();
+        }
+      }
+      function guestMeeting(d) {
+        if (net.gm) net.gm.stop();
+        phase = "meeting";
+        let live = d.live.map((i) => players[i]).filter(Boolean),
+          talkLeft = d.talk,
+          voted = new Set(),
+          myVote = null,
+          selected = null,
+          mustVote = d.must,
+          reporter = players[d.rep];
+        modal(
+          `<div class="meethead"><div><div class="eyebrow">BESPRECHUNG / ${live.length} AKTIV</div><h2>${html(d.reason)}</h2></div><div class="timer"><b id="mtime">${talkLeft}</b><small>Sek.</small></div></div><div class="progress mbar"><div id="mbar" style="width:100%"></div></div><div class="chatlayout"><div class="chatcol"><div id="chat" class="chat" aria-live="polite"></div><div class="chips" id="chips"></div><div class="chatinput"><input id="msg" maxlength="160" placeholder="${me.alive ? "Eigene Nachricht …" : "Geister können nicht reden"}" ${me.alive ? "" : "disabled"}><button id="send" ${me.alive ? "" : "disabled"}>➤</button></div></div><div class="votecol">${mustVote ? '<div class="mustvote">NOTFALL: Jeder muss jemanden wählen – kein Überspringen!</div>' : ""}<div id="voters" class="votegrid"></div><button id="skip" style="width:100%;margin-top:6px" ${me.alive ? "" : "disabled"} ${mustVote && me.alive ? "hidden" : ""}>${me.alive ? "Überspringen" : "Du bist ein Geist – nur zuschauen"}</button><small class="muted" id="votehint">${me.alive ? "Name antippen = auswählen · nochmal tippen = abstimmen" : ""}</small></div></div>`,
+          true,
+        );
+        function say(p, msg) {
+          if (!$("chat") || !p) return;
+          let div = document.createElement("div"),
+            b = document.createElement("b");
+          b.innerHTML = `<span class="dot" style="background:${p.color}"></span> `;
+          b.append(p.name + ": ");
+          b.style.color = p.color || "#cce5e7";
+          div.append(b, document.createTextNode(msg));
+          if (p === me) div.className = "mine";
+          $("chat").append(div);
+          $("chat").scrollTop = $("chat").scrollHeight;
+          if (p !== me) beep(760 + (p.id % 4) * 40, 0.04);
+        }
+        function send(text) {
+          if (!me.alive) return;
+          let q = (text ?? $("msg").value).trim();
+          if (!q) return;
+          $("msg").value = "";
+          toHost({ k: "chat", text: q });
+        }
+        $("send").onclick = () => send();
+        $("msg").onkeydown = (e) => e.key === "Enter" && send();
+        function renderChips() {
+          let n = selected !== null ? players[selected].name : null,
+            list = n
+              ? [`${n}, wo warst du?`, `${n}, was hast du gesehen?`, `Ich glaube, ${n} war es!`, `${n} ist sicher.`]
+              : [d.body ? "Wo lag die Leiche?" : "Gibt es eine Leiche?", "Wer war's?", "Wo wart ihr alle?", "Was habt ihr gesehen?", "Wen wählt ihr?"];
+          $("chips").innerHTML = "";
+          for (let c of list) {
+            let b = document.createElement("button");
+            b.textContent = c;
+            b.disabled = !me.alive;
+            b.onclick = () => send(c);
+            $("chips").append(b);
+          }
+        }
+        function renderVoters() {
+          let el = $("voters");
+          if (!el) return;
+          el.innerHTML = "";
+          for (let b of live) {
+            let button = document.createElement("button");
+            button.innerHTML = `<span class="dot" style="background:${b.color}"></span><span class="vn">${html(b.name)}${b === me ? " (du)" : ""}${b === reporter ? " 📣" : ""}</span>${voted.has(b.id) ? '<span class="voted">✓</span>' : ""}${selected === b.id ? '<span class="confirm">Abstimmen?</span>' : ""}`;
+            button.disabled = !me.alive || myVote !== null;
+            button.classList.toggle("sel", selected === b.id);
+            if (myVote === b.id) button.classList.add("myvote");
+            button.onclick = () => {
+              if (selected === b.id && b !== me) castMine(b.id);
+              else {
+                selected = b === me ? null : b.id;
+                renderVoters();
+                renderChips();
+              }
+            };
+            el.append(button);
+          }
+          $("skip").disabled = !me.alive || myVote !== null;
+        }
+        function castMine(choice) {
+          if (myVote !== null || !me.alive) return;
+          myVote = choice;
+          selected = null;
+          toHost({ k: "vote", v: choice });
+          beep(500, 0.1);
+          $("votehint").textContent = choice < 0 ? "Du hast übersprungen." : `Du hast für ${players[choice].name} gestimmt.`;
+          renderVoters();
+          renderChips();
+        }
+        $("skip").onclick = () => castMine(-1);
+        renderChips();
+        renderVoters();
+        let clock = setInterval(() => {
+          if (!$("mtime")) return clearInterval(clock);
+          talkLeft--;
+          $("mtime").textContent = Math.max(0, talkLeft);
+          $("mbar").style.width = (Math.max(0, talkLeft) / d.talk) * 100 + "%";
+          if (talkLeft <= 10) {
+            $("mtime").parentElement.classList.add("hurry");
+            if (talkLeft > 0) beep(880, 0.05);
+          }
+          if (talkLeft <= 0 && mustVote && me.alive && myVote === null) $("votehint").innerHTML = "<b class='redtext'>Du musst noch abstimmen!</b>";
+        }, 1000);
+        net.gm = {
+          say,
+          voted: (id) => {
+            voted.add(id);
+            renderVoters();
+          },
+          stop: () => clearInterval(clock),
+        };
+      }
+      function guestEnd(d) {
+        if (net.gm) net.gm.stop();
+        net.gm = null;
+        phase = "end";
+        let win = me.imp === d.imps;
+        stats.games++;
+        if (me.imp) {
+          stats.impGames++;
+          if (win) stats.impWins++;
+        } else {
+          stats.crewGames++;
+          if (win) stats.crewWins++;
+        }
+        saveStats();
+        beep(win ? 660 : 180, 0.5);
+        setTimeout(() => beep(win ? 880 : 140, 0.4), 220);
+        buzz(win ? [60, 50, 60] : 300);
+        let list = d.list
+          .map(
+            (p, i) =>
+              `<div class="endplayer ${p.i ? "isimp" : ""}"><span class="dot" style="background:${p.c}"></span>${html(p.n)}${players[i] === me ? " (du)" : ""}<small>${p.i ? "Impostor" : "Crew · " + p.d + "/" + p.t}${p.a ? "" : " · ✝"}</small></div>`,
+          )
+          .join("");
+        modal(
+          `<div class="rolecard"><div class="eyebrow">RUNDE BEENDET</div><h2 class="${win ? "green" : "redtext"}">${win ? "SIEG" : "NIEDERLAGE"}</h2><p><b>${d.imps ? "Impostors" : "Crew"} gewinnen.</b> ${html(d.reason)}</p><div class="endlist">${list}</div><small>${Math.floor(d.tm / 60)}:${String(d.tm % 60).padStart(2, "0")} Minuten · ${d.pr[0]}/${d.pr[1]} Aufgaben</small><p class="muted">Warte auf den Host – er startet die nächste Runde.</p><div class="row" style="justify-content:center;margin-top:10px"><button id="endhome">Raum verlassen</button></div></div>`,
+        );
+        $("endhome").onclick = home;
+      }
+      $("online").onclick = () => onlineMenu();
       $("use").onclick = use;
       $("report").onclick = report;
       $("ability").onclick = ability;
@@ -4176,7 +4933,7 @@
       function loop(ts) {
         let dt = Math.min(0.04, Math.max(0, (ts - last) / 1000 || 0));
         last = ts;
-        if (running() && !matchMedia("(orientation:portrait)").matches && !document.hidden) update(dt);
+        if (running() && (!matchMedia("(orientation:portrait)").matches || net.inGame) && !document.hidden) (net.role === "guest" ? guestUpdate : update)(dt);
         if (phase !== "menu" && phase !== "lobby" && me) draw();
         requestAnimationFrame(loop);
       }
