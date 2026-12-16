@@ -497,3 +497,7 @@ in der Mitte, U-förmige Halle mit 2 Treppen über dem Pool, Poolterrasse an der
 - Extras (`tools/patch_winter_extras.py`): Weihnachtsmusik in der Lobby (`WiMusic`, WebAudio, gemeinfrei: Jingle Bells, We Wish You a
   Merry Christmas, Stille Nacht; nur Winter + Lobby + Ton an; Schalter `WiMusTg` im ☰-Menü, localStorage `dd_wimus`).
   Winter-Erfolge Gruppe `wi` (wi1–wi9, Belohnungen in `ACH_B`), zählen nicht für `leg1`; `DD.s.wh` = Geschenk am 24.12. geöffnet.
+- Adventskalender (`tools/patch_advent.py`): `AdvCal` = eigenes Fenster mit 24 Türchen (`ADV_ORD` gemischt), Stand `DD.s.adv.o`,
+  Belohnung `advRoll(n)` (6. Nikolaus 10.000+Pack, 13. 13.000, 20. 15.000, 24. 25.000+2 Packs, 7/14/21 Pack, sonst 2.000–6.000 / 8 % 12.000).
+  Öffnen bis `advToday()` (auch verpasste), bis 17.01. Lobby-Knopf öffnet bis 24.12. den Kalender (Event `ddAdv`), ab 25.12. wieder
+  das Winter-Geschenk mit Knopf zum Kalender. Erfolge wi1–wi4 zählen Türchen (`advCnt`).
