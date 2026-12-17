@@ -1673,6 +1673,61 @@
         text-transform: uppercase;
         font-size: 18px;
       }
+      .menu-buttons .modebtn {
+        border-color: #76e9de;
+        color: #c9fff7;
+      }
+      .menu-buttons .modebtn b {
+        color: #76e9de;
+        margin-left: 6px;
+      }
+      .modegrid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+        gap: 8px;
+        margin: 10px 0;
+      }
+      .modegrid .modecard {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+        text-align: left;
+        padding: 10px 12px;
+        min-height: 92px;
+      }
+      .modegrid .modecard .mico {
+        font-size: 24px;
+      }
+      .modegrid .modecard small {
+        font-family: system-ui, sans-serif;
+        text-transform: none;
+        letter-spacing: 0;
+        font-size: 12px;
+        opacity: 0.8;
+        line-height: 1.3;
+      }
+      .modegrid .modecard.sel {
+        outline: 2px solid #76e9de;
+        background: #123a3a;
+      }
+      @media (max-height: 520px) {
+        .modegrid {
+          grid-template-columns: repeat(5, 1fr);
+          gap: 6px;
+          margin: 6px 0;
+        }
+        .modegrid .modecard {
+          padding: 6px 7px;
+          min-height: 0;
+        }
+        .modegrid .modecard .mico {
+          font-size: 18px;
+        }
+        .modegrid .modecard small {
+          font-size: 10.5px;
+        }
+      }
     </style>
   </head>
   <body>
@@ -1684,7 +1739,8 @@
           <h1 class="logo">DAS<br />SPIEL<span style="color: #77e9db">.</span></h1>
           <p style="color: #b4cadb; margin: 0">Zehn Crewmitglieder. Verborgene Rollen.<br />Wem kannst du vertrauen?</p>
           <div class="menu-buttons">
-            <button class="primary" id="play">SPIEL MIT BOTS <span>▶</span></button
+            <button id="modebtn" class="modebtn">MODUS: <b id="modename">KLASSISCH</b> <span>☰</span></button
+            ><button class="primary" id="play">SPIEL MIT BOTS <span>▶</span></button
             ><button class="primary" id="online">MIT FREUNDEN ONLINE <span>🌐</span></button
             ><button id="settings">EINSTELLUNGEN <span>⚙</span></button><button id="help">SPIELREGELN <span>?</span></button
             ><button id="statsbtn">STATISTIK <span>★</span></button><button id="casinobtn" hidden>ZURÜCK INS CASINO <span>🎰</span></button>
@@ -1982,6 +2038,7 @@
           cfg.monster = $("lmonster").value;
           cfg.count = +$("lcount").value;
           cfg.role = $("lrole").value;
+          updateModeBtn();
           cfg.shape = $("lshape").checked;
           cfg.taskCount = +$("ltasks").value;
           cfg.level = +$("llevel").value;
@@ -2020,6 +2077,37 @@
         if (net.view === "room") renderMembers();
       }
       $("play").onclick = lobby;
+      // Spielmodus direkt im Hauptmenü wählen
+      const MODES = [
+        { k: "classic", ico: "🕵", name: "Klassisch", d: "Impostor gegen Crew. Aufgaben, Leichen melden, Besprechungen." },
+        { k: "murder", ico: "🔪", name: "Mörder", d: "1 Mörder, 1 Detektiv mit Waffe. 10 Schrottteile = eigene Waffe." },
+        { k: "infect", ico: "☣", name: "Infektion", d: "Patient Null steckt heimlich an. Heilspritzen bauen, Ausbruch zur Halbzeit." },
+        { k: "teams", ico: "⚔", name: "Rot gegen Blau", d: "Kern klauen, Gegner einfrieren, Räume erobern. 3 Punkte gewinnen." },
+        { k: "horror", ico: "👁", name: "Horror", d: "Alle gegen ein Monster, das auf Geräusche hört. Waffen bauen, Systeme reparieren." },
+      ];
+      function updateModeBtn() {
+        let m = MODES.find((x) => x.k === cfg.mode) || MODES[0];
+        $("modename").textContent = m.ico + " " + m.name.toUpperCase();
+      }
+      $("modebtn").onclick = () => {
+        modal(
+          `<div class="eyebrow">SPIELMODUS WÄHLEN</div><h2>Was spielen wir?</h2><div class="modegrid">${MODES.map(
+            (m) => `<button class="modecard ${m.k === (cfg.mode || "classic") ? "sel" : ""}" data-k="${m.k}"><span class="mico">${m.ico}</span><b>${m.name}</b><small>${m.d}</small></button>`,
+          ).join("")}</div><div class="endrow"><button id="mback">Zurück</button></div>`,
+        );
+        document.querySelectorAll(".modecard").forEach(
+          (b) =>
+            (b.onclick = () => {
+              cfg.mode = b.dataset.k;
+              save();
+              updateModeBtn();
+              close();
+              beep(620, 0.08);
+            }),
+        );
+        $("mback").onclick = close;
+      };
+      updateModeBtn();
       $("settings").onclick = () => {
         audioInit();
         settings();
