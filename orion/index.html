@@ -5387,6 +5387,7 @@
           $("votehint").textContent = choice < 0 ? "Du hast übersprungen." : `Du hast für ${players[choice].name} gestimmt.`;
           renderVoters();
           renderChips();
+          humansDone();
           maybeEnd();
         }
         $("skip").onclick = () => castMine(-1);
@@ -5400,12 +5401,24 @@
             votes.set(p.id, v);
             toAll({ k: "voted", id: p.id });
             renderVoters();
+            humansDone();
             maybeEnd();
           },
         };
+        // Haben alle Menschen abgestimmt, stimmen die Bots gleich danach ab (nicht erst am Ende der Zeit)
+        let botVoters = {},
+          rushed = false;
+        function humansDone() {
+          if (rushed || voteDone || !live.filter((p) => !isBot(p) && p.alive).every((p) => votes.has(p.id))) return;
+          rushed = true;
+          live
+            .filter((b) => isBot(b) && !votes.has(b.id))
+            .forEach((b, i) => later(() => botVoters[b.id]?.(), 700 + i * 450 + Math.random() * 400));
+        }
         for (let b of live.filter(isBot)) {
           later(
-            () => {
+            (botVoters[b.id] = () => {
+              if (voteDone || votes.has(b.id)) return;
               let pick;
               let target = bestSus(b);
               if (b.imp) {
@@ -5435,7 +5448,7 @@
               if (pick >= 0 && !b.imp && b.why && b.why.id === pick && Math.random() < 0.6) speak(b, `Ich wähle ${players[pick].name} – ${b.why.text}.`, 200);
               renderVoters();
               maybeEnd();
-            },
+            }),
             cfg.talk * (0.9 + Math.random() * 0.08) * 1000,
           );
         }
