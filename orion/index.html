@@ -1951,7 +1951,7 @@
         audioInit();
         phase = "lobby";
         modal(
-          `<div class="eyebrow">LOKALE LOBBY / 4–10 SPIELER</div><h2>Runde erstellen</h2><div class="grid"><label class="field">Dein Name<input id="lname" maxlength="18" value="${html(cfg.name)}"></label><label class="field">Modus<select id="lmode"><option value="classic">Klassisch · Impostor</option><option value="murder">Mörder · Detektiv</option></select></label><label class="field">Mitspieler<select id="lsize">${[4, 5, 6, 7, 8, 9, 10].map((n) => `<option value="${n}">${n} Spieler · ${n - 1} Bots</option>`).join("")}</select></label><label class="field">Impostors<select id="lcount"><option value="1">1</option><option value="2">2</option></select></label><label class="field">Deine Rolle<select id="lrole"><option value="random">Zufällig</option><option value="crew">Crew</option><option value="imp">Impostor</option></select></label><label class="field">Aufgaben pro Crewmitglied<select id="ltasks"><option value="3">3 · Kurz</option><option value="5">5 · Normal</option><option value="8">8 · Lang</option></select></label><label class="field">Bots<select id="llevel"><option value="0">Leicht · vergesslich</option><option value="1">Normal</option><option value="2">Schwer · aufmerksam</option></select></label><label class="field">Besprechungszeit<select id="ltalk"><option value="45">45 Sekunden</option><option value="60">60 Sekunden</option><option value="90">90 Sekunden</option></select></label></div><label class="toggle"><input id="lshape" type="checkbox" ${cfg.shape ? "checked" : ""}> Gestaltwandler erlauben</label><p id="lmodehint" class="muted" hidden style="margin:6px 0 0">Mörder-Modus: 1 Mörder, 1 Detektiv mit Waffe. Sammle 10 Schrottteile für eine eigene Waffe. Wer einen Unschuldigen erschießt, stirbt selbst. Überlebt die Zeit oder erschießt den Mörder!</p><div class="row" id="colors"></div><div class="endrow"><button id="lcancel">Zurück</button><button class="primary" id="launch">STARTEN ▶</button></div>`,
+          `<div class="eyebrow">LOKALE LOBBY / 4–10 SPIELER</div><h2>Runde erstellen</h2><div class="grid"><label class="field">Dein Name<input id="lname" maxlength="18" value="${html(cfg.name)}"></label><label class="field">Modus<select id="lmode"><option value="classic">Klassisch · Impostor</option><option value="murder">Mörder · Detektiv</option><option value="infect">Infektion</option><option value="teams">Rot gegen Blau</option></select></label><label class="field">Mitspieler<select id="lsize">${[4, 5, 6, 7, 8, 9, 10].map((n) => `<option value="${n}">${n} Spieler · ${n - 1} Bots</option>`).join("")}</select></label><label class="field">Impostors<select id="lcount"><option value="1">1</option><option value="2">2</option></select></label><label class="field">Deine Rolle<select id="lrole"><option value="random">Zufällig</option><option value="crew">Crew</option><option value="imp">Impostor</option></select></label><label class="field">Aufgaben pro Crewmitglied<select id="ltasks"><option value="3">3 · Kurz</option><option value="5">5 · Normal</option><option value="8">8 · Lang</option></select></label><label class="field">Bots<select id="llevel"><option value="0">Leicht · vergesslich</option><option value="1">Normal</option><option value="2">Schwer · aufmerksam</option></select></label><label class="field">Besprechungszeit<select id="ltalk"><option value="45">45 Sekunden</option><option value="60">60 Sekunden</option><option value="90">90 Sekunden</option></select></label></div><label class="toggle"><input id="lshape" type="checkbox" ${cfg.shape ? "checked" : ""}> Gestaltwandler erlauben</label><p id="lmodehint" class="muted" hidden style="margin:6px 0 0"></p><div class="row" id="colors"></div><div class="endrow"><button id="lcancel">Zurück</button><button class="primary" id="launch">STARTEN ▶</button></div>`,
         );
         $("lsize").value = cfg.size;
         $("lcount").value = cfg.count;
@@ -1989,6 +1989,11 @@
           start();
         };
       }
+      const MODE_HINT = {
+        murder: "Mörder-Modus: 1 Mörder, 1 Detektiv mit Waffe. Sammle 10 Schrottteile für eine eigene Waffe. Wer einen Unschuldigen erschießt, stirbt selbst. Überlebt die Zeit oder erschießt den Mörder!",
+        infect: "Infektion: Patient Null ist heimlich infiziert und steckt andere durch Berührung an – niemand sieht, wer infiziert ist. Sammle 4 Schrottteile für eine Heilspritze. Zur Halbzeit kommt der AUSBRUCH: Infizierte leuchten grün. Ist bei Zeitablauf noch jemand gesund, gewinnen die Gesunden.",
+        teams: "Rot gegen Blau: Klau den gegnerischen Kern (Reaktor ↔ Navigation) und bring ihn in deine Basis. Auf deiner Hälfte frierst du Gegner mit einer Berührung ein, Teamkollegen tauen dich wieder auf. Erobere Sicherheit, Elektrik, Medizin und Kommunikation für Vorteile. 3 Punkte gewinnen.",
+      };
       // 2 Impostors erst ab 7 Spielern (sonst ist die Crew sofort zu klein)
       function sizeRule() {
         let n = +$("lsize").value,
@@ -1996,11 +2001,18 @@
         two.disabled = n < 7;
         two.textContent = n < 7 ? "2 (ab 7 Spielern)" : "2";
         if (n < 7) $("lcount").value = "1";
-        let murder = $("lmode")?.value === "murder";
+        let mode = $("lmode")?.value || "classic",
+          murder = mode !== "classic";
         $("lcount").disabled = murder;
         if (murder) $("lcount").value = "1";
-        if ($("lrole")) $("lrole").options[2].textContent = murder ? "Mörder" : "Impostor";
-        if ($("lmodehint")) $("lmodehint").hidden = !murder;
+        if ($("lrole")) {
+          $("lrole").options[2].textContent = { murder: "Mörder", infect: "Patient Null" }[mode] || "Impostor";
+          $("lrole").disabled = mode === "teams";
+        }
+        if ($("lmodehint")) {
+          $("lmodehint").hidden = !murder;
+          $("lmodehint").textContent = MODE_HINT[mode] || "";
+        }
         if (net.view === "room") renderMembers();
       }
       $("play").onclick = lobby;
@@ -2821,11 +2833,12 @@
         net.inGame = online;
         let humans = online ? net.members.slice(0, 10) : [];
         const N = clamp(Math.max(humans.length, +cfg.size || 10), 4, 10);
-        const murder = cfg.mode === "murder";
-        let impIds = shuffle(Array.from({ length: N }, (_, i) => i)).slice(0, N >= 7 && !murder ? cfg.count : 1);
-        if (!online && cfg.role === "crew" && impIds.includes(0))
+        const murder = cfg.mode !== "classic" && !!cfg.mode,
+          kind = murder ? cfg.mode : null;
+        let impIds = shuffle(Array.from({ length: N }, (_, i) => i)).slice(0, kind === "teams" ? 0 : kind === "infect" && N >= 8 ? 2 : N >= 7 && !murder ? cfg.count : 1);
+        if (!online && cfg.role === "crew" && impIds.includes(0) && kind !== "teams")
           impIds[impIds.indexOf(0)] = rnd(Array.from({ length: N - 1 }, (_, i) => i + 1).filter((i) => !impIds.includes(i)));
-        if (!online && cfg.role === "imp" && !impIds.includes(0)) impIds[0] = 0;
+        if (!online && cfg.role === "imp" && !impIds.includes(0) && kind !== "teams") impIds[0] = 0;
         let colors = [palette[cfg.color], ...shuffle(palette.filter((_, i) => i !== cfg.color)).slice(0, 9)],
           names = [cfg.name, ...botNames];
         if (online) {
@@ -2854,8 +2867,9 @@
           players.push(makePlayer(i, names[i], colors[i], impIds.includes(i), assignments[i], p));
         }
         me = players[0];
-        if (murder) {
-          mm = { left: 60 + 18 * N, scrap: [], guns: [], tr: [] };
+        if (kind === "infect" || kind === "teams") modeStart(kind, N);
+        else if (murder) {
+          mm = { kind: "murder", left: 60 + 18 * N, scrap: [], guns: [], tr: [] };
           let det = rnd(players.filter((p) => !p.imp && !(p === me && cfg.role === "imp")));
           det.det = det.gun = true;
           for (let k = 0; k < 8; k++) spawnScrap();
@@ -2881,7 +2895,9 @@
               cool: Math.round(p.cool),
               shape: cfg.shape,
               mm: mm ? 1 : 0,
+              kind: mm?.kind,
               det: p.det ? 1 : 0,
+              teams: mm?.kind === "teams" ? players.map((o) => o.team) : undefined,
             });
           });
         }
@@ -2898,7 +2914,9 @@
         vol();
         refresh();
         modal(
-          mm
+          mm && mm.kind !== "murder"
+            ? modeCard()
+            : mm
             ? `<div class="rolecard"><div class="eyebrow">MÖRDER-MODUS / DEINE GEHEIME ROLLE</div><h2 class="${me.imp ? "redtext" : "green"}">${me.imp ? "MÖRDER" : me.det ? "DETEKTIV" : "UNSCHULDIG"}</h2><p>${
                 me.imp
                   ? "Erwische alle, bevor die Zeit abläuft. Pass auf: Wer eine Waffe hat, kann dich erschießen!"
@@ -2921,7 +2939,13 @@
           phase = "play";
           close();
           notify(
-            mm
+            mm?.kind === "infect"
+              ? me.imp
+                ? "Steck andere unauffällig an!"
+                : "Sammle Schrott für eine Heilspritze – und trau niemandem"
+              : mm?.kind === "teams"
+                ? "Hol den " + (me.team ? "roten" : "blauen") + " Kern und bring ihn in deine Basis!"
+                : mm
               ? me.imp
                 ? "Erwische alle – aber lass dich nicht erschießen!"
                 : me.gun
@@ -2947,6 +2971,7 @@
         $("progresstext").textContent = `${p.done} / ${p.all} Aufgaben`;
         $("rolehud").textContent =
           (me.alive ? (mm ? (me.imp ? "MÖRDER" : me.det ? "DETEKTIV" : "UNSCHULDIG") : me.imp ? "IMPOSTOR" : "CREW") : "BEOBACHTER") + " · " + players.filter((p) => p.alive).length + " AKTIV";
+        if (mm && mm.kind !== "murder") return modeRefresh();
         if (mm) {
           $("bar").style.width = me.gun ? "100%" : (me.scrap / SCRAP_NEED) * 100 + "%";
           $("progresstext").textContent = me.imp ? "Mörder" : me.gun ? "🔫 Waffe bereit" : `Schrott ${me.scrap} / ${SCRAP_NEED}`;
@@ -3048,6 +3073,7 @@
       const shapeOn = () => (net.role === "guest" ? net.shape : cfg.shape);
       function nextBotGoal(b) {
         if (!b.alive && b.imp) return;
+        if (mm && mm.kind !== "murder") return modeGoal(b);
         if (mm && !b.imp) {
           if (!b.alive) {
             setGoal(b, rc(rnd(rooms)), "wander");
@@ -3312,6 +3338,11 @@
       }
       function updateBot(b, dt) {
         if (!b.alive && b.imp) return;
+        if (b.frozen > 0) {
+          b.walk = false;
+          b.cool = Math.max(0, b.cool - dt);
+          return;
+        }
         if (dk && b.alive && (dk.a === b || dk.m === b) && runDouble(b)) return;
         b.cool = Math.max(0, b.cool - dt);
         b.shift = Math.max(0, b.shift - dt);
@@ -3323,7 +3354,10 @@
           if (b.visits.length > 20) b.visits.shift();
           b.lastRoom = room;
         }
-        if (b.observe <= 0 && b.alive) {
+        if (b.observe <= 0 && b.alive && mm && mm.kind !== "murder") {
+          b.observe = 0.25 + Math.random() * 0.25;
+          if (modeObserve(b)) return;
+        } else if (b.observe <= 0 && b.alive) {
           b.observe = 0.65 + Math.random() * 0.5;
           if (b.imp) {
             let k = roomOf(b)?.i,
@@ -3424,7 +3458,7 @@
           else nextBotGoal(b);
           return;
         }
-        let calm = b.alive && !["hunt", "body", "repair", "double", "emergency", "vent", "chase", "flee"].includes(b.goal?.type);
+        let calm = b.alive && !mm?.kind?.match(/teams|infect/) && !["hunt", "body", "repair", "double", "emergency", "vent", "chase", "flee"].includes(b.goal?.type);
         if (calm) {
           // kurz stehen bleiben
           if (Math.random() < dt * 0.05) {
@@ -3467,7 +3501,7 @@
         }
         let q = b.route[0],
           d = dist(b, q),
-          speed = WALK * (b.pace || 1) * (b.alive ? 1 : 0.9) * dt;
+          speed = WALK * (b.pace || 1) * (b.alive ? 1 : 0.9) * modeSpeed(b) * dt;
         if (d <= speed) {
           if (free(q.x, q.y)) {
             b.x = q.x;
@@ -3491,6 +3525,7 @@
       }
       function checkWin() {
         if (!running() || net.role === "guest") return;
+        if (mm && mm.kind !== "murder") return modeWin();
         if (mm) {
           let killer = players.find((p) => p.imp);
           if (!killer.alive) endRound(false, mm.why || "Der Mörder wurde erschossen.");
@@ -3507,7 +3542,7 @@
       }
       function endRound(imps, reason) {
         phase = "end";
-        let win = me.imp === imps;
+        let win = mm?.kind === "teams" ? me.team === imps : me.imp === imps;
         stats.games++;
         if (me.imp) {
           stats.impGames++;
@@ -3528,18 +3563,19 @@
             tm: Math.round(time),
             pr: [totalProgress().done, totalProgress().all],
             mm: mm ? 1 : 0,
-            list: players.map((p) => ({ n: p.name, c: p.color, i: p.imp ? 1 : 0, d: p.done.size, t: p.tasks.length, a: p.alive ? 1 : 0, r: p.det ? 1 : 0 })),
+            kind: mm?.kind,
+            list: players.map((p) => ({ n: p.name, c: p.color, i: p.imp ? 1 : 0, d: p.done.size, t: p.tasks.length, a: p.alive ? 1 : 0, r: p.det ? 1 : 0, z: p.p0 ? 1 : 0, tm: p.team })),
           });
           netSend({ t: "or", a: "lobby" });
         }
         let list = players
           .map(
             (p) =>
-              `<div class="endplayer ${p.imp ? "isimp" : ""}"><span class="dot" style="background:${p.color}"></span>${html(p.name)}${p === me ? " (du)" : ""}<small>${mm ? (p.imp ? "Mörder" : p.det ? "Detektiv" : "Unschuldig" + (p.gun ? " · 🔫" : "")) : p.imp ? "Impostor" : "Crew · " + p.done.size + "/" + p.tasks.length}${p.alive ? "" : " · ✝"}</small></div>`,
+              `<div class="endplayer ${p.imp ? "isimp" : ""}"><span class="dot" style="background:${p.color}"></span>${html(p.name)}${p === me ? " (du)" : ""}<small>${mm?.kind === "infect" ? (p.p0 ? "Patient Null" : p.imp ? "Infiziert" : "Gesund") : mm?.kind === "teams" ? (p.team ? "Team Blau" : "Team Rot") : mm ? (p.imp ? "Mörder" : p.det ? "Detektiv" : "Unschuldig" + (p.gun ? " · 🔫" : "")) : p.imp ? "Impostor" : "Crew · " + p.done.size + "/" + p.tasks.length}${p.alive ? "" : " · ✝"}</small></div>`,
           )
           .join("");
         modal(
-          `<div class="rolecard"><div class="eyebrow">RUNDE BEENDET</div><h2 class="${win ? "green" : "redtext"}">${win ? "SIEG" : "NIEDERLAGE"}</h2><p><b>${mm ? (imps ? "Der Mörder gewinnt." : "Die Unschuldigen gewinnen.") : (imps ? "Impostors" : "Crew") + " gewinnen."}</b> ${html(reason)}</p><div class="endlist">${list}</div><small>${Math.floor(time / 60)}:${String(Math.floor(time % 60)).padStart(2, "0")} Minuten${mm ? "" : ` · ${totalProgress().done}/${totalProgress().all} Aufgaben`}</small><div class="row" style="justify-content:center;margin-top:15px"><button id="endhome">${net.inGame ? "Raum verlassen" : "Menü"}</button>${net.inGame ? '<button id="tolobby">Zur Lobby</button>' : ""}<button class="primary" id="again">Nochmal ▶</button></div></div>`,
+          `<div class="rolecard"><div class="eyebrow">RUNDE BEENDET</div><h2 class="${win ? "green" : "redtext"}">${imps === -1 ? "UNENTSCHIEDEN" : win ? "SIEG" : "NIEDERLAGE"}</h2><p><b>${endTitle(mm?.kind, imps)}</b> ${html(reason)}</p><div class="endlist">${list}</div><small>${Math.floor(time / 60)}:${String(Math.floor(time % 60)).padStart(2, "0")} Minuten${mm ? "" : ` · ${totalProgress().done}/${totalProgress().all} Aufgaben`}</small><div class="row" style="justify-content:center;margin-top:15px"><button id="endhome">${net.inGame ? "Raum verlassen" : "Menü"}</button>${net.inGame ? '<button id="tolobby">Zur Lobby</button>' : ""}<button class="primary" id="again">Nochmal ▶</button></div></div>`,
         );
         $("endhome").onclick = home;
         if (net.inGame)
@@ -3593,13 +3629,19 @@
           !!(b || e),
           b ? "Melden" : atButton ? (me.emerg <= 0 ? "Verbraucht" : sabotage ? "Störung!" : emergencyCool > 0 ? Math.ceil(emergencyCool) + "s" : "Meeting") : "Melden",
         );
-        if (mm && !me.imp) enable("ability", !!(me.gun && gunTarget(me)), "Schießen");
+        if (mm?.kind === "infect") {
+          if (me.imp) enable("ability", !!infectTarget(me) && me.cool <= 0, me.cool > 0 ? Math.ceil(me.cool) + "s" : "Anstecken");
+          else enable("ability", !!(me.cure && cureTarget(me)), "Heilen");
+        } else if (mm?.kind === "teams") enable("ability", !!freezeTarget(me) && me.cool <= 0 && !(me.frozen > 0), me.frozen > 0 ? "Eingefroren" : me.cool > 0 ? Math.ceil(me.cool) + "s" : "Einfrieren");
+        else if (mm && !me.imp) enable("ability", !!(me.gun && gunTarget(me)), "Schießen");
         else enable("ability", !!nearbyTarget() && me.cool <= 0, me.cool > 0 ? Math.ceil(me.cool) + "s" : "Töten");
         enable("sabotage", true, sabotage ? "Läuft" : sabCooldown > 0 ? "Türen" : "Sabotage");
         enable("vent", !!nearbyVent());
         enable("shape", me.shift <= 0, me.shift > 0 ? Math.ceil(me.shift) + "s" : "Gestalt");
         $("location").firstElementChild.textContent = roomAt(me);
-        $("location").lastElementChild.textContent = mm
+        $("location").lastElementChild.textContent = mm && mm.kind !== "murder"
+          ? modeStatus()
+          : mm
           ? `⏱ ${Math.floor(Math.max(0, mm.left) / 60)}:${String(Math.floor(Math.max(0, mm.left) % 60)).padStart(2, "0")}` + (me.imp || !me.alive ? "" : me.gun ? " · 🔫 bereit" : ` · Schrott ${me.scrap}/${SCRAP_NEED}`)
           : sabotage
           ? (sabotage.type === "reactor" ? "⚠ REAKTOR: " : "STÖRUNG: " + sabNames[sabotage.type] + " · ") + Math.ceil(sabotage.t) + "s"
@@ -3761,6 +3803,7 @@
       function mmTick(dt) {
         mm.left -= dt;
         mm.tr = mm.tr.filter((q) => time - q.t < 0.35);
+        if (mm.kind !== "murder") return modeTick(dt);
         for (let p of players) {
           if (!p.alive || p.imp) continue;
           for (let i = mm.scrap.length - 1; i >= 0; i--)
@@ -3795,6 +3838,613 @@
           }
         }
       }
+      // ===================== Infektion & Rot gegen Blau =====================
+      const TEAM_COL = ["#ff4f5a", "#3f8cff"],
+        TEAM_NAME = ["Rot", "Blau"],
+        BASE = [8, 7], // Reaktor (Rot), Navigation (Blau)
+        ZONES = [6, 4, 2, 11], // Sicherheit, Elektrik, Medizin, Kommunikation
+        ZONE_INFO = { 6: "Sicherheit: ihr seht alle Gegner", 4: "Elektrik: Gegner im Dunkeln", 2: "Medizin: schneller auftauen", 11: "Kommunikation: schneller laufen" },
+        MID = 48 * 32,
+        CURE_NEED = 4;
+      const half = (p) => (p.x < MID ? 0 : 1);
+      const zoneOwner = (room) => mm?.zones?.find((z) => z.room === room)?.owner ?? -1;
+      function endTitle(kind, imps) {
+        if (kind === "teams") return imps === -1 ? "Gleichstand!" : "Team " + TEAM_NAME[+imps] + " gewinnt.";
+        if (kind === "infect") return imps ? "Die Infektion gewinnt." : "Die Gesunden gewinnen.";
+        if (kind === "murder") return imps ? "Der Mörder gewinnt." : "Die Unschuldigen gewinnen.";
+        return (imps ? "Impostors" : "Crew") + " gewinnen.";
+      }
+      function modeSpeed(p) {
+        if (!mm || mm.kind !== "teams") return 1;
+        if (p.frozen > 0) return 0;
+        let k = zoneOwner(11) === p.team ? 1.12 : 1;
+        if (mm.cores?.some((c) => c.carrier === p.id)) k *= 0.82;
+        return k;
+      }
+      function modeStart(kind, N) {
+        if (kind === "infect") {
+          mm = { kind, left: 60 + 10 * N, total: 60 + 10 * N, scrap: [], guns: [], tr: [], glow: 0, outbreak: false };
+          players.forEach((p) => {
+            p.cool = 14 + Math.random() * 6;
+            if (p.imp) p.p0 = true;
+          });
+          for (let k = 0; k < 7; k++) spawnScrap();
+        } else {
+          mm = { kind, left: 300, scrap: [], guns: [], tr: [], score: [0, 0], cores: [], zones: ZONES.map((room) => ({ room, v: 0, owner: -1 })) };
+          let ids = shuffle(players.map((p) => p.id));
+          ids.forEach((id, k) => (players[id].team = k % 2));
+          for (let t = 0; t < 2; t++) {
+            let home = rc(rooms[BASE[t]]);
+            mm.cores.push({ team: t, home, x: home.x, y: home.y, carrier: -1, dropT: 0 });
+            let spots = navcells
+              .map(center)
+              .filter((q) => roomAt(q) === rooms[BASE[t]].name && dist(q, home) > 70)
+              .sort((a, b) => dist(a, home) - dist(b, home));
+            players
+              .filter((p) => p.team === t)
+              .forEach((p, k) => {
+                let q = spots[k * 3] || home;
+                p.x = q.x;
+                p.y = q.y;
+                p.role = k % 3 === 2 ? "def" : "atk";
+                p.cool = 3;
+              });
+          }
+        }
+      }
+      function modeCard() {
+        let k = mm.kind,
+          title,
+          text,
+          cls;
+        if (k === "infect") {
+          title = me.imp ? "PATIENT NULL" : "GESUND";
+          cls = me.imp ? "redtext" : "green";
+          text = me.imp
+            ? "Du bist heimlich infiziert. Berühre andere mit „Anstecken“ – sie merken es erst nach ein paar Sekunden und helfen dir dann. Niemand sieht, wer infiziert ist … bis zum AUSBRUCH."
+            : `Bleib gesund, bis die Zeit abläuft! Sammle ${CURE_NEED} Schrottteile für eine Heilspritze. Zur Halbzeit leuchten alle Infizierten kurz grün.`;
+        } else {
+          title = "TEAM " + TEAM_NAME[me.team].toUpperCase();
+          cls = me.team ? "" : "redtext";
+          text = `Deine Basis: ${rooms[BASE[me.team]].name}. Klau den Kern aus ${rooms[BASE[1 - me.team]].name} und bring ihn heim. Auf deiner Hälfte frierst du Gegner ein. Erobere Räume für Vorteile. 3 Punkte gewinnen!`;
+        }
+        return `<div class="rolecard"><div class="eyebrow">${k === "infect" ? "INFEKTION" : "ROT GEGEN BLAU"} / DEINE ROLLE</div><h2 class="${cls}" ${k === "teams" ? `style="color:${TEAM_COL[me.team]}"` : ""}>${title}</h2><p>${text}</p><button id="begin" class="primary">RUNDE BEGINNEN</button></div>`;
+      }
+      function clock() {
+        let l = Math.max(0, mm.left);
+        return `⏱ ${Math.floor(l / 60)}:${String(Math.floor(l % 60)).padStart(2, "0")}`;
+      }
+      function modeRefresh() {
+        let k = mm.kind;
+        if (k === "infect") {
+          let healthy = players.filter((p) => !p.imp && !(p.inc > 0)).length;
+          $("rolehud").textContent = (me.imp ? (me.p0 ? "PATIENT NULL" : "INFIZIERT") : "GESUND") + " · " + players.length + " SPIELER";
+          $("bar").style.width = me.cure ? "100%" : (me.scrap / CURE_NEED) * 100 + "%";
+          $("progresstext").textContent = me.imp ? "☣ Infiziert" : me.cure ? "💉 Spritze bereit" : `Schrott ${me.scrap} / ${CURE_NEED}`;
+          $("tasklist").innerHTML = me.imp
+            ? `<b>Infiziert</b><br>● „Anstecken“: berühre Gesunde<br>● Grüne Namen = auch infiziert<br>● Vorsicht vor Heilspritzen!`
+            : `<b>Gesund</b><br>${me.cure ? "● Spritze bereit: „Heilen“ auf Verdächtige" : `● Schrott für Spritze: ${me.scrap}/${CURE_NEED}`}<br>● Spritze auf Gesunde = verschwendet<br>● ${mm.outbreak ? "Ausbruch war schon!" : "Zur Halbzeit: AUSBRUCH"}`;
+        } else {
+          $("rolehud").textContent = "TEAM " + TEAM_NAME[me.team].toUpperCase() + " · " + players.length + " SPIELER";
+          $("bar").style.width = (mm.score[me.team] / 3) * 100 + "%";
+          $("progresstext").textContent = `Rot ${mm.score[0]} : ${mm.score[1]} Blau`;
+          let own = mm.zones.filter((z) => z.owner === me.team).map((z) => ZONE_INFO[z.room]);
+          $("tasklist").innerHTML = `<b style="color:${TEAM_COL[me.team]}">Team ${TEAM_NAME[me.team]}</b><br>● Kern aus ${rooms[BASE[1 - me.team]].name} holen<br>● Gegner auf deiner Hälfte einfrieren<br>${own.length ? own.map((t) => "✔ " + t).join("<br>") : "● Räume erobern: Sicherheit, Elektrik, Medizin, Kommunikation"}`;
+        }
+        $("ability").hidden = !me.alive || (k === "infect" && !me.imp && !me.cure);
+        for (let id of ["vent", "shape"]) $(id).hidden = !(k === "infect" && me.imp && id === "vent");
+        $("sabotage").hidden = $("report").hidden = $("use").hidden = true;
+      }
+      function modeStatus() {
+        if (mm.kind === "infect") return clock() + (me.imp ? " · ☣" : me.cure ? " · 💉 bereit" : ` · Schrott ${me.scrap}/${CURE_NEED}`);
+        let carry = mm.cores?.find((c) => c.carrier === me.id);
+        return `${clock()} · Rot ${mm.score[0]}:${mm.score[1]} Blau` + (carry ? " · KERN HEIMBRINGEN!" : me.frozen > 0 ? " · EINGEFROREN" : half(me) === me.team ? " · eigene Hälfte" : " · Feindesgebiet");
+      }
+      // ----- Ziele
+      const infectTarget = (p) => players.filter((o) => o !== p && o.alive && !o.imp && !(o.inc > 0) && near(p, o, 46)).sort((a, b) => dist(p, a) - dist(p, b))[0];
+      const cureTarget = (p) => players.filter((o) => o !== p && o.alive && near(p, o, 56)).sort((a, b) => dist(p, a) - dist(p, b))[0];
+      const freezeTarget = (p) =>
+        players.filter((o) => o.team !== p.team && o.alive && !(o.frozen > 0) && half(o) === p.team && half(p) === p.team && near(p, o, 48)).sort((a, b) => dist(p, a) - dist(p, b))[0];
+      function modeAbility() {
+        if (phase !== "play" || !me.alive) return;
+        let k = mm.kind,
+          t;
+        if (k === "infect") {
+          if (me.imp && me.cool <= 0 && (t = infectTarget(me))) act("infect", t);
+          else if (!me.imp && me.cure && (t = cureTarget(me))) act("cure", t);
+        } else if (me.cool <= 0 && !(me.frozen > 0) && (t = freezeTarget(me))) act("freeze", t);
+        function act(kind, t) {
+          if (net.role === "guest") {
+            if (net.waitT > time) return;
+            net.waitT = time + 0.6;
+            if (kind !== "cure") me.cool = 1;
+            toHost({ k: kind, id: t.id });
+          } else doAct(me, kind, t);
+        }
+      }
+      function modeInput(p, d) {
+        let t = players[d.id];
+        if (!t || !p.alive || !t.alive || dist(p, t) > 120) return;
+        doAct(p, d.k, t);
+      }
+      function doAct(p, kind, t) {
+        if (kind === "infect" && mm.kind === "infect" && p.imp && p.cool <= 0 && !t.imp && !(t.inc > 0)) {
+          t.inc = 4 + Math.random() * 2;
+          p.cool = isBot(p) ? [24, 19, 15][cfg.level] || 19 : 15;
+          if (p.remote) toOne(p, { k: "me", cool: p.cool });
+          if (p === me) {
+            beep(240, 0.12);
+            buzz(40);
+          }
+          for (let w of players)
+            if (w !== p && w !== t && !w.imp && isBot(w) && visible(w, p, 170 * LV().see) && Math.random() < 0.5 + 0.4 * w.crewSkill) witnessSee(w, p, "kill");
+        } else if (kind === "cure" && mm.kind === "infect" && !p.imp && p.cure) {
+          p.cure = false;
+          if (p.remote) toOne(p, { k: "mmnote", scrap: 0 });
+          let text;
+          if (t.p0) {
+            t.cool = Math.max(t.cool, 12);
+            text = t.name + " ist PATIENT NULL – immun! Aber kurz geschwächt.";
+          } else if (t.imp || t.inc > 0) {
+            t.imp = false;
+            t.inc = 0;
+            t.sus = {};
+            text = p.name + " hat " + t.name + " geheilt!";
+            if (t === me) splash("💉 GEHEILT", "Du bist wieder gesund!", "#8fe3ff", 1.8);
+            if (t.remote) toOne(t, { k: "mmnote", healed: 1 });
+          } else text = p.name + " hat die Spritze an " + t.name + " verschwendet – gesund!";
+          notify(text, 3.5);
+          toAll({ k: "note", text });
+          beep(700, 0.1);
+        } else if (kind === "freeze" && mm.kind === "teams" && p.team !== t.team && p.cool <= 0 && !(p.frozen > 0) && !(t.frozen > 0) && half(t) === p.team && half(p) === p.team) {
+          t.frozen = zoneOwner(2) === t.team ? 5 : 12;
+          p.cool = 2.5;
+          if (p.remote) toOne(p, { k: "me", cool: p.cool });
+          let c = mm.cores.find((c) => c.carrier === t.id);
+          if (c) {
+            c.carrier = -1;
+            c.x = t.x;
+            c.y = t.y;
+            c.dropT = time;
+            say(TEAM_NAME[t.team] + " hat den Kern fallen lassen!");
+          }
+          t.route = [];
+          t.goal = null;
+          if (t === me) {
+            splash("❄ EINGEFROREN", "Warte, bis dich ein Teamkollege berührt", "#9fe8ff", 1.4);
+            buzz([60, 40, 60]);
+          }
+          if (t.remote) toOne(t, { k: "note", text: "❄ Du wurdest eingefroren – warte auf dein Team!" });
+          beep(950, 0.08);
+        } else return;
+        refresh();
+      }
+      function say(text) {
+        notify(text, 3);
+        toAll({ k: "note", text });
+      }
+      // ----- Tick (Host/allein)
+      function modeTick(dt) {
+        if (mm.kind === "infect") {
+          if (!mm.outbreak && mm.left <= mm.total / 2) {
+            mm.outbreak = true;
+            mm.glow = time + 7;
+            say("☣ AUSBRUCH! Alle Infizierten leuchten jetzt 7 Sekunden grün!");
+            for (let w of players)
+              if (isBot(w) && !w.imp)
+                for (let o of players) if (o.imp && visible(w, o, 320)) w.sus[o.id] = (w.sus[o.id] || 0) + 9;
+          }
+          for (let p of players) {
+            if (p.inc > 0) {
+              p.inc -= dt;
+              if (p.inc <= 0) {
+                p.inc = 0;
+                p.imp = true;
+                p.cool = 14;
+                p.cure = false;
+                p.scrap = 0;
+                p.goal = null;
+                p.route = [];
+                if (p === me) {
+                  splash("☣ DU BIST INFIZIERT", "Steck jetzt die anderen an!", "#5fe07a", 2.2);
+                  beep(160, 0.4);
+                  buzz([80, 40, 80]);
+                }
+                if (p.remote) toOne(p, { k: "mmnote", inf: 1 });
+                refresh();
+              }
+            }
+            if (p.imp || p.cure) continue;
+            for (let i = mm.scrap.length - 1; i >= 0; i--)
+              if (dist(p, mm.scrap[i]) < 30) {
+                let old = mm.scrap.splice(i, 1)[0];
+                spawnScrap(old.spot);
+                p.scrap++;
+                if (p === me) {
+                  beep(620 + p.scrap * 30, 0.05);
+                  refresh();
+                } else if (p.remote) toOne(p, { k: "mmnote", scrap: p.scrap });
+                if (p.scrap >= CURE_NEED) {
+                  p.cure = true;
+                  p.scrap = 0;
+                  if (p === me) {
+                    splash("💉 HEILSPRITZE BEREIT", "Spritz sie in einen Infizierten!", "#8fe3ff", 1.8);
+                    beep(760, 0.2);
+                  }
+                  if (p.remote) toOne(p, { k: "mmnote", cure: 1, text: "Spritz sie in einen Infizierten!" });
+                  refresh();
+                }
+                break;
+              }
+          }
+          return;
+        }
+        // Rot gegen Blau
+        for (let p of players) {
+          if (p.frozen > 0) {
+            p.frozen -= dt;
+            let mate = players.find((o) => o !== p && o.team === p.team && !(o.frozen > 0) && dist(o, p) < 34);
+            if (mate || p.frozen <= 0) {
+              p.frozen = 0;
+              if (p === me) notify(mate ? mate.name + " hat dich aufgetaut!" : "Aufgetaut!", 2);
+              if (p.remote) toOne(p, { k: "note", text: "Aufgetaut!" });
+            }
+          }
+        }
+        for (let c of mm.cores) {
+          let car = c.carrier >= 0 ? players[c.carrier] : null;
+          if (car) {
+            c.x = car.x;
+            c.y = car.y - 34;
+            if (roomAt(car) === rooms[BASE[car.team]].name) {
+              mm.score[car.team]++;
+              c.carrier = -1;
+              c.x = c.home.x;
+              c.y = c.home.y;
+              say(`🏆 ${car.name} punktet für Team ${TEAM_NAME[car.team]}! Rot ${mm.score[0]} : ${mm.score[1]} Blau`);
+              beep(car.team === me.team ? 880 : 220, 0.3);
+              refresh();
+            }
+            continue;
+          }
+          let atHome = dist(c, c.home) < 6;
+          if (!atHome && time - c.dropT > 20) {
+            c.x = c.home.x;
+            c.y = c.home.y;
+            say(`Der ${c.team ? "blaue" : "rote"} Kern ist zurück in der Basis.`);
+            continue;
+          }
+          for (let p of players) {
+            if (!p.alive || p.frozen > 0 || dist(p, c) > 32) continue;
+            if (p.team !== c.team && !mm.cores.some((o) => o.carrier === p.id)) {
+              c.carrier = p.id;
+              say(`${p.name} hat den ${c.team ? "blauen" : "roten"} Kern geklaut!`);
+              beep(p.team === me.team ? 700 : 300, 0.15);
+              break;
+            } else if (p.team === c.team && !atHome) {
+              c.x = c.home.x;
+              c.y = c.home.y;
+              say(`${p.name} hat den eigenen Kern zurückgebracht.`);
+              break;
+            }
+          }
+        }
+        for (let z of mm.zones) {
+          let name = rooms[z.room].name,
+            inside = players.filter((p) => p.alive && !(p.frozen > 0) && roomAt(p) === name),
+            r = inside.filter((p) => p.team === 0).length,
+            b = inside.filter((p) => p.team === 1).length;
+          if (r && !b) z.v = Math.max(-1, z.v - dt / 5);
+          else if (b && !r) z.v = Math.min(1, z.v + dt / 5);
+          let owner = z.v <= -1 ? 0 : z.v >= 1 ? 1 : z.owner;
+          if (owner !== z.owner && (z.v <= -1 || z.v >= 1)) {
+            z.owner = owner;
+            say(`Team ${TEAM_NAME[owner]} hat ${ZONE_INFO[z.room]}`);
+            refresh();
+          }
+        }
+      }
+      function modeWin() {
+        if (mm.kind === "infect") {
+          let healthy = players.filter((p) => !p.imp && !(p.inc > 0));
+          if (!healthy.length) endRound(true, "Alle wurden infiziert.");
+          else if (mm.left <= 0) endRound(false, `${healthy.length} Gesunde haben überlebt: ${healthy.map((p) => p.name).join(", ")}.`);
+          return;
+        }
+        if (mm.score[0] >= 3 || mm.score[1] >= 3) endRound(mm.score[0] >= 3 ? 0 : 1, `Endstand Rot ${mm.score[0]} : ${mm.score[1]} Blau.`);
+        else if (mm.left <= 0) endRound(mm.score[0] === mm.score[1] ? -1 : mm.score[0] > mm.score[1] ? 0 : 1, `Zeit um – Endstand Rot ${mm.score[0]} : ${mm.score[1]} Blau.`);
+      }
+      // ----- Bots
+      function modeGoal(b) {
+        if (mm.kind === "infect") {
+          if (b.imp) {
+            let prey = players
+              .filter((p) => !p.imp && !(p.inc > 0) && dist(b, p) < 700)
+              .map((p) => ({ p, crowd: players.filter((o) => o !== p && !o.imp && dist(o, p) < 200).length }))
+              .sort((x, y) => x.crowd - y.crowd || dist(b, x.p) - dist(b, y.p))[0];
+            if (prey && b.cool <= 2 && Math.random() < 0.55 + 0.4 * b.impSkill) return setGoal(b, { x: prey.p.x, y: prey.p.y }, "hunt", prey.p.id);
+            if (Math.random() < 0.3) {
+              b.wait = 1 + Math.random() * 2;
+              return;
+            }
+            return setGoal(b, rc(rnd(rooms)), "wander");
+          }
+          let foe = players.filter((o) => o !== b && (b.sus[o.id] || 0) >= 8).sort((x, y) => dist(b, x) - dist(b, y))[0];
+          if (foe && b.cure) return setGoal(b, { x: foe.x, y: foe.y }, "chase", foe.id);
+          if (foe && dist(b, foe) < 420) return setGoal(b, rooms.map(rc).sort((x, y) => dist(y, foe) - dist(x, foe))[Math.floor(Math.random() * 3)], "flee");
+          if (!b.cure && mm.scrap.length && Math.random() < 0.7) return setGoal(b, rnd([...mm.scrap].sort((x, y) => dist(b, x) - dist(b, y)).slice(0, 3)), "scrap");
+          if (Math.random() < 0.35) {
+            b.wait = 1 + Math.random() * 3;
+            return;
+          }
+          return setGoal(b, rc(rnd(rooms)), "wander");
+        }
+        // Rot gegen Blau
+        if (b.camp > time && mm.zones.some((z) => z.owner !== b.team && roomAt(b) === rooms[z.room].name)) {
+          b.wait = 1;
+          return;
+        }
+        let mine = mm.cores[b.team],
+          theirs = mm.cores[1 - b.team];
+        if (theirs.carrier === b.id) return setGoal(b, rc(rooms[BASE[b.team]]), "run");
+        let thief = mine.carrier >= 0 ? players[mine.carrier] : null;
+        if (thief && (b.role === "def" || dist(b, thief) < 700)) return setGoal(b, { x: thief.x, y: thief.y }, "chase", thief.id);
+        if (!thief && dist(mine, mine.home) > 6 && dist(b, mine) < 900) return setGoal(b, { x: mine.x, y: mine.y }, "fetch");
+        let iced = players.filter((o) => o.team === b.team && o.frozen > 0 && dist(o, b) < 650).sort((x, y) => dist(b, x) - dist(b, y))[0];
+        if (iced && Math.random() < 0.6 + 0.3 * b.crewSkill) return setGoal(b, { x: iced.x, y: iced.y }, "thaw", iced.id);
+        let zone = mm.zones.filter((z) => z.owner !== b.team).sort((x, y) => dist(b, rc(rooms[x.room])) - dist(b, rc(rooms[y.room])))[0];
+        if (zone && Math.random() < (b.role === "def" ? 0.25 : 0.2)) {
+          b.camp = time + 6;
+          return setGoal(b, rc(rooms[zone.room]), "zone");
+        }
+        if (b.role === "def") {
+          let foe = players.find((o) => o.team !== b.team && !(o.frozen > 0) && half(o) === b.team && dist(o, b) < 500);
+          if (foe) return setGoal(b, { x: foe.x, y: foe.y }, "chase", foe.id);
+          let h = mine.home;
+          if (Math.random() < 0.4) {
+            b.wait = 1 + Math.random() * 2;
+            return;
+          }
+          return setGoal(b, { x: h.x + (Math.random() - 0.5) * 200, y: h.y + (Math.random() - 0.5) * 160 }, "guard");
+        }
+        if (theirs.carrier < 0) return setGoal(b, { x: theirs.x, y: theirs.y }, "steal");
+        let mate = players[theirs.carrier];
+        return setGoal(b, { x: mate.x + (Math.random() - 0.5) * 120, y: mate.y + (Math.random() - 0.5) * 120 }, "escort");
+      }
+      function modeObserve(b) {
+        if (mm.kind === "infect") {
+          if (b.imp) {
+            let t = b.cool <= 0 && infectTarget(b);
+            if (t) {
+              let eyes = players.filter((w) => w !== t && w !== b && !w.imp && visible(w, b, 150));
+              if (!eyes.length || Math.random() < 0.15 + 0.25 * (1 - b.impSkill)) doAct(b, "infect", t);
+            }
+            if (b.goal?.type === "hunt") {
+              let o = players[b.goal.id];
+              if (!o || o.imp || o.inc > 0) {
+                b.goal = null;
+                b.route = [];
+              } else if (dist(b, o) > 36 && Math.random() < 0.5) setGoal(b, { x: o.x, y: o.y }, "hunt", o.id);
+            }
+            return false;
+          }
+          if (mm.glow > time) for (let o of players) if (o.imp && visible(b, o, 260)) b.sus[o.id] = Math.max(b.sus[o.id] || 0, 9);
+          if (b.cure && b.goal?.type === "chase") {
+            let o = players[b.goal.id];
+            if (o && Math.random() < 0.5) setGoal(b, { x: o.x, y: o.y }, "chase", o.id);
+          }
+          if (b.cure) {
+            let t = cureTarget(b);
+            if (t && (b.sus[t.id] || 0) >= (b.crewSkill < 0.4 ? 3 : 6)) doAct(b, "cure", t);
+          }
+          let foe = players.find((o) => o !== b && (b.sus[o.id] || 0) >= 8 && dist(o, b) < 260 && visible(b, o, 260));
+          if (foe && !b.cure && b.goal?.type !== "flee") {
+            b.route = [];
+            b.goal = null;
+            b.wait = 0;
+          }
+          return false;
+        }
+        // Rot gegen Blau: einfrieren, Ziele nachführen
+        let t = b.cool <= 0 && freezeTarget(b);
+        if (t && Math.random() < 0.55 + 0.4 * b.crewSkill) doAct(b, "freeze", t);
+        let g = b.goal;
+        if (g && ["chase", "thaw"].includes(g.type)) {
+          let o = players[g.id];
+          if (!o || (g.type === "thaw" && !(o.frozen > 0)) || (g.type === "chase" && (o.frozen > 0 || half(o) !== b.team))) {
+            b.goal = null;
+            b.route = [];
+          } else if (dist(b, o) > 40 && (!b.route.length || Math.random() < 0.4)) setGoal(b, { x: o.x, y: o.y }, g.type, o.id);
+        }
+        if (g?.type === "steal" && mm.cores[1 - b.team].carrier >= 0) {
+          b.goal = null;
+          b.route = [];
+        }
+        // Angreifer weichen Verteidigern im Feindesgebiet aus
+        if (half(b) !== b.team && !["run"].includes(g?.type)) {
+          let d = players.find((o) => o.team !== b.team && !(o.frozen > 0) && dist(o, b) < 110 && visible(b, o, 110));
+          if (d && Math.random() < 0.25 + 0.5 * b.crewSkill) {
+            let away = { x: b.x + (b.x - d.x) * 2, y: b.y + (b.y - d.y) * 2 };
+            let q = navcells.map(center).sort((x, y) => dist(x, away) - dist(y, away))[0];
+            if (q) setGoal(b, q, "dodge");
+          }
+        }
+        if (g?.type === "zone" && b.camp > time && !b.route.length) {
+          b.wait = 0.5;
+        }
+        return false;
+      }
+      // ----- Zeichnen
+      function drawModeUnder(p) {
+        if (!p.alive) return;
+        if (mm.kind === "teams") {
+          ctx.save();
+          ctx.strokeStyle = TEAM_COL[p.team];
+          ctx.lineWidth = 3;
+          ctx.globalAlpha = 0.9;
+          ctx.beginPath();
+          ctx.ellipse(p.x, p.y + 8, 19, 8, 0, 0, TAU);
+          ctx.stroke();
+          ctx.restore();
+        } else if (mm.kind === "infect" && p.imp && (mm.glow > time || (me.imp && p !== me))) {
+          ctx.save();
+          let a = mm.glow > time ? 0.55 + 0.25 * Math.sin(time * 9) : 0.25;
+          ctx.globalAlpha = a;
+          let g = ctx.createRadialGradient(p.x, p.y - 12, 4, p.x, p.y - 12, 40);
+          g.addColorStop(0, "#5fff7a");
+          g.addColorStop(1, "#5fff7a00");
+          ctx.fillStyle = g;
+          ctx.fillRect(p.x - 42, p.y - 54, 84, 84);
+          ctx.restore();
+        }
+      }
+      function drawModeOver(p) {
+        if (mm.kind === "teams") {
+          if (p.frozen > 0) {
+            ctx.save();
+            ctx.globalAlpha = 0.55;
+            rr(ctx, p.x - 18, p.y - 36, 36, 50, 6, "#b9f2ff", "#ffffff");
+            ctx.globalAlpha = 1;
+            text(ctx, "❄ " + Math.ceil(p.frozen), p.x, p.y + 26, "#d8f8ff", 11);
+            ctx.restore();
+          }
+        } else if (mm.kind === "infect" && p === me && me.cure) text(ctx, "💉", p.x + 20, p.y - 22, "#fff", 14);
+      }
+      function drawCore(x, y, team, lift = 0) {
+        let pulse = 1 + Math.sin(time * 5) * 0.12;
+        ctx.save();
+        ctx.translate(x, y - lift);
+        ctx.globalAlpha = 0.35;
+        circle(ctx, 0, 0, 26 * pulse, TEAM_COL[team] + "55");
+        ctx.globalAlpha = 1;
+        ctx.rotate(time * 1.5);
+        ctx.fillStyle = TEAM_COL[team];
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, -14);
+        ctx.lineTo(11, 0);
+        ctx.lineTo(0, 14);
+        ctx.lineTo(-11, 0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+      function drawTeamsWorld() {
+        // Basen + eroberbare Räume einfärben
+        for (let t = 0; t < 2; t++) {
+          let r = rooms[BASE[t]];
+          ctx.fillStyle = TEAM_COL[t] + "1c";
+          ctx.fillRect(r.x * T, r.y * T, r.w * T, r.h * T);
+        }
+        for (let z of mm.zones) {
+          let r = rooms[z.room];
+          if (z.owner >= 0) {
+            ctx.fillStyle = TEAM_COL[z.owner] + "22";
+            ctx.fillRect(r.x * T, r.y * T, r.w * T, r.h * T);
+          }
+          let cx = r.x * T + (r.w * T) / 2,
+            cy = r.y * T + 26;
+          rect(ctx, cx - 60, cy, 120, 8, "#0b1520");
+          let w = Math.abs(z.v) * 60;
+          rect(ctx, z.v < 0 ? cx - w : cx, cy, w, 8, z.v < 0 ? TEAM_COL[0] : TEAM_COL[1]);
+          rect(ctx, cx - 1, cy - 2, 2, 12, "#fff");
+        }
+        // Mittellinie
+        ctx.save();
+        ctx.setLineDash([14, 12]);
+        ctx.strokeStyle = "#ffffff30";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(MID, 0);
+        ctx.lineTo(MID, H);
+        ctx.stroke();
+        ctx.restore();
+        for (let c of mm.cores) {
+          if (c.carrier < 0 && dist(c, c.home) > 6) {
+            ctx.save();
+            ctx.globalAlpha = 0.5;
+            circle(ctx, c.home.x, c.home.y, 18, "#00000000", TEAM_COL[c.team]);
+            ctx.restore();
+          }
+          drawCore(c.x, c.y, c.team);
+        }
+      }
+      function teamArrows(ox, oy) {
+        if (mm.cores.length < 2) return;
+        let theirs = mm.cores[1 - me.team],
+          mine = mm.cores[me.team];
+        if (theirs.carrier === me.id) {
+          let h = rc(rooms[BASE[me.team]]);
+          edgeArrow(h.x, h.y, ox, oy, TEAM_COL[me.team], "⌂");
+        } else edgeArrow(theirs.x, theirs.y, ox, oy, "#ffe49b", "◆");
+        if (mine.carrier >= 0 || dist(mine, mine.home) > 6) edgeArrow(mine.x, mine.y, ox, oy, TEAM_COL[me.team], "!");
+        for (let o of players) if (o.team === me.team && o.frozen > 0 && o !== me) edgeArrow(o.x, o.y, ox, oy, "#9fe8ff", "❄");
+      }
+      function spyMarks(ox, oy, range) {
+        for (let o of players)
+          if (o.team !== me.team && o.alive && !visible(me, o, range)) {
+            let X = (o.x - ox) * scale,
+              Y = (o.y - 20 - oy) * scale;
+            if (X < 0 || Y < 0 || X > cw || Y > ch) continue;
+            ctx.save();
+            ctx.globalAlpha = 0.75;
+            circle(ctx, X, Y, 8 * scale, TEAM_COL[o.team], "#fff");
+            ctx.restore();
+          }
+      }
+      // ----- Online
+      function modeSnap() {
+        if (mm.kind === "infect")
+          return {
+            l: Math.ceil(mm.left),
+            s: mm.scrap.map((q) => [Math.round(q.x), Math.round(q.y)]),
+            f: players.map((p) => (p.imp ? 1 : 0)),
+            c: players.map((p) => (p.cure ? 1 : 0)),
+            gl: Math.max(0, Math.round((mm.glow - time) * 10) / 10),
+            ob: mm.outbreak ? 1 : 0,
+          };
+        return {
+          l: Math.ceil(mm.left),
+          sc: mm.score,
+          co: mm.cores.map((c) => [Math.round(c.x), Math.round(c.y), c.carrier, Math.round(c.home.x), Math.round(c.home.y)]),
+          z: mm.zones.map((z) => [Math.round(z.v * 100), z.owner]),
+          fr: players.map((p) => (p.frozen > 0 ? Math.ceil(p.frozen) : 0)),
+        };
+      }
+      function guestModeSnap(d) {
+        mm.left = d.l;
+        if (mm.kind === "infect") {
+          mm.scrap = d.s.map(([x, y]) => ({ x, y, r: (x * 7 + y * 3) % 6 }));
+          d.f.forEach((f, i) => {
+            let p = players[i];
+            if (!p) return;
+            if (p === me) {
+              if (!!f !== me.imp) net.dirty = true;
+              me.imp = !!f;
+              if (!!d.c[i] !== !!me.cure) net.dirty = true;
+              me.cure = !!d.c[i];
+            } else p.imp = !!f;
+          });
+          mm.glow = time + d.gl;
+          if (d.ob && !mm.outbreak) {
+            mm.outbreak = true;
+            net.dirty = true;
+          }
+          return;
+        }
+        if (d.sc[0] !== mm.score[0] || d.sc[1] !== mm.score[1]) net.dirty = true;
+        mm.score = d.sc;
+        mm.cores = d.co.map(([x, y, carrier, hx, hy], t) => ({ team: t, x, y, carrier, home: { x: hx, y: hy } }));
+        mm.zones = d.z.map(([v, owner], k) => {
+          if ((mm.zones[k]?.owner ?? -1) !== owner) net.dirty = true;
+          return { room: ZONES[k], v: v / 100, owner };
+        });
+        d.fr.forEach((f, i) => {
+          if (players[i]) players[i].frozen = f;
+        });
+      }
       function moveMe(dt) {
         let dx = 0,
           dy = 0;
@@ -3803,7 +4453,7 @@
           dy = joy.y + (keys.s || keys.arrowdown ? 1 : 0) - (keys.w || keys.arrowup ? 1 : 0);
         }
         let l = Math.max(1, Math.hypot(dx, dy)),
-          speed = WALK * cfg.speed * dt;
+          speed = WALK * cfg.speed * modeSpeed(me) * dt;
         if (me.alive) stepMove(me, (dx / l) * speed, (dy / l) * speed);
         else {
           // Geister schweben frei durch Wände
@@ -3867,7 +4517,7 @@
         c.strokeStyle = "#07111d";
         let shown = p.shift > 0 && p.shiftName && p !== me ? p.shiftName : p.name;
         c.strokeText(shown, x, y + top - 6);
-        c.fillStyle = me.imp && p.imp ? "#ff8b99" : "#edf8ff";
+        c.fillStyle = mm?.kind === "teams" ? (p.team ? "#8fc4ff" : "#ff8f8f") : mm?.kind === "infect" && me.imp && p.imp ? "#8dff9a" : me.imp && p.imp ? "#ff8b99" : "#edf8ff";
         c.fillText(shown, x, y + top - 6);
         c.restore();
       }
@@ -4045,16 +4695,19 @@
         if (showTasks) for (let j of jobs) if (!j.done) marker(ctx, j, "#ffe49b", "");
         for (let q of sabPoints()) marker(ctx, q, "#ff8b85", "!");
         if (me.emerg > 0 && me.alive) marker(ctx, emergencyPoint, emergencyCool > 0 || sabotage ? "#6f8f8b" : "#b8e3dc", "");
-        let dark = sabotage?.type === "light" && !me.imp,
+        let dark = (sabotage?.type === "light" && !me.imp) || (mm?.kind === "teams" && zoneOwner(4) === 1 - me.team),
           range = dark ? 125 : 310;
         for (let body of bodies) if ((!body.reported || mm) && (visible(me, body, range) || !me.alive)) drawBody(ctx, body);
         if (mm) {
           for (let q of mm.scrap) if (dist(me, q) < range + 40) drawScrap(ctx, q);
+          if (mm.kind === "teams") drawTeamsWorld();
           for (let q of mm.guns) if (visible(me, q, range) || !me.alive) drawGun(ctx, q.x, q.y + 6, 1.3, true);
         }
         for (let p of [...players].sort((a, b) => a.y - b.y)) {
           if (p === me || (p.alive && (visible(me, p, range) || !me.alive)) || (!me.alive && !p.alive)) {
+            if (mm && mm.kind !== "murder") drawModeUnder(p);
             astronaut(ctx, p, !p.alive);
+            if (mm && mm.kind !== "murder") drawModeOver(p);
             if (mm && p.gun && p.alive) drawGun(ctx, p.x + (p.dir < 0 ? -17 : 17), p.y - 6, p.dir < 0 ? -1 : 1);
           }
         }
@@ -4096,6 +4749,11 @@
           ctx.fillStyle = light;
           ctx.fillRect(0, 0, cw, ch);
         }
+        if (mm?.kind === "infect" && me.imp) {
+          ctx.fillStyle = "rgba(60,220,90,0.07)";
+          ctx.fillRect(0, 0, cw, ch);
+        }
+        if (mm?.kind === "teams" && zoneOwner(6) === me.team) spyMarks(ox, oy, range);
         if (sabotage) {
           let strong = sabotage.type === "reactor";
           ctx.fillStyle = `rgba(190,44,55,${(strong ? 0.1 : 0.04) + Math.sin(time * (strong ? 8 : 5)) * (strong ? 0.07 : 0.035)})`;
@@ -4103,10 +4761,11 @@
         }
         if (cfg.arrows) {
           if (showTasks && (me.alive || !me.imp)) for (let j of jobs) if (!j.done) edgeArrow(j.x, j.y, ox, oy, "#ffe49b", "");
-          if (mm && me.alive && !me.imp && !me.gun) {
+          if (mm && mm.kind !== "teams" && me.alive && !me.imp && !me.gun && !me.cure) {
             for (let q of [...mm.scrap].sort((a, b) => dist(me, a) - dist(me, b)).slice(0, 2)) edgeArrow(q.x, q.y, ox, oy, "#ffe49b", "");
           }
           if (me.alive) for (let q of sabPoints()) edgeArrow(q.x, q.y, ox, oy, "#ff6f78", "!");
+          if (mm?.kind === "teams") teamArrows(ox, oy);
         }
       }
       function use() {
@@ -4138,6 +4797,7 @@
         }
       }
       function ability() {
+        if (mm && mm.kind !== "murder") return modeAbility();
         if (mm && !me.imp) {
           if (phase !== "play" || !me.alive || !me.gun) return;
           let t = gunTarget(me);
@@ -6043,7 +6703,7 @@
         modal(
           `<div class="eyebrow">ONLINE-RAUM</div><h2>Raum-Code: <span style="letter-spacing:6px;color:#76e9de">${html(net.code)}</span></h2><p class="muted">Freunde tippen im Hauptmenü auf „Mit Freunden online“ und geben diesen Code ein.</p><div id="olist" class="taskarea" style="display:flex;flex-wrap:wrap;gap:6px 14px"></div>${
             host
-              ? `<div class="grid"><label class="field">Modus<select id="lmode"><option value="classic">Klassisch · Impostor</option><option value="murder">Mörder · Detektiv</option></select></label><label class="field">Spieler gesamt<select id="lsize">${[4, 5, 6, 7, 8, 9, 10].map((n) => `<option value="${n}">${n} Spieler</option>`).join("")}</select></label><label class="field">Impostors<select id="lcount"><option value="1">1</option><option value="2">2</option></select></label><label class="field">Aufgaben<select id="ltasks"><option value="3">3 · Kurz</option><option value="5">5 · Normal</option><option value="8">8 · Lang</option></select></label><label class="field">Bots<select id="llevel"><option value="0">Leicht</option><option value="1">Normal</option><option value="2">Schwer</option></select></label><label class="field">Besprechungszeit<select id="ltalk"><option value="45">45 Sekunden</option><option value="60">60 Sekunden</option><option value="90">90 Sekunden</option></select></label></div><label class="toggle"><input id="lshape" type="checkbox" ${cfg.shape ? "checked" : ""}> Gestaltwandler erlauben</label><p id="lmodehint" class="muted" hidden style="margin:6px 0 0">Mörder-Modus: 1 Mörder, 1 Detektiv mit Waffe. Sammle 10 Schrottteile für eine eigene Waffe. Wer einen Unschuldigen erschießt, stirbt selbst. Überlebt die Zeit oder erschießt den Mörder!</p>`
+              ? `<div class="grid"><label class="field">Modus<select id="lmode"><option value="classic">Klassisch · Impostor</option><option value="murder">Mörder · Detektiv</option><option value="infect">Infektion</option><option value="teams">Rot gegen Blau</option></select></label><label class="field">Spieler gesamt<select id="lsize">${[4, 5, 6, 7, 8, 9, 10].map((n) => `<option value="${n}">${n} Spieler</option>`).join("")}</select></label><label class="field">Impostors<select id="lcount"><option value="1">1</option><option value="2">2</option></select></label><label class="field">Aufgaben<select id="ltasks"><option value="3">3 · Kurz</option><option value="5">5 · Normal</option><option value="8">8 · Lang</option></select></label><label class="field">Bots<select id="llevel"><option value="0">Leicht</option><option value="1">Normal</option><option value="2">Schwer</option></select></label><label class="field">Besprechungszeit<select id="ltalk"><option value="45">45 Sekunden</option><option value="60">60 Sekunden</option><option value="90">90 Sekunden</option></select></label></div><label class="toggle"><input id="lshape" type="checkbox" ${cfg.shape ? "checked" : ""}> Gestaltwandler erlauben</label><p id="lmodehint" class="muted" hidden style="margin:6px 0 0"></p>`
               : `<p class="muted">Warte, bis der Host die Runde startet …</p>`
           }<div class="endrow"><button id="oleave">Raum verlassen</button><button id="oinvite">Einladen 🔗</button>${host ? '<button class="primary" id="ostart">STARTEN ▶</button>' : ""}</div>`,
         );
@@ -6152,6 +6812,8 @@
             refresh();
             checkWin();
           }
+        } else if (d.k === "infect" || d.k === "cure" || d.k === "freeze") {
+          if (mm && mm.kind !== "murder") modeInput(p, d);
         } else if (d.k === "shoot") {
           let t = players[d.id];
           if (mm && t && p.gun && p.alive && t.alive && dist(p, t) < 300) shoot(p, t);
@@ -6230,7 +6892,9 @@
             pr: [pr.done, pr.all],
             ec: Math.ceil(emergencyCool),
             sc: Math.ceil(sabCooldown),
-            mm: mm
+            mm: mm && mm.kind !== "murder"
+              ? modeSnap()
+              : mm
               ? {
                   l: Math.ceil(mm.left),
                   s: mm.scrap.map((q) => [Math.round(q.x), Math.round(q.y)]),
@@ -6254,8 +6918,10 @@
         me = players[d.slot];
         me.cool = d.cool || 15;
         if (d.mm) {
-          mm = { left: 999, scrap: [], guns: [], tr: [] };
+          mm = { kind: d.kind || "murder", left: 999, scrap: [], guns: [], tr: [], score: [0, 0], cores: [], zones: [], glow: 0 };
           me.det = me.gun = !!d.det;
+          if (d.teams) players.forEach((p, i) => (p.team = d.teams[i]));
+          if (mm.kind === "infect" && me.imp) me.p0 = true;
         }
         close();
         if (matchMedia("(pointer:coarse)").matches) fullscreen();
@@ -6311,7 +6977,8 @@
         for (let door of doors) if (door.until > time) for (let c of door.cells) closedCells[c] = 1;
         emergencyCool = d.ec || 0;
         sabCooldown = d.sc || 0;
-        if (mm && d.mm) {
+        if (mm && d.mm && mm.kind !== "murder") guestModeSnap(d.mm);
+        else if (mm && d.mm) {
           mm.left = d.mm.l;
           mm.scrap = d.mm.s.map(([x, y], i) => ({ x, y, r: (x * 7 + y * 3) % 6 }));
           mm.guns = d.mm.g.map(([x, y]) => ({ x, y }));
@@ -6390,6 +7057,22 @@
           if (d.scrap !== undefined) {
             me.scrap = d.scrap;
             beep(620 + d.scrap * 25, 0.05);
+          }
+          if (d.inf) {
+            me.imp = true;
+            splash("☣ DU BIST INFIZIERT", "Steck jetzt die anderen an!", "#5fe07a", 2.2);
+            beep(160, 0.4);
+            buzz([80, 40, 80]);
+          }
+          if (d.healed) {
+            me.imp = false;
+            splash("💉 GEHEILT", "Du bist wieder gesund!", "#8fe3ff", 1.8);
+          }
+          if (d.cure) {
+            me.cure = true;
+            me.scrap = 0;
+            splash("💉 HEILSPRITZE BEREIT", d.text, "#8fe3ff", 1.8);
+            beep(760, 0.2);
           }
           if (d.gun) {
             me.gun = true;
@@ -6568,7 +7251,7 @@
         if (net.gm) net.gm.stop();
         net.gm = null;
         phase = "end";
-        let win = me.imp === d.imps;
+        let win = d.kind === "teams" ? me.team === d.imps : me.imp === d.imps;
         stats.games++;
         if (me.imp) {
           stats.impGames++;
@@ -6584,11 +7267,11 @@
         let list = d.list
           .map(
             (p, i) =>
-              `<div class="endplayer ${p.i ? "isimp" : ""}"><span class="dot" style="background:${p.c}"></span>${html(p.n)}${players[i] === me ? " (du)" : ""}<small>${d.mm ? (p.i ? "Mörder" : p.r ? "Detektiv" : "Unschuldig") : p.i ? "Impostor" : "Crew · " + p.d + "/" + p.t}${p.a ? "" : " · ✝"}</small></div>`,
+              `<div class="endplayer ${p.i ? "isimp" : ""}"><span class="dot" style="background:${p.c}"></span>${html(p.n)}${players[i] === me ? " (du)" : ""}<small>${d.kind === "infect" ? (p.z ? "Patient Null" : p.i ? "Infiziert" : "Gesund") : d.kind === "teams" ? (p.tm ? "Team Blau" : "Team Rot") : d.mm ? (p.i ? "Mörder" : p.r ? "Detektiv" : "Unschuldig") : p.i ? "Impostor" : "Crew · " + p.d + "/" + p.t}${p.a ? "" : " · ✝"}</small></div>`,
           )
           .join("");
         modal(
-          `<div class="rolecard"><div class="eyebrow">RUNDE BEENDET</div><h2 class="${win ? "green" : "redtext"}">${win ? "SIEG" : "NIEDERLAGE"}</h2><p><b>${d.mm ? (d.imps ? "Der Mörder gewinnt." : "Die Unschuldigen gewinnen.") : (d.imps ? "Impostors" : "Crew") + " gewinnen."}</b> ${html(d.reason)}</p><div class="endlist">${list}</div><small>${Math.floor(d.tm / 60)}:${String(d.tm % 60).padStart(2, "0")} Minuten${d.mm ? "" : ` · ${d.pr[0]}/${d.pr[1]} Aufgaben`}</small><p class="muted">Warte auf den Host – er startet die nächste Runde.</p><div class="row" style="justify-content:center;margin-top:10px"><button id="endhome">Raum verlassen</button></div></div>`,
+          `<div class="rolecard"><div class="eyebrow">RUNDE BEENDET</div><h2 class="${win ? "green" : "redtext"}">${d.imps === -1 ? "UNENTSCHIEDEN" : win ? "SIEG" : "NIEDERLAGE"}</h2><p><b>${endTitle(d.kind || (d.mm ? "murder" : null), d.imps)}</b> ${html(d.reason)}</p><div class="endlist">${list}</div><small>${Math.floor(d.tm / 60)}:${String(d.tm % 60).padStart(2, "0")} Minuten${d.mm ? "" : ` · ${d.pr[0]}/${d.pr[1]} Aufgaben`}</small><p class="muted">Warte auf den Host – er startet die nächste Runde.</p><div class="row" style="justify-content:center;margin-top:10px"><button id="endhome">Raum verlassen</button></div></div>`,
         );
         $("endhome").onclick = home;
       }
