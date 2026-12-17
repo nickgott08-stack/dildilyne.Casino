@@ -1775,6 +1775,7 @@
         speed: 1,
         taskCount: 5,
         talk: 60,
+        size: 10,
         level: 1,
         arrows: true,
         vibrate: true,
@@ -1949,9 +1950,12 @@
         audioInit();
         phase = "lobby";
         modal(
-          `<div class="eyebrow">LOKALE LOBBY / 10 SPIELER</div><h2>Runde erstellen</h2><div class="grid"><label class="field">Dein Name<input id="lname" maxlength="18" value="${html(cfg.name)}"></label><label class="field">Impostors<select id="lcount"><option value="1">1 von 10</option><option value="2">2 von 10</option></select></label><label class="field">Deine Rolle<select id="lrole"><option value="random">Zufällig</option><option value="crew">Crew</option><option value="imp">Impostor</option></select></label><label class="field">Aufgaben pro Crewmitglied<select id="ltasks"><option value="3">3 · Kurz</option><option value="5">5 · Normal</option><option value="8">8 · Lang</option></select></label><label class="field">Bots<select id="llevel"><option value="0">Leicht · vergesslich</option><option value="1">Normal</option><option value="2">Schwer · aufmerksam</option></select></label><label class="field">Besprechungszeit<select id="ltalk"><option value="45">45 Sekunden</option><option value="60">60 Sekunden</option><option value="90">90 Sekunden</option></select></label></div><label class="toggle"><input id="lshape" type="checkbox" ${cfg.shape ? "checked" : ""}> Gestaltwandler erlauben</label><div class="row" id="colors"></div><div class="endrow"><button id="lcancel">Zurück</button><button class="primary" id="launch">STARTEN ▶</button></div>`,
+          `<div class="eyebrow">LOKALE LOBBY / 4–10 SPIELER</div><h2>Runde erstellen</h2><div class="grid"><label class="field">Dein Name<input id="lname" maxlength="18" value="${html(cfg.name)}"></label><label class="field">Mitspieler<select id="lsize">${[4, 5, 6, 7, 8, 9, 10].map((n) => `<option value="${n}">${n} Spieler · ${n - 1} Bots</option>`).join("")}</select></label><label class="field">Impostors<select id="lcount"><option value="1">1</option><option value="2">2</option></select></label><label class="field">Deine Rolle<select id="lrole"><option value="random">Zufällig</option><option value="crew">Crew</option><option value="imp">Impostor</option></select></label><label class="field">Aufgaben pro Crewmitglied<select id="ltasks"><option value="3">3 · Kurz</option><option value="5">5 · Normal</option><option value="8">8 · Lang</option></select></label><label class="field">Bots<select id="llevel"><option value="0">Leicht · vergesslich</option><option value="1">Normal</option><option value="2">Schwer · aufmerksam</option></select></label><label class="field">Besprechungszeit<select id="ltalk"><option value="45">45 Sekunden</option><option value="60">60 Sekunden</option><option value="90">90 Sekunden</option></select></label></div><label class="toggle"><input id="lshape" type="checkbox" ${cfg.shape ? "checked" : ""}> Gestaltwandler erlauben</label><div class="row" id="colors"></div><div class="endrow"><button id="lcancel">Zurück</button><button class="primary" id="launch">STARTEN ▶</button></div>`,
         );
+        $("lsize").value = cfg.size;
         $("lcount").value = cfg.count;
+        sizeRule();
+        $("lsize").onchange = sizeRule;
         $("lrole").value = cfg.role;
         $("ltasks").value = cfg.taskCount;
         $("llevel").value = cfg.level;
@@ -1970,6 +1974,7 @@
         $("lcancel").onclick = home;
         $("launch").onclick = () => {
           cfg.name = $("lname").value.trim() || "Spieler";
+          cfg.size = +$("lsize").value;
           cfg.count = +$("lcount").value;
           cfg.role = $("lrole").value;
           cfg.shape = $("lshape").checked;
@@ -1980,6 +1985,15 @@
           if (matchMedia("(pointer:coarse)").matches) fullscreen();
           start();
         };
+      }
+      // 2 Impostors erst ab 7 Spielern (sonst ist die Crew sofort zu klein)
+      function sizeRule() {
+        let n = +$("lsize").value,
+          two = $("lcount").querySelector('option[value="2"]');
+        two.disabled = n < 7;
+        two.textContent = n < 7 ? "2 (ab 7 Spielern)" : "2";
+        if (n < 7) $("lcount").value = "1";
+        if (net.view === "room") renderMembers();
       }
       $("play").onclick = lobby;
       $("settings").onclick = () => {
@@ -2790,9 +2804,10 @@
         resetRound();
         net.inGame = online;
         let humans = online ? net.members.slice(0, 10) : [];
-        let impIds = shuffle(Array.from({ length: 10 }, (_, i) => i)).slice(0, cfg.count);
+        const N = clamp(Math.max(humans.length, +cfg.size || 10), 4, 10);
+        let impIds = shuffle(Array.from({ length: N }, (_, i) => i)).slice(0, N >= 7 ? cfg.count : 1);
         if (!online && cfg.role === "crew" && impIds.includes(0))
-          impIds[impIds.indexOf(0)] = rnd(Array.from({ length: 9 }, (_, i) => i + 1).filter((i) => !impIds.includes(i)));
+          impIds[impIds.indexOf(0)] = rnd(Array.from({ length: N - 1 }, (_, i) => i + 1).filter((i) => !impIds.includes(i)));
         if (!online && cfg.role === "imp" && !impIds.includes(0)) impIds[0] = 0;
         let colors = [palette[cfg.color], ...shuffle(palette.filter((_, i) => i !== cfg.color)).slice(0, 9)],
           names = [cfg.name, ...botNames];
@@ -2810,14 +2825,14 @@
           }
           colors.push(...shuffle(palette.filter((c) => !colors.includes(c))));
           names.push(...botNames.filter((n) => !names.includes(n)));
-          colors.length = names.length = 10;
+          colors.length = names.length = N;
         }
         let spawn = navcells
           .map(center)
           .filter((p) => roomAt(p) === "Kantine" && dist(p, emergencyPoint) < 155)
           .sort((a, b) => dist(a, emergencyPoint) - dist(b, emergencyPoint));
-        let assignments = Array.from({ length: 10 }, () => shuffle(stations.map((s) => s.id)).slice(0, cfg.taskCount));
-        for (let i = 0; i < 10; i++) {
+        let assignments = Array.from({ length: N }, () => shuffle(stations.map((s) => s.id)).slice(0, cfg.taskCount));
+        for (let i = 0; i < N; i++) {
           let p = spawn[i * 2] || spawn[i] || emergencyPoint;
           players.push(makePlayer(i, names[i], colors[i], impIds.includes(i), assignments[i], p));
         }
@@ -5684,7 +5699,7 @@
         modal(
           `<div class="eyebrow">ONLINE-RAUM</div><h2>Raum-Code: <span style="letter-spacing:6px;color:#76e9de">${html(net.code)}</span></h2><p class="muted">Freunde tippen im Hauptmenü auf „Mit Freunden online“ und geben diesen Code ein.</p><div id="olist" class="taskarea" style="display:flex;flex-wrap:wrap;gap:6px 14px"></div>${
             host
-              ? `<div class="grid"><label class="field">Impostors<select id="lcount"><option value="1">1 von 10</option><option value="2">2 von 10</option></select></label><label class="field">Aufgaben<select id="ltasks"><option value="3">3 · Kurz</option><option value="5">5 · Normal</option><option value="8">8 · Lang</option></select></label><label class="field">Bots<select id="llevel"><option value="0">Leicht</option><option value="1">Normal</option><option value="2">Schwer</option></select></label><label class="field">Besprechungszeit<select id="ltalk"><option value="45">45 Sekunden</option><option value="60">60 Sekunden</option><option value="90">90 Sekunden</option></select></label></div><label class="toggle"><input id="lshape" type="checkbox" ${cfg.shape ? "checked" : ""}> Gestaltwandler erlauben</label>`
+              ? `<div class="grid"><label class="field">Spieler gesamt<select id="lsize">${[4, 5, 6, 7, 8, 9, 10].map((n) => `<option value="${n}">${n} Spieler</option>`).join("")}</select></label><label class="field">Impostors<select id="lcount"><option value="1">1</option><option value="2">2</option></select></label><label class="field">Aufgaben<select id="ltasks"><option value="3">3 · Kurz</option><option value="5">5 · Normal</option><option value="8">8 · Lang</option></select></label><label class="field">Bots<select id="llevel"><option value="0">Leicht</option><option value="1">Normal</option><option value="2">Schwer</option></select></label><label class="field">Besprechungszeit<select id="ltalk"><option value="45">45 Sekunden</option><option value="60">60 Sekunden</option><option value="90">90 Sekunden</option></select></label></div><label class="toggle"><input id="lshape" type="checkbox" ${cfg.shape ? "checked" : ""}> Gestaltwandler erlauben</label>`
               : `<p class="muted">Warte, bis der Host die Runde startet …</p>`
           }<div class="endrow"><button id="oleave">Raum verlassen</button><button id="oinvite">Einladen 🔗</button>${host ? '<button class="primary" id="ostart">STARTEN ▶</button>' : ""}</div>`,
         );
@@ -5701,11 +5716,15 @@
         };
         $("oleave").onclick = home;
         if (host) {
+          $("lsize").value = cfg.size;
           $("lcount").value = cfg.count;
+          sizeRule();
+          $("lsize").onchange = () => ((cfg.size = +$("lsize").value), sizeRule());
           $("ltasks").value = cfg.taskCount;
           $("llevel").value = cfg.level;
           $("ltalk").value = cfg.talk;
           $("ostart").onclick = () => {
+            cfg.size = +$("lsize").value;
             cfg.count = +$("lcount").value;
             cfg.taskCount = +$("ltasks").value;
             cfg.level = +$("llevel").value;
@@ -5722,7 +5741,7 @@
         if (!el || net.view !== "room") return;
         el.innerHTML =
           net.members.map((m, i) => `<span><span class="dot" style="background:${m.color}"></span> <b>${html(m.name)}</b>${i === 0 ? " 👑" : ""}${m.id === net.id ? " (du)" : ""}</span>`).join("") +
-          `<small class="muted" style="width:100%">${net.members.length} Mensch${net.members.length === 1 ? "" : "en"} · ${10 - Math.min(10, net.members.length)} Bots</small>`;
+          `<small class="muted" style="width:100%">${net.members.length} Mensch${net.members.length === 1 ? "" : "en"} · ${Math.max(0, Math.min(10, Math.max(cfg.size, net.members.length)) - net.members.length)} Bots</small>`;
       }
       function hostStart() {
         netSend({ t: "or", a: "start" });
