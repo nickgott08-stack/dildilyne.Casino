@@ -1951,11 +1951,12 @@
         audioInit();
         phase = "lobby";
         modal(
-          `<div class="eyebrow">LOKALE LOBBY / 4–10 SPIELER</div><h2>Runde erstellen</h2><div class="grid"><label class="field">Dein Name<input id="lname" maxlength="18" value="${html(cfg.name)}"></label><label class="field">Modus<select id="lmode"><option value="classic">Klassisch · Impostor</option><option value="murder">Mörder · Detektiv</option><option value="infect">Infektion</option><option value="teams">Rot gegen Blau</option></select></label><label class="field">Mitspieler<select id="lsize">${[4, 5, 6, 7, 8, 9, 10].map((n) => `<option value="${n}">${n} Spieler · ${n - 1} Bots</option>`).join("")}</select></label><label class="field">Impostors<select id="lcount"><option value="1">1</option><option value="2">2</option></select></label><label class="field">Deine Rolle<select id="lrole"><option value="random">Zufällig</option><option value="crew">Crew</option><option value="imp">Impostor</option></select></label><label class="field">Aufgaben pro Crewmitglied<select id="ltasks"><option value="3">3 · Kurz</option><option value="5">5 · Normal</option><option value="8">8 · Lang</option></select></label><label class="field">Bots<select id="llevel"><option value="0">Leicht · vergesslich</option><option value="1">Normal</option><option value="2">Schwer · aufmerksam</option></select></label><label class="field">Besprechungszeit<select id="ltalk"><option value="45">45 Sekunden</option><option value="60">60 Sekunden</option><option value="90">90 Sekunden</option></select></label></div><label class="toggle"><input id="lshape" type="checkbox" ${cfg.shape ? "checked" : ""}> Gestaltwandler erlauben</label><p id="lmodehint" class="muted" hidden style="margin:6px 0 0"></p><div class="row" id="colors"></div><div class="endrow"><button id="lcancel">Zurück</button><button class="primary" id="launch">STARTEN ▶</button></div>`,
+          `<div class="eyebrow">LOKALE LOBBY / 4–10 SPIELER</div><h2>Runde erstellen</h2><div class="grid"><label class="field">Dein Name<input id="lname" maxlength="18" value="${html(cfg.name)}"></label><label class="field">Modus<select id="lmode"><option value="classic">Klassisch · Impostor</option><option value="murder">Mörder · Detektiv</option><option value="infect">Infektion</option><option value="teams">Rot gegen Blau</option><option value="horror">Horror · Monster</option></select></label><label class="field" id="lmonwrap" hidden>Monster<select id="lmonster"><option value="bot">Bot</option><option value="player">Ich bin das Monster</option></select></label><label class="field">Mitspieler<select id="lsize">${[4, 5, 6, 7, 8, 9, 10].map((n) => `<option value="${n}">${n} Spieler · ${n - 1} Bots</option>`).join("")}</select></label><label class="field">Impostors<select id="lcount"><option value="1">1</option><option value="2">2</option></select></label><label class="field">Deine Rolle<select id="lrole"><option value="random">Zufällig</option><option value="crew">Crew</option><option value="imp">Impostor</option></select></label><label class="field">Aufgaben pro Crewmitglied<select id="ltasks"><option value="3">3 · Kurz</option><option value="5">5 · Normal</option><option value="8">8 · Lang</option></select></label><label class="field">Bots<select id="llevel"><option value="0">Leicht · vergesslich</option><option value="1">Normal</option><option value="2">Schwer · aufmerksam</option></select></label><label class="field">Besprechungszeit<select id="ltalk"><option value="45">45 Sekunden</option><option value="60">60 Sekunden</option><option value="90">90 Sekunden</option></select></label></div><label class="toggle"><input id="lshape" type="checkbox" ${cfg.shape ? "checked" : ""}> Gestaltwandler erlauben</label><p id="lmodehint" class="muted" hidden style="margin:6px 0 0"></p><div class="row" id="colors"></div><div class="endrow"><button id="lcancel">Zurück</button><button class="primary" id="launch">STARTEN ▶</button></div>`,
         );
         $("lsize").value = cfg.size;
         $("lcount").value = cfg.count;
         $("lmode").value = cfg.mode;
+        $("lmonster").value = cfg.monster || "bot";
         sizeRule();
         $("lsize").onchange = $("lmode").onchange = sizeRule;
         $("lrole").value = cfg.role;
@@ -1978,6 +1979,7 @@
           cfg.name = $("lname").value.trim() || "Spieler";
           cfg.size = +$("lsize").value;
           cfg.mode = $("lmode").value;
+          cfg.monster = $("lmonster").value;
           cfg.count = +$("lcount").value;
           cfg.role = $("lrole").value;
           cfg.shape = $("lshape").checked;
@@ -1992,6 +1994,7 @@
       const MODE_HINT = {
         murder: "Mörder-Modus: 1 Mörder, 1 Detektiv mit Waffe. Sammle 10 Schrottteile für eine eigene Waffe. Wer einen Unschuldigen erschießt, stirbt selbst. Überlebt die Zeit oder erschießt den Mörder!",
         infect: "Infektion: Patient Null ist heimlich infiziert und steckt andere durch Berührung an – niemand sieht, wer infiziert ist. Sammle 4 Schrottteile für eine Heilspritze. Zur Halbzeit kommt der AUSBRUCH: Infizierte leuchten grün. Ist bei Zeitablauf noch jemand gesund, gewinnen die Gesunden.",
+        horror: "Horror: Alle gegen ein Monster, das auf Geräusche hört. Es ist dunkel. Lauf langsam (Joystick wenig drücken), dann bist du leise. Sammle 5 Schrottteile für eine Waffe, jedes weitere gibt Munition. Repariere Reaktor (Licht), Kommunikation (Radar) und die zwei Triebwerke (stärkere Waffen). Nur gemeinsam tötet ihr das Ding!",
         teams: "Rot gegen Blau: Klau den gegnerischen Kern (Reaktor ↔ Navigation) und bring ihn in deine Basis. Auf deiner Hälfte frierst du Gegner mit einer Berührung ein, Teamkollegen tauen dich wieder auf. Erobere Sicherheit, Elektrik, Medizin und Kommunikation für Vorteile. 3 Punkte gewinnen.",
       };
       // 2 Impostors erst ab 7 Spielern (sonst ist die Crew sofort zu klein)
@@ -2007,8 +2010,9 @@
         if (murder) $("lcount").value = "1";
         if ($("lrole")) {
           $("lrole").options[2].textContent = { murder: "Mörder", infect: "Patient Null" }[mode] || "Impostor";
-          $("lrole").disabled = mode === "teams";
+          $("lrole").disabled = mode === "teams" || mode === "horror";
         }
+        if ($("lmonwrap")) $("lmonwrap").hidden = mode !== "horror";
         if ($("lmodehint")) {
           $("lmodehint").hidden = !murder;
           $("lmodehint").textContent = MODE_HINT[mode] || "";
@@ -2835,7 +2839,7 @@
         const N = clamp(Math.max(humans.length, +cfg.size || 10), 4, 10);
         const murder = cfg.mode !== "classic" && !!cfg.mode,
           kind = murder ? cfg.mode : null;
-        let impIds = shuffle(Array.from({ length: N }, (_, i) => i)).slice(0, kind === "teams" ? 0 : kind === "infect" && N >= 8 ? 2 : N >= 7 && !murder ? cfg.count : 1);
+        let impIds = shuffle(Array.from({ length: N }, (_, i) => i)).slice(0, kind === "teams" || kind === "horror" ? 0 : kind === "infect" && N >= 8 ? 2 : N >= 7 && !murder ? cfg.count : 1);
         if (!online && cfg.role === "crew" && impIds.includes(0) && kind !== "teams")
           impIds[impIds.indexOf(0)] = rnd(Array.from({ length: N - 1 }, (_, i) => i + 1).filter((i) => !impIds.includes(i)));
         if (!online && cfg.role === "imp" && !impIds.includes(0) && kind !== "teams") impIds[0] = 0;
@@ -2867,7 +2871,8 @@
           players.push(makePlayer(i, names[i], colors[i], impIds.includes(i), assignments[i], p));
         }
         me = players[0];
-        if (kind === "infect" || kind === "teams") modeStart(kind, N);
+        if (kind === "horror") horStart(N, humans);
+        else if (kind === "infect" || kind === "teams") modeStart(kind, N);
         else if (murder) {
           mm = { kind: "murder", left: 60 + 18 * N, scrap: [], guns: [], tr: [] };
           let det = rnd(players.filter((p) => !p.imp && !(p === me && cfg.role === "imp")));
@@ -2898,6 +2903,7 @@
               kind: mm?.kind,
               det: p.det ? 1 : 0,
               teams: mm?.kind === "teams" ? players.map((o) => o.team) : undefined,
+              mon: mm?.kind === "horror" ? mm.mon : undefined,
             });
           });
         }
@@ -2939,7 +2945,11 @@
           phase = "play";
           close();
           notify(
-            mm?.kind === "infect"
+            mm?.kind === "horror"
+              ? me.imp
+                ? "Hör auf die Geräusche (Ringe) und friss die Crew!"
+                : "Leise sein! Schrott sammeln, Waffen bauen, Systeme reparieren."
+              : mm?.kind === "infect"
               ? me.imp
                 ? "Steck andere unauffällig an!"
                 : "Sammle Schrott für eine Heilspritze – und trau niemandem"
@@ -3571,7 +3581,7 @@
         let list = players
           .map(
             (p) =>
-              `<div class="endplayer ${p.imp ? "isimp" : ""}"><span class="dot" style="background:${p.color}"></span>${html(p.name)}${p === me ? " (du)" : ""}<small>${mm?.kind === "infect" ? (p.p0 ? "Patient Null" : p.imp ? "Infiziert" : "Gesund") : mm?.kind === "teams" ? (p.team ? "Team Blau" : "Team Rot") : mm ? (p.imp ? "Mörder" : p.det ? "Detektiv" : "Unschuldig" + (p.gun ? " · 🔫" : "")) : p.imp ? "Impostor" : "Crew · " + p.done.size + "/" + p.tasks.length}${p.alive ? "" : " · ✝"}</small></div>`,
+              `<div class="endplayer ${p.imp ? "isimp" : ""}"><span class="dot" style="background:${p.color}"></span>${html(p.name)}${p === me ? " (du)" : ""}<small>${mm?.kind === "horror" ? (p.monster ? "Monster" : "Crew") : mm?.kind === "infect" ? (p.p0 ? "Patient Null" : p.imp ? "Infiziert" : "Gesund") : mm?.kind === "teams" ? (p.team ? "Team Blau" : "Team Rot") : mm ? (p.imp ? "Mörder" : p.det ? "Detektiv" : "Unschuldig" + (p.gun ? " · 🔫" : "")) : p.imp ? "Impostor" : "Crew · " + p.done.size + "/" + p.tasks.length}${p.alive ? "" : " · ✝"}</small></div>`,
           )
           .join("");
         modal(
@@ -3629,7 +3639,8 @@
           !!(b || e),
           b ? "Melden" : atButton ? (me.emerg <= 0 ? "Verbraucht" : sabotage ? "Störung!" : emergencyCool > 0 ? Math.ceil(emergencyCool) + "s" : "Meeting") : "Melden",
         );
-        if (mm?.kind === "infect") {
+        if (mm?.kind === "horror") horHud();
+        else if (mm?.kind === "infect") {
           if (me.imp) enable("ability", !!infectTarget(me) && me.cool <= 0, me.cool > 0 ? Math.ceil(me.cool) + "s" : "Anstecken");
           else enable("ability", !!(me.cure && cureTarget(me)), "Heilen");
         } else if (mm?.kind === "teams") enable("ability", !!freezeTarget(me) && me.cool <= 0 && !(me.frozen > 0), me.frozen > 0 ? "Eingefroren" : me.cool > 0 ? Math.ceil(me.cool) + "s" : "Einfrieren");
@@ -3849,12 +3860,14 @@
       const half = (p) => (p.x < MID ? 0 : 1);
       const zoneOwner = (room) => mm?.zones?.find((z) => z.room === room)?.owner ?? -1;
       function endTitle(kind, imps) {
+        if (kind === "horror") return imps ? "Das Monster gewinnt." : "Die Crew hat das Monster getötet!";
         if (kind === "teams") return imps === -1 ? "Gleichstand!" : "Team " + TEAM_NAME[+imps] + " gewinnt.";
         if (kind === "infect") return imps ? "Die Infektion gewinnt." : "Die Gesunden gewinnen.";
         if (kind === "murder") return imps ? "Der Mörder gewinnt." : "Die Unschuldigen gewinnen.";
         return (imps ? "Impostors" : "Crew") + " gewinnen.";
       }
       function modeSpeed(p) {
+        if (mm?.kind === "horror") return horSpeed(p);
         if (!mm || mm.kind !== "teams") return 1;
         if (p.frozen > 0) return 0;
         let k = zoneOwner(11) === p.team ? 1.12 : 1;
@@ -3893,6 +3906,7 @@
         }
       }
       function modeCard() {
+        if (mm.kind === "horror") return horCard();
         let k = mm.kind,
           title,
           text,
@@ -3915,6 +3929,7 @@
         return `⏱ ${Math.floor(l / 60)}:${String(Math.floor(l % 60)).padStart(2, "0")}`;
       }
       function modeRefresh() {
+        if (mm.kind === "horror") return horRefresh();
         let k = mm.kind;
         if (k === "infect") {
           let healthy = players.filter((p) => !p.imp && !(p.inc > 0)).length;
@@ -3936,6 +3951,7 @@
         $("sabotage").hidden = $("report").hidden = $("use").hidden = true;
       }
       function modeStatus() {
+        if (mm.kind === "horror") return horStatus();
         if (mm.kind === "infect") return clock() + (me.imp ? " · ☣" : me.cure ? " · 💉 bereit" : ` · Schrott ${me.scrap}/${CURE_NEED}`);
         let carry = mm.cores?.find((c) => c.carrier === me.id);
         return `${clock()} · Rot ${mm.score[0]}:${mm.score[1]} Blau` + (carry ? " · KERN HEIMBRINGEN!" : me.frozen > 0 ? " · EINGEFROREN" : half(me) === me.team ? " · eigene Hälfte" : " · Feindesgebiet");
@@ -3947,6 +3963,7 @@
         players.filter((o) => o.team !== p.team && o.alive && !(o.frozen > 0) && half(o) === p.team && half(p) === p.team && near(p, o, 48)).sort((a, b) => dist(p, a) - dist(p, b))[0];
       function modeAbility() {
         if (phase !== "play" || !me.alive) return;
+        if (mm.kind === "horror") return horAbility();
         let k = mm.kind,
           t;
         if (k === "infect") {
@@ -3963,6 +3980,7 @@
         }
       }
       function modeInput(p, d) {
+        if (mm.kind === "horror") return horInput(p, d);
         let t = players[d.id];
         if (!t || !p.alive || !t.alive || dist(p, t) > 120) return;
         doAct(p, d.k, t);
@@ -4025,6 +4043,7 @@
       }
       // ----- Tick (Host/allein)
       function modeTick(dt) {
+        if (mm.kind === "horror") return horTick(dt);
         if (mm.kind === "infect") {
           if (!mm.outbreak && mm.left <= mm.total / 2) {
             mm.outbreak = true;
@@ -4145,6 +4164,7 @@
         }
       }
       function modeWin() {
+        if (mm.kind === "horror") return horWin();
         if (mm.kind === "infect") {
           let healthy = players.filter((p) => !p.imp && !(p.inc > 0));
           if (!healthy.length) endRound(true, "Alle wurden infiziert.");
@@ -4156,6 +4176,7 @@
       }
       // ----- Bots
       function modeGoal(b) {
+        if (mm.kind === "horror") return horGoal(b);
         if (mm.kind === "infect") {
           if (b.imp) {
             let prey = players
@@ -4212,6 +4233,7 @@
         return setGoal(b, { x: mate.x + (Math.random() - 0.5) * 120, y: mate.y + (Math.random() - 0.5) * 120 }, "escort");
       }
       function modeObserve(b) {
+        if (mm.kind === "horror") return horObserve(b);
         if (mm.kind === "infect") {
           if (b.imp) {
             let t = b.cool <= 0 && infectTarget(b);
@@ -4276,7 +4298,7 @@
       }
       // ----- Zeichnen
       function drawModeUnder(p) {
-        if (!p.alive) return;
+        if (!p.alive || mm.kind === "horror") return;
         if (mm.kind === "teams") {
           ctx.save();
           ctx.strokeStyle = TEAM_COL[p.team];
@@ -4299,6 +4321,7 @@
         }
       }
       function drawModeOver(p) {
+        if (mm.kind === "horror") return;
         if (mm.kind === "teams") {
           if (p.frozen > 0) {
             ctx.save();
@@ -4396,6 +4419,7 @@
       }
       // ----- Online
       function modeSnap() {
+        if (mm.kind === "horror") return horSnap();
         if (mm.kind === "infect")
           return {
             l: Math.ceil(mm.left),
@@ -4415,6 +4439,7 @@
       }
       function guestModeSnap(d) {
         mm.left = d.l;
+        if (mm.kind === "horror") return horGuestSnap(d);
         if (mm.kind === "infect") {
           mm.scrap = d.s.map(([x, y]) => ({ x, y, r: (x * 7 + y * 3) % 6 }));
           d.f.forEach((f, i) => {
@@ -4444,6 +4469,561 @@
         d.fr.forEach((f, i) => {
           if (players[i]) players[i].frozen = f;
         });
+      }
+      // ===================== HORROR: alle gegen das Monster =====================
+      const HOR_GUN = 5,
+        HOR_AMMO_MAX = 12;
+      const monster = () => mm && players[mm.mon];
+      function horSystems() {
+        let snap = (x, y) => {
+          let want = { x: x * T, y: y * T };
+          return navcells.map(center).sort((a, b) => dist(a, want) - dist(b, want))[0];
+        };
+        return [
+          { name: "Reaktor", short: "Licht", ...snap(10, 32.6) },
+          { name: "Kommunikation", short: "Radar", ...snap(59, 52.4) },
+          { name: "Triebwerk oben", short: "Waffen +50 %", ...snap(3.5, 11.6) },
+          { name: "Triebwerk unten", short: "Waffen +50 %", ...snap(8.6, 47.5) },
+        ].map((q, id) => ({ ...q, id, prog: 0, done: false }));
+      }
+      function horStart(N, humans) {
+        let human = cfg.monster === "player";
+        let mi;
+        if (human) mi = humans.length ? Math.floor(Math.random() * humans.length) : 0;
+        else {
+          mi = players.length;
+          let far = [...vents].filter((v) => !["Kantine"].includes(roomAt(v))).sort((a, b) => dist(b, emergencyPoint) - dist(a, emergencyPoint))[Math.floor(Math.random() * 3)];
+          players.push(makePlayer(mi, "Das Ding", "#07070b", true, [], far || rc(rooms[7])));
+        }
+        let crew = players.filter((p, i) => i !== mi).length;
+        mm = { kind: "horror", left: 420, scrap: [], guns: [], tr: [], mon: mi, hp: 40 + 10 * crew, maxHp: 40 + 10 * crew, sys: horSystems(), noise: [], ping: 0, nextPing: 20, hb: 0 };
+        players.forEach((p, i) => {
+          p.imp = i === mi;
+          p.monster = i === mi;
+          p.ammo = 0;
+          p.fixSys = -1;
+        });
+        let m = players[mi];
+        m.cool = 8;
+        if (human) {
+          let far = [...vents].sort((a, b) => dist(b, emergencyPoint) - dist(a, emergencyPoint))[Math.floor(Math.random() * 3)];
+          m.x = far.x;
+          m.y = far.y;
+        }
+        for (let k = 0; k < 8; k++) spawnScrap();
+      }
+      function horCard() {
+        let mon = me.monster;
+        return `<div class="rolecard"><div class="eyebrow">HORROR / DEINE ROLLE</div><h2 class="${mon ? "redtext" : "green"}">${mon ? "DAS MONSTER" : "CREW"}</h2><p>${
+          mon
+            ? "Du siehst kaum etwas – aber du HÖRST alles: Wer rennt, repariert oder schießt, erscheint als Ring. Schleich dich an und friss die Crew. Schächte bringen dich schnell weg."
+            : "Etwas ist an Bord. Es hört jedes Geräusch. Lauf langsam (Joystick wenig drücken), dann bist du leise. Sammle 5 Schrottteile für eine Waffe, repariere die Systeme – und tötet das Ding gemeinsam!"
+        }</p><button id="begin" class="primary">RUNDE BEGINNEN</button></div>`;
+      }
+      function horRefresh() {
+        let mon = monster(),
+          hp = Math.max(0, mm.hp) / mm.maxHp;
+        $("rolehud").textContent = (me.monster ? "MONSTER" : me.alive ? "CREW" : "GEFRESSEN") + " · " + players.filter((p) => p.alive && !p.monster).length + " LEBEN";
+        $("bar").style.width = hp * 100 + "%";
+        $("progresstext").textContent = `Monster ❤ ${Math.ceil(hp * 100)} %`;
+        let sys = mm.sys.map((q) => `<div class="${q.done ? "done" : ""}">${q.done ? "✓" : "○"} ${q.name} <small>· ${q.done ? q.short : Math.round(q.prog * 100) + " %"}</small></div>`).join("");
+        $("tasklist").innerHTML = me.monster
+          ? `<b>Monster</b><br>● Ringe = Geräusche der Crew<br>● „Fressen“ aus nächster Nähe<br>● Schächte zum Verschwinden<br>● Vorsicht vor Waffen!`
+          : `<b>Gemeinsam überleben</b><br>${me.gun ? `● 🔫 Munition: ${me.ammo}` : `● Schrott für Waffe: ${me.scrap}/${HOR_GUN}`}${sys}`;
+        $("ability").hidden = !me.alive || (!me.monster && !me.gun);
+        $("vent").hidden = !me.monster;
+        $("shape").hidden = true;
+        $("use").hidden = me.monster || !me.alive;
+        $("sabotage").hidden = $("report").hidden = true;
+      }
+      function horStatus() {
+        let noisy = me.loud > time;
+        if (me.monster) return clock() + " · Crew: " + players.filter((p) => p.alive && !p.monster).length;
+        return clock() + (me.fixSys >= 0 ? " · 🔧 repariert …" : noisy ? " · 🔊 LAUT" : " · 🔇 leise") + (me.gun ? " · 🔫 " + me.ammo : "");
+      }
+      const sysNear = (p) => mm.sys.find((q) => !q.done && dist(p, q) < 56);
+      const monTarget = (p) => {
+        let m = monster();
+        return m && m.alive && !m.hidden && dist(p, m) < 280 && visible(p, m, 280) ? m : null;
+      };
+      const eatTarget = (p) => players.filter((o) => !o.monster && o.alive && near(p, o, 50)).sort((a, b) => dist(p, a) - dist(p, b))[0];
+      function horHud() {
+        if (me.monster) {
+          enable("ability", !!eatTarget(me) && me.cool <= 0, me.cool > 0 ? Math.ceil(me.cool) + "s" : "Fressen");
+          return;
+        }
+        let q = sysNear(me);
+        enable("use", !!q, me.fixSys >= 0 ? "Repariert …" : q ? "Reparieren" : "Benutzen");
+        enable("ability", !!(me.gun && me.ammo > 0 && monTarget(me) && me.cool <= 0), me.gun && me.ammo <= 0 ? "Leer" : "Schießen");
+      }
+      function horUse() {
+        if (!me.alive || me.monster) return;
+        let q = sysNear(me);
+        if (!q) return;
+        if (net.role === "guest") {
+          toHost({ k: "rep", sys: q.id });
+          me.fixSys = q.id;
+          return;
+        }
+        me.fixSys = q.id;
+        me.fixAt = { x: me.x, y: me.y };
+      }
+      function horAbility() {
+        if (me.monster) {
+          let t = me.cool <= 0 && eatTarget(me);
+          if (!t) return;
+          if (net.role === "guest") {
+            if (net.waitT > time) return;
+            net.waitT = time + 1;
+            toHost({ k: "eat", id: t.id });
+          } else horEat(me, t);
+          return;
+        }
+        if (!me.gun || me.ammo <= 0 || me.cool > 0 || !monTarget(me)) return;
+        if (net.role === "guest") {
+          me.cool = 0.7;
+          toHost({ k: "mshoot" });
+        } else horShoot(me);
+      }
+      function horInput(p, d) {
+        if (d.k === "eat") {
+          let t = players[d.id];
+          if (p.monster && t && t.alive && !t.monster && dist(p, t) < 110) horEat(p, t);
+        } else if (d.k === "mshoot") horShoot(p);
+        else if (d.k === "rep") {
+          let q = mm.sys[d.sys];
+          if (q && !q.done && p.alive && !p.monster && dist(p, q) < 110) {
+            p.fixSys = q.id;
+            p.fixAt = { x: p.x, y: p.y };
+          }
+        }
+      }
+      function noise(p, r) {
+        mm.noise.push({ x: p.x, y: p.y, r, t: time, id: p.id });
+        if (mm.noise.length > 40) mm.noise.shift();
+        p.loud = time + 0.6;
+      }
+      function horEat(m, t) {
+        if (!m.monster || m.cool > 0 || !t.alive || t.monster || m.hidden) return;
+        t.alive = false;
+        t.ghost = true;
+        t.route = [];
+        t.goal = null;
+        t.fixSys = -1;
+        bodies.push({ id: t.id, name: t.name, color: t.color, x: t.x, y: t.y, t: time, room: roomAt(t), reported: false });
+        flash = { x: t.x, y: t.y, t: time, color: "#b0101c" };
+        toAll({ k: "flash", x: Math.round(t.x), y: Math.round(t.y) });
+        m.cool = isBot(m) ? [9, 7, 5][cfg.level] || 7 : 8;
+        if (m.remote) toOne(m, { k: "me", cool: m.cool });
+        if (t === me) {
+          if (phase === "task" || phase === "map") {
+            phase = "play";
+            close();
+          }
+          resetInput();
+          splash("DU WURDEST GEFRESSEN", "Als Geist kannst du nur noch zuschauen.", "#b0101c", 2.6);
+          beep(90, 0.6);
+          buzz([200, 80, 300]);
+        } else if (visible(me, t, 400)) beep(120, 0.3);
+        if (t.remote) toOne(t, { k: "dead", c: "#b0101c" });
+        say(t.name + " wurde gefressen!");
+        if (isBot(m) && Math.random() < 0.65) horLair(m);
+        refresh();
+        checkWin();
+      }
+      function horLair(m) {
+        let v = [...vents].sort((a, b) => dist(m, a) - dist(m, b))[0];
+        if (v) setGoal(m, v, "lair");
+      }
+      function horShoot(p) {
+        let m = monTarget(p);
+        if (!p.gun || p.ammo <= 0 || !m || !p.alive || p.monster || p.cool > 0.05) return;
+        p.ammo--;
+        p.cool = 0.7;
+        let eng = mm.sys.filter((q) => q.done && q.name.startsWith("Triebwerk")).length,
+          dmg = 7 * (1 + 0.5 * eng);
+        mm.hp -= dmg;
+        m.stag = time + 0.5;
+        mm.tr.push({ x1: p.x, y1: p.y - 18, x2: m.x, y2: m.y - 40, t: time });
+        toAll({ k: "shot", a: [Math.round(p.x), Math.round(p.y - 18), Math.round(m.x), Math.round(m.y - 40)] });
+        noise(p, 650);
+        if (p.remote) toOne(p, { k: "mmnote", ammo: p.ammo });
+        beep(1100, 0.05);
+        setTimeout(() => beep(70, 0.2), 60);
+        if (isBot(m)) {
+          if (mm.hp < mm.maxHp * 0.3 && Math.random() < 0.35) horLair(m);
+          else setGoal(m, { x: p.x, y: p.y }, "chase", p.id);
+        }
+        refresh();
+        checkWin();
+      }
+      function horSpeed(p) {
+        if (p.monster) {
+          if (p.hidden) return 0;
+          if (p.stag > time) return 0.35;
+          if (p === me || p.remote) return 1.06;
+          let g = p.goal?.type;
+          return g === "chase" ? 1.1 : g === "listen" ? 0.95 : g === "lair" ? 1.2 : 0.72;
+        }
+        if (isBot(p) && p.scared > time && p.goal?.type !== "flee") return 0.6;
+        return 1;
+      }
+      function horRange() {
+        if (me.monster) return 230;
+        return mm.sys[0]?.done ? 250 : 190;
+      }
+      function horTick(dt) {
+        let m = monster();
+        mm.noise = mm.noise.filter((n) => time - n.t < 3);
+        // Radar (Kommunikation)
+        if (mm.sys[1].done && time > mm.nextPing) {
+          mm.ping = time + 3;
+          mm.nextPing = time + 12;
+        }
+        // Monster aus dem Versteck
+        if (m && m.hidden && time > m.hideUntil) {
+          let crew = players.filter((p) => p.alive && !p.monster);
+          let v = vents.filter((v) => crew.every((p) => dist(p, v) > 450));
+          v = rnd(v.length ? v : vents);
+          m.x = v.x;
+          m.y = v.y;
+          m.hidden = false;
+          m.wait = 0;
+          m.route = [];
+          m.goal = null;
+        }
+        for (let p of players) {
+          if (!p.alive || p.monster) continue;
+          let lp = p.lp || { x: p.x, y: p.y },
+            moved = Math.hypot(p.x - lp.x, p.y - lp.y),
+            spd = moved / Math.max(dt, 0.001);
+          p.lp = { x: p.x, y: p.y };
+          if (spd > 0.75 * WALK && time > (p.nT || 0)) {
+            noise(p, 300);
+            p.nT = time + 0.4;
+          }
+          if (p.fixSys >= 0) {
+            let q = mm.sys[p.fixSys];
+            if (!q || q.done || dist(p, q) > 70 || (spd > 25 && !isBot(p))) p.fixSys = -1;
+            else {
+              q.prog = Math.min(1, q.prog + dt / 20);
+              if (time > (p.rT || 0)) {
+                noise(p, 420);
+                p.rT = time + 1;
+              }
+              if (q.prog >= 1) {
+                q.done = true;
+                say(`✔ ${q.name} repariert – ${q.short}!`);
+                beep(880, 0.25);
+                players.forEach((o) => o.fixSys === q.id && (o.fixSys = -1));
+                refresh();
+              }
+            }
+          }
+          // Schrott: Waffe bauen, dann Munition
+          for (let i = mm.scrap.length - 1; i >= 0; i--)
+            if (dist(p, mm.scrap[i]) < 30 && !(p.gun && p.ammo >= HOR_AMMO_MAX)) {
+              let old = mm.scrap.splice(i, 1)[0];
+              spawnScrap(old.spot);
+              noise(p, 120);
+              if (!p.gun) {
+                p.scrap++;
+                if (p.scrap >= HOR_GUN) {
+                  p.gun = true;
+                  p.ammo = 6;
+                  p.scrap = 0;
+                  if (p === me) {
+                    splash("🔫 WAFFE GEBAUT", "6 Schuss – jedes weitere Schrottteil gibt Munition", "#ffd36b", 1.8);
+                    beep(760, 0.2);
+                  }
+                  if (p.remote) toOne(p, { k: "mmnote", ammo: p.ammo, text: "6 Schuss" });
+                } else if (p.remote) toOne(p, { k: "mmnote", scrap: p.scrap });
+              } else {
+                p.ammo = Math.min(HOR_AMMO_MAX, p.ammo + 2);
+                if (p.remote) toOne(p, { k: "mmnote", ammo: p.ammo });
+              }
+              if (p === me) {
+                beep(620 + p.scrap * 30, 0.05);
+                refresh();
+              }
+              break;
+            }
+        }
+        if (me.alive && !me.monster && m && !m.hidden && dist(me, m) < 340 && time > mm.hb) {
+          beep(52, 0.14);
+          mm.hb = time + (dist(me, m) < 170 ? 0.42 : 0.8);
+        }
+      }
+      function horWin() {
+        if (mm.hp <= 0) {
+          let m = monster();
+          if (m) m.alive = false;
+          return endRound(false, "Das Monster ist tot! " + players.filter((p) => p.alive && !p.monster).length + " Crewmitglieder haben überlebt.");
+        }
+        if (!players.some((p) => p.alive && !p.monster)) return endRound(true, "Das Monster hat die ganze Crew gefressen.");
+        if (mm.left <= 0) endRound(true, "Die Zeit ist um – die Station gehört dem Monster.");
+      }
+      function horGoal(b) {
+        if (b.monster) {
+          if (b.hidden) {
+            b.wait = 1;
+            return;
+          }
+          let n = mm.noise.filter((q) => dist(q, b) < q.r).sort((x, y) => y.t - x.t)[0];
+          if (n) return setGoal(b, { x: n.x, y: n.y }, "listen");
+          if (Math.random() < 0.3) {
+            b.wait = 1 + Math.random() * 2.5;
+            return;
+          }
+          return setGoal(b, rc(rnd(rooms)), "wander");
+        }
+        if (!b.alive) return setGoal(b, rc(rnd(rooms)), "wander");
+        let m = monster(),
+          seen = m && !m.hidden && b.seenMon > time - 4;
+        if (seen && (!b.gun || b.ammo <= 0) && dist(b, m) < 380) {
+          let far = rooms.map(rc).sort((x, y) => dist(y, m) - dist(x, m))[Math.floor(Math.random() * 3)];
+          return setGoal(b, far, "flee");
+        }
+        if (seen && b.gun && b.ammo > 0) {
+          if (dist(b, m) > 210) return setGoal(b, { x: m.x, y: m.y }, "hunt");
+          b.wait = 0.6;
+          return;
+        }
+        let q = sysNear(b);
+        if (q && (b.gun || Math.random() < 0.5)) {
+          b.fixSys = q.id;
+          b.wait = 3 + Math.random() * 3;
+          return;
+        }
+        if ((!b.gun || b.ammo < 4) && mm.scrap.length && Math.random() < 0.75)
+          return setGoal(b, rnd([...mm.scrap].sort((x, y) => dist(b, x) - dist(b, y)).slice(0, 2)), "scrap");
+        let open = mm.sys.filter((s) => !s.done);
+        if (open.length && Math.random() < 0.7) return setGoal(b, rnd(open.sort((x, y) => dist(b, x) - dist(b, y)).slice(0, 2)), "fix");
+        if (mm.lastSeen && b.gun && b.ammo > 2 && Math.random() < 0.5) return setGoal(b, mm.lastSeen, "hunt");
+        if (Math.random() < 0.3) {
+          b.wait = 1 + Math.random() * 2;
+          return;
+        }
+        return setGoal(b, rc(rnd(rooms)), "wander");
+      }
+      function horObserve(b) {
+        let m = monster();
+        if (b.monster) {
+          if (b.hidden) return false;
+          if (b.goal?.type === "lair" && b.route.length <= 1 && vents.some((v) => dist(v, b) < 46)) {
+            b.hidden = true;
+            b.hideUntil = time + 6 + Math.random() * 6;
+            b.route = [];
+            b.goal = null;
+            b.wait = 99;
+            return true;
+          }
+          if (b.goal?.type === "lair") return false;
+          let prey = players.filter((p) => p.alive && !p.monster && visible(b, p, 240 * LV().see)).sort((x, y) => dist(b, x) - dist(b, y))[0];
+          if (prey) {
+            if (b.cool <= 0 && near(b, prey, 42)) {
+              horEat(b, prey);
+              return true;
+            }
+            if (b.goal?.type !== "chase" || b.goal.id !== prey.id || Math.random() < 0.5) setGoal(b, { x: prey.x, y: prey.y }, "chase", prey.id);
+            return false;
+          }
+          let n = mm.noise.filter((q) => dist(q, b) < q.r && time - q.t < 1.5).sort((x, y) => y.t - x.t)[0];
+          if (n && (b.goal?.type !== "listen" || Math.random() < 0.3)) setGoal(b, { x: n.x, y: n.y }, "listen");
+          return false;
+        }
+        if (!m || m.hidden || !m.alive) return false;
+        if (visible(b, m, 260 * LV().see)) {
+          b.seenMon = time;
+          b.scared = time + 10;
+          mm.lastSeen = { x: m.x, y: m.y };
+          if (b.gun && b.ammo > 0 && b.cool <= 0 && dist(b, m) < 280 && Math.random() < 0.6 + 0.35 * b.crewSkill) {
+            horShoot(b);
+            b.cool = 0.9 + Math.random() * 0.6;
+          } else if ((!b.gun || b.ammo <= 0) && dist(b, m) < 260 && b.goal?.type !== "flee") {
+            b.fixSys = -1;
+            b.wait = 0;
+            b.route = [];
+            b.goal = null;
+          }
+        }
+        return false;
+      }
+      function drawMonster(c, p) {
+        let t = time * (p.walk ? 7 : 1.5),
+          dir = p.dir || 1,
+          x = p.x,
+          y = p.y,
+          hidden = p.hidden;
+        c.save();
+        if (hidden) c.globalAlpha = 0.3;
+        // Schatten
+        c.fillStyle = "#00000088";
+        c.beginPath();
+        c.ellipse(x, y + 8, 26, 8, 0, 0, TAU);
+        c.fill();
+        c.translate(x, y);
+        c.scale(dir, 1);
+        c.strokeStyle = "#050507";
+        c.lineCap = "round";
+        // lange Beine (zwei Glieder)
+        for (let k of [-1, 1]) {
+          let ph = Math.sin(t + (k > 0 ? Math.PI : 0)) * (p.walk ? 10 : 2);
+          c.lineWidth = 5;
+          c.beginPath();
+          c.moveTo(k * 5, -38);
+          c.lineTo(k * 12 + ph, -16);
+          c.lineTo(k * 6 + ph * 1.4, 6);
+          c.stroke();
+        }
+        // Körper
+        c.fillStyle = "#08080c";
+        c.beginPath();
+        c.ellipse(0, -52, 11, 22, Math.sin(t * 0.5) * 0.08, 0, TAU);
+        c.fill();
+        // lange Arme bis zum Boden
+        for (let k of [-1, 1]) {
+          let sw = Math.sin(t + (k > 0 ? 0 : Math.PI)) * (p.walk ? 12 : 4);
+          c.lineWidth = 4;
+          c.beginPath();
+          c.moveTo(k * 8, -66);
+          c.quadraticCurveTo(k * 26 + sw, -40, k * 20 + sw * 1.5, 0);
+          c.stroke();
+          c.lineWidth = 2;
+          for (let f = -1; f <= 1; f++) {
+            c.beginPath();
+            c.moveTo(k * 20 + sw * 1.5, 0);
+            c.lineTo(k * 20 + sw * 1.5 + f * 4, 9);
+            c.stroke();
+          }
+        }
+        // Kopf mit leuchtenden Augen
+        c.fillStyle = "#050507";
+        c.beginPath();
+        c.ellipse(2, -82, 9, 11, 0, 0, TAU);
+        c.fill();
+        c.fillStyle = "#f2f2ff";
+        c.shadowColor = "#ffffff";
+        c.shadowBlur = 8;
+        c.beginPath();
+        c.ellipse(5, -84, 2.4, 1.4, 0, 0, TAU);
+        c.ellipse(-1, -84, 2, 1.2, 0, 0, TAU);
+        c.fill();
+        c.restore();
+        // Lebensanzeige
+        if (p !== me || true) {
+          let w = 54,
+            hp = Math.max(0, mm.hp) / mm.maxHp;
+          rect(c, x - w / 2, y - 108, w, 6, "#1a0508");
+          rect(c, x - w / 2, y - 108, w * hp, 6, "#e0283a");
+        }
+      }
+      function drawHorrorWorld() {
+        // zweites Triebwerk im Lager
+        let ex = 6 * T,
+          ey = 46.3 * T;
+        rect(ctx, ex, ey, 1.4 * T, 2.4 * T, "#3a4750");
+        rect(ctx, ex + 6, ey + 8, 1.4 * T - 12, 2.4 * T - 16, "#232c33");
+        let lower = mm.sys[3],
+          upper = mm.sys[2];
+        for (let [q, gx, gy] of [[upper, 2 * T, 11.6 * T], [lower, ex + 8, ey + 1.2 * T]]) {
+          let g = ctx.createRadialGradient(gx, gy, 2, gx, gy, 40);
+          g.addColorStop(0, q.done ? "#7fe7ffcc" : "#ff5a2a" + (Math.sin(time * 13 + gx) > 0 ? "bb" : "55"));
+          g.addColorStop(1, "#00000000");
+          ctx.fillStyle = g;
+          ctx.fillRect(gx - 40, gy - 40, 80, 80);
+        }
+        for (let q of mm.sys) {
+          if (q.done) {
+            marker(ctx, q, "#7dff9a", "✓");
+            continue;
+          }
+          marker(ctx, q, "#ffb43c", "🔧");
+          rect(ctx, q.x - 26, q.y + 22, 52, 6, "#111a22");
+          rect(ctx, q.x - 26, q.y + 22, 52 * q.prog, 6, "#ffb43c");
+          if (Math.random() < 0.15) rect(ctx, q.x + (Math.random() - 0.5) * 30, q.y + (Math.random() - 0.5) * 30, 3, 3, "#ffe27a");
+        }
+      }
+      function horOverlay(ox, oy) {
+        let m = monster();
+        // Geräusch-Ringe: das Monster sieht alle, die Crew nur die eigenen
+        for (let n of mm.noise) {
+          if (!me.monster && n.id !== me.id) continue;
+          let k = (time - n.t) / (me.monster ? 2.2 : 0.8);
+          if (k > 1) continue;
+          ctx.save();
+          ctx.globalAlpha = (1 - k) * (me.monster ? 0.9 : 0.35);
+          ctx.strokeStyle = me.monster ? "#ff3b4e" : "#ffffff";
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc((n.x - ox) * scale, (n.y - oy) * scale, (me.monster ? 20 + k * 60 : Math.min(n.r, 60) * k) * scale, 0, TAU);
+          ctx.stroke();
+          ctx.restore();
+        }
+        // Herzschlag-Vignette
+        if (me.alive && !me.monster && m && !m.hidden && m.alive) {
+          let d = dist(me, m);
+          if (d < 340) {
+            let a = (1 - d / 340) * (0.25 + 0.15 * Math.sin(time * (d < 170 ? 14 : 8)));
+            let g = ctx.createRadialGradient(cw / 2, ch / 2, Math.min(cw, ch) * 0.3, cw / 2, ch / 2, Math.max(cw, ch) * 0.7);
+            g.addColorStop(0, "#00000000");
+            g.addColorStop(1, `rgba(150,0,15,${a})`);
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, cw, ch);
+            if (net.role === "guest" && time > mm.hb) {
+              beep(52, 0.14);
+              mm.hb = time + (d < 170 ? 0.42 : 0.8);
+            }
+          }
+        }
+      }
+      function horArrows(ox, oy) {
+        if (me.monster || !me.alive) return;
+        for (let q of mm.sys) if (!q.done) edgeArrow(q.x, q.y, ox, oy, "#ffb43c", "🔧");
+        let m = monster();
+        if (mm.ping > time && m && !m.hidden) edgeArrow(m.x, m.y, ox, oy, "#ff3b4e", "☠");
+      }
+      function horSnap() {
+        let m = monster();
+        return {
+          l: Math.ceil(mm.left),
+          hp: Math.round(mm.hp),
+          mh: mm.maxHp,
+          s: mm.scrap.map((q) => [Math.round(q.x), Math.round(q.y)]),
+          sy: mm.sys.map((q) => (q.done ? 100 : Math.floor(q.prog * 100))),
+          g: players.map((p) => (p.gun ? p.ammo : -1)),
+          h: m?.hidden ? 1 : 0,
+          pg: mm.ping > time ? 1 : 0,
+          n: mm.noise.filter((n) => time - n.t < 0.25).map((n) => [Math.round(n.x), Math.round(n.y), n.r, n.id]),
+        };
+      }
+      function horGuestSnap(d) {
+        if (Math.round(mm.hp) !== d.hp) net.dirty = true;
+        mm.hp = d.hp;
+        mm.maxHp = d.mh;
+        mm.scrap = d.s.map(([x, y]) => ({ x, y, r: (x * 7 + y * 3) % 6 }));
+        d.sy.forEach((v, i) => {
+          let q = mm.sys[i];
+          if (!q) return;
+          if (q.done !== v >= 100) net.dirty = true;
+          q.done = v >= 100;
+          q.prog = v / 100;
+          if (q.done && me.fixSys === i) me.fixSys = -1;
+        });
+        d.g.forEach((a, i) => {
+          let p = players[i];
+          if (!p) return;
+          if (p === me && (me.ammo !== a || me.gun !== a >= 0)) net.dirty = true;
+          p.gun = a >= 0;
+          p.ammo = Math.max(0, a);
+        });
+        let m = monster();
+        if (m) m.hidden = !!d.h;
+        mm.ping = d.pg ? time + 0.3 : 0;
+        for (let [x, y, r, id] of d.n || []) if (id === me.id) me.loud = time + 0.6;
+        for (let [x, y, r, id] of d.n || []) if (!mm.noise.some((n) => n.x === x && n.y === y && time - n.t < 0.3)) mm.noise.push({ x, y, r, t: time, id });
+        mm.noise = mm.noise.filter((n) => time - n.t < 3);
+        if (me.fixSys >= 0 && (me.walk || !sysNear(me))) me.fixSys = -1;
       }
       function moveMe(dt) {
         let dx = 0,
@@ -4695,20 +5275,23 @@
         if (showTasks) for (let j of jobs) if (!j.done) marker(ctx, j, "#ffe49b", "");
         for (let q of sabPoints()) marker(ctx, q, "#ff8b85", "!");
         if (me.emerg > 0 && me.alive) marker(ctx, emergencyPoint, emergencyCool > 0 || sabotage ? "#6f8f8b" : "#b8e3dc", "");
-        let dark = (sabotage?.type === "light" && !me.imp) || (mm?.kind === "teams" && zoneOwner(4) === 1 - me.team),
-          range = dark ? 125 : 310;
+        let dark = (sabotage?.type === "light" && !me.imp) || (mm?.kind === "teams" && zoneOwner(4) === 1 - me.team) || mm?.kind === "horror",
+          range = mm?.kind === "horror" ? horRange() : dark ? 125 : 310;
         for (let body of bodies) if ((!body.reported || mm) && (visible(me, body, range) || !me.alive)) drawBody(ctx, body);
         if (mm) {
           for (let q of mm.scrap) if (dist(me, q) < range + 40) drawScrap(ctx, q);
           if (mm.kind === "teams") drawTeamsWorld();
+          if (mm.kind === "horror") drawHorrorWorld();
           for (let q of mm.guns) if (visible(me, q, range) || !me.alive) drawGun(ctx, q.x, q.y + 6, 1.3, true);
         }
         for (let p of [...players].sort((a, b) => a.y - b.y)) {
           if (p === me || (p.alive && (visible(me, p, range) || !me.alive)) || (!me.alive && !p.alive)) {
             if (mm && mm.kind !== "murder") drawModeUnder(p);
-            astronaut(ctx, p, !p.alive);
+            if (p.monster) {
+              if (!p.hidden || p === me) drawMonster(ctx, p);
+            } else astronaut(ctx, p, !p.alive);
             if (mm && mm.kind !== "murder") drawModeOver(p);
-            if (mm && p.gun && p.alive) drawGun(ctx, p.x + (p.dir < 0 ? -17 : 17), p.y - 6, p.dir < 0 ? -1 : 1);
+            if (mm && p.gun && p.alive && !p.monster) drawGun(ctx, p.x + (p.dir < 0 ? -17 : 17), p.y - 6, p.dir < 0 ? -1 : 1);
           }
         }
         if (mm)
@@ -4754,6 +5337,7 @@
           ctx.fillRect(0, 0, cw, ch);
         }
         if (mm?.kind === "teams" && zoneOwner(6) === me.team) spyMarks(ox, oy, range);
+        if (mm?.kind === "horror") horOverlay(ox, oy);
         if (sabotage) {
           let strong = sabotage.type === "reactor";
           ctx.fillStyle = `rgba(190,44,55,${(strong ? 0.1 : 0.04) + Math.sin(time * (strong ? 8 : 5)) * (strong ? 0.07 : 0.035)})`;
@@ -4761,15 +5345,17 @@
         }
         if (cfg.arrows) {
           if (showTasks && (me.alive || !me.imp)) for (let j of jobs) if (!j.done) edgeArrow(j.x, j.y, ox, oy, "#ffe49b", "");
-          if (mm && mm.kind !== "teams" && me.alive && !me.imp && !me.gun && !me.cure) {
+          if (mm && mm.kind !== "teams" && me.alive && !me.imp && (!me.gun || (mm.kind === "horror" && me.ammo < 4)) && !me.cure) {
             for (let q of [...mm.scrap].sort((a, b) => dist(me, a) - dist(me, b)).slice(0, 2)) edgeArrow(q.x, q.y, ox, oy, "#ffe49b", "");
           }
           if (me.alive) for (let q of sabPoints()) edgeArrow(q.x, q.y, ox, oy, "#ff6f78", "!");
           if (mm?.kind === "teams") teamArrows(ox, oy);
+          if (mm?.kind === "horror") horArrows(ox, oy);
         }
       }
       function use() {
         if (phase !== "play") return;
+        if (mm?.kind === "horror") return horUse();
         let q = nearRepair();
         if (q) {
           repair(q);
@@ -6703,7 +7289,7 @@
         modal(
           `<div class="eyebrow">ONLINE-RAUM</div><h2>Raum-Code: <span style="letter-spacing:6px;color:#76e9de">${html(net.code)}</span></h2><p class="muted">Freunde tippen im Hauptmenü auf „Mit Freunden online“ und geben diesen Code ein.</p><div id="olist" class="taskarea" style="display:flex;flex-wrap:wrap;gap:6px 14px"></div>${
             host
-              ? `<div class="grid"><label class="field">Modus<select id="lmode"><option value="classic">Klassisch · Impostor</option><option value="murder">Mörder · Detektiv</option><option value="infect">Infektion</option><option value="teams">Rot gegen Blau</option></select></label><label class="field">Spieler gesamt<select id="lsize">${[4, 5, 6, 7, 8, 9, 10].map((n) => `<option value="${n}">${n} Spieler</option>`).join("")}</select></label><label class="field">Impostors<select id="lcount"><option value="1">1</option><option value="2">2</option></select></label><label class="field">Aufgaben<select id="ltasks"><option value="3">3 · Kurz</option><option value="5">5 · Normal</option><option value="8">8 · Lang</option></select></label><label class="field">Bots<select id="llevel"><option value="0">Leicht</option><option value="1">Normal</option><option value="2">Schwer</option></select></label><label class="field">Besprechungszeit<select id="ltalk"><option value="45">45 Sekunden</option><option value="60">60 Sekunden</option><option value="90">90 Sekunden</option></select></label></div><label class="toggle"><input id="lshape" type="checkbox" ${cfg.shape ? "checked" : ""}> Gestaltwandler erlauben</label><p id="lmodehint" class="muted" hidden style="margin:6px 0 0"></p>`
+              ? `<div class="grid"><label class="field">Modus<select id="lmode"><option value="classic">Klassisch · Impostor</option><option value="murder">Mörder · Detektiv</option><option value="infect">Infektion</option><option value="teams">Rot gegen Blau</option><option value="horror">Horror · Monster</option></select></label><label class="field" id="lmonwrap" hidden>Monster<select id="lmonster"><option value="bot">Bot</option><option value="player">Zufälliger Spieler</option></select></label><label class="field">Spieler gesamt<select id="lsize">${[4, 5, 6, 7, 8, 9, 10].map((n) => `<option value="${n}">${n} Spieler</option>`).join("")}</select></label><label class="field">Impostors<select id="lcount"><option value="1">1</option><option value="2">2</option></select></label><label class="field">Aufgaben<select id="ltasks"><option value="3">3 · Kurz</option><option value="5">5 · Normal</option><option value="8">8 · Lang</option></select></label><label class="field">Bots<select id="llevel"><option value="0">Leicht</option><option value="1">Normal</option><option value="2">Schwer</option></select></label><label class="field">Besprechungszeit<select id="ltalk"><option value="45">45 Sekunden</option><option value="60">60 Sekunden</option><option value="90">90 Sekunden</option></select></label></div><label class="toggle"><input id="lshape" type="checkbox" ${cfg.shape ? "checked" : ""}> Gestaltwandler erlauben</label><p id="lmodehint" class="muted" hidden style="margin:6px 0 0"></p>`
               : `<p class="muted">Warte, bis der Host die Runde startet …</p>`
           }<div class="endrow"><button id="oleave">Raum verlassen</button><button id="oinvite">Einladen 🔗</button>${host ? '<button class="primary" id="ostart">STARTEN ▶</button>' : ""}</div>`,
         );
@@ -6723,6 +7309,7 @@
           $("lsize").value = cfg.size;
           $("lcount").value = cfg.count;
           $("lmode").value = cfg.mode;
+          $("lmonster").value = cfg.monster || "bot";
           sizeRule();
           $("lsize").onchange = () => ((cfg.size = +$("lsize").value), sizeRule());
           $("lmode").onchange = sizeRule;
@@ -6732,6 +7319,7 @@
           $("ostart").onclick = () => {
             cfg.size = +$("lsize").value;
             cfg.mode = $("lmode").value;
+            cfg.monster = $("lmonster").value;
             cfg.count = +$("lcount").value;
             cfg.taskCount = +$("ltasks").value;
             cfg.level = +$("llevel").value;
@@ -6812,7 +7400,7 @@
             refresh();
             checkWin();
           }
-        } else if (d.k === "infect" || d.k === "cure" || d.k === "freeze") {
+        } else if (["infect", "cure", "freeze", "eat", "mshoot", "rep"].includes(d.k)) {
           if (mm && mm.kind !== "murder") modeInput(p, d);
         } else if (d.k === "shoot") {
           let t = players[d.id];
@@ -6922,6 +7510,16 @@
           me.det = me.gun = !!d.det;
           if (d.teams) players.forEach((p, i) => (p.team = d.teams[i]));
           if (mm.kind === "infect" && me.imp) me.p0 = true;
+          if (mm.kind === "horror") {
+            mm.mon = d.mon;
+            mm.hp = mm.maxHp = 100;
+            mm.sys = horSystems();
+            mm.noise = [];
+            mm.ping = 0;
+            let m = players[d.mon];
+            if (m) m.monster = m.imp = true;
+            me.imp = me === m;
+          }
         }
         close();
         if (matchMedia("(pointer:coarse)").matches) fullscreen();
@@ -7054,6 +7652,10 @@
           beep(1200, 0.06);
         } else if (d.k === "note") notify(d.text, 3.5);
         else if (d.k === "mmnote") {
+          if (d.ammo !== undefined) {
+            me.gun = true;
+            me.ammo = d.ammo;
+          }
           if (d.scrap !== undefined) {
             me.scrap = d.scrap;
             beep(620 + d.scrap * 25, 0.05);
@@ -7267,7 +7869,7 @@
         let list = d.list
           .map(
             (p, i) =>
-              `<div class="endplayer ${p.i ? "isimp" : ""}"><span class="dot" style="background:${p.c}"></span>${html(p.n)}${players[i] === me ? " (du)" : ""}<small>${d.kind === "infect" ? (p.z ? "Patient Null" : p.i ? "Infiziert" : "Gesund") : d.kind === "teams" ? (p.tm ? "Team Blau" : "Team Rot") : d.mm ? (p.i ? "Mörder" : p.r ? "Detektiv" : "Unschuldig") : p.i ? "Impostor" : "Crew · " + p.d + "/" + p.t}${p.a ? "" : " · ✝"}</small></div>`,
+              `<div class="endplayer ${p.i ? "isimp" : ""}"><span class="dot" style="background:${p.c}"></span>${html(p.n)}${players[i] === me ? " (du)" : ""}<small>${d.kind === "horror" ? (p.i ? "Monster" : "Crew") : d.kind === "infect" ? (p.z ? "Patient Null" : p.i ? "Infiziert" : "Gesund") : d.kind === "teams" ? (p.tm ? "Team Blau" : "Team Rot") : d.mm ? (p.i ? "Mörder" : p.r ? "Detektiv" : "Unschuldig") : p.i ? "Impostor" : "Crew · " + p.d + "/" + p.t}${p.a ? "" : " · ✝"}</small></div>`,
           )
           .join("");
         modal(
