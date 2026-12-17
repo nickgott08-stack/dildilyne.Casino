@@ -1593,6 +1593,86 @@
         background: linear-gradient(180deg, #0b151bf0, #0a1318 10px);
         box-shadow: 0 -1px 0 #22404a;
       }
+      .taskarea canvas.fitc {
+        width: auto;
+        max-width: 100%;
+        margin: 0 auto;
+      }
+      @media (max-height: 500px) {
+        .helmrow button {
+          min-height: 40px !important;
+        }
+        .taskarea p {
+          margin: 0 0 6px;
+        }
+      }
+      .helmrow {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-top: 8px;
+      }
+      .helmrow button {
+        min-height: 54px;
+        font-size: 15px;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      .votegrid button.deadvote {
+        opacity: 0.5;
+        cursor: default;
+      }
+      .votegrid button.deadvote .vn {
+        text-decoration: line-through;
+        text-decoration-color: #ff4f4a;
+        text-decoration-thickness: 2px;
+      }
+      .mapsmall {
+        padding: 6px 10px;
+        font-size: 12px;
+        margin-right: 8px;
+        align-self: center;
+      }
+      .meethead > .mright {
+        display: flex;
+        align-items: center;
+      }
+      .meetmap {
+        position: fixed;
+        inset: 0;
+        z-index: 90;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px;
+        background: #01050af0;
+      }
+      .meetmapbox {
+        width: min(100%, 1000px);
+        max-height: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .meetmapbox canvas {
+        width: 100%;
+        height: auto;
+        max-height: calc(100vh - 80px);
+        object-fit: contain;
+        box-shadow: inset 0 0 0 1px #3b5863;
+      }
+      .meetmapbox .maphead {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        justify-content: space-between;
+      }
+      .meetmapbox h2 {
+        margin: 0;
+        font-family: var(--mono);
+        text-transform: uppercase;
+        font-size: 18px;
+      }
     </style>
   </head>
   <body>
@@ -2128,7 +2208,7 @@
       }
       const rc = (r) => point(r, r.w / 2, r.h / 2 + 0.5);
       const definitions = [
-        ["Tafel reinigen", 0, "wipe", 7.5, 1.4],
+        ["Tafel reinigen", 0, "board", 7.5, 1.4],
         ["Beamer verbinden", 0, "code", 12, 2.9],
         ["Kabel verbinden", 4, "wire", 10.5, 8.2],
         ["Daten übertragen", 5, "upload", 5, 2.8],
@@ -2142,7 +2222,7 @@
         ["Spannung kalibrieren", 4, "timing", 3, 2.9],
         ["Schilde ausrichten", 5, "slider", 12, 4.4],
         ["Kameras neu starten", 6, "simon", 3.5, 2.1],
-        ["Kurs stabilisieren", 7, "slider", 8.5, 2.7],
+        ["Kurs stabilisieren", 7, "helm", 8.5, 2.7],
         ["Motor ausrichten", 9, "timing", 6.4, 5.6],
         ["Frequenz einstellen", 11, "slider", 5, 2.6],
         ["Proben analysieren", 3, "scan", 7.5, 6.5],
@@ -2943,7 +3023,7 @@
         }
       }
       // So lange braucht ein Bot für eine Aufgabe (Sekunden)
-      const TASK_TIME = { wipe: 7, code: 6, wire: 6, upload: 10, route: 6, sort: 7, hold: 8, scan: 11, simon: 8, timing: 6, slider: 6 };
+      const TASK_TIME = { board: 9, helm: 8, wipe: 7, code: 6, wire: 6, upload: 10, route: 6, sort: 7, hold: 8, scan: 11, simon: 8, timing: 6, slider: 6 };
       const taskTime = (type) => (TASK_TIME[type] || 7) + Math.random() * 4;
       function arrive(b) {
         let goal = b.goal;
@@ -4160,7 +4240,393 @@
         };
       }
       // Neue Mini-Aufgaben (Touch-freundlich)
+      // Abstand Punkt–Strecke
+      function segDist(p, a, b) {
+        let dx = b.x - a.x,
+          dy = b.y - a.y,
+          l = dx * dx + dy * dy,
+          t = l ? clamp(((p.x - a.x) * dx + (p.y - a.y) * dy) / l, 0, 1) : 0;
+        return Math.hypot(p.x - a.x - t * dx, p.y - a.y - t * dy);
+      }
+      function canvasPos(c, e) {
+        let r = c.getBoundingClientRect();
+        return { x: ((e.clientX - r.left) * c.width) / r.width, y: ((e.clientY - r.top) * c.height) / r.height };
+      }
       const PUZ = {
+        // TAFEL: echte Kreide wegwischen (Schwamm), Fortschritt in Prozent
+        board(w, finish) {
+          const CW = 420,
+            CH = 230;
+          w.innerHTML = `<p>Wisch die Kreide mit dem Finger weg.</p><canvas id="bd" class="fitc" width="${CW}" height="${CH}"></canvas><div class="progress" style="margin-top:8px"><div id="bdbar" style="width:0%"></div></div>`;
+          let c = $("bd"),
+            g = c.getContext("2d"),
+            ch = document.createElement("canvas");
+          ch.width = CW;
+          ch.height = CH;
+          let k = ch.getContext("2d");
+          k.fillStyle = k.strokeStyle = "#eef1e2e6";
+          k.lineCap = k.lineJoin = "round";
+          k.font = "700 23px 'Chalkboard SE','Comic Sans MS','Segoe Print',cursive";
+          let texts = shuffle(["E = mc²", "a² + b² = c²", "7 · 8 = 56", "Orion → Mars", "x = 42", "Hausaufgabe!", "π ≈ 3,14", "v = s / t", "Test am Fr.", "√81 = 9"]).slice(0, 4);
+          texts.forEach((t, i) => {
+            k.save();
+            k.translate(26 + (i % 2) * 205 + Math.random() * 18, 48 + Math.floor(i / 2) * 64 + Math.random() * 10);
+            k.rotate((Math.random() - 0.5) * 0.09);
+            k.fillText(t, 0, 0);
+            k.restore();
+          });
+          // Kritzeleien, Pfeil, Kreis
+          for (let j = 0; j < 3; j++) {
+            k.lineWidth = 2 + Math.random() * 2;
+            k.beginPath();
+            let x = 30 + Math.random() * 300,
+              y = 168 + Math.random() * 40;
+            k.moveTo(x, y);
+            for (let n = 0; n < 6; n++) k.lineTo((x += 9 + Math.random() * 22), y + (Math.random() - 0.5) * 26);
+            k.stroke();
+          }
+          k.lineWidth = 3;
+          k.beginPath();
+          k.arc(360, 185, 22, 0, TAU);
+          k.stroke();
+          // Kreideschleier
+          k.globalAlpha = 0.16;
+          for (let j = 0; j < 6; j++) {
+            k.beginPath();
+            k.ellipse(Math.random() * CW, Math.random() * CH, 70, 26, Math.random() * 3, 0, TAU);
+            k.fill();
+          }
+          k.globalAlpha = 1;
+          const count = () => {
+            let d = k.getImageData(0, 0, CW, CH).data,
+              n = 0;
+            for (let i = 3; i < d.length; i += 24) if (d[i] > 30) n++;
+            return n;
+          };
+          const total = count() || 1;
+          let last = null,
+            sponge = null,
+            dust = [],
+            done = false,
+            tick = 0;
+          function paint() {
+            let bg = g.createLinearGradient(0, 0, 0, CH);
+            bg.addColorStop(0, "#21483b");
+            bg.addColorStop(1, "#173629");
+            g.fillStyle = bg;
+            g.fillRect(0, 0, CW, CH);
+            g.fillStyle = "#ffffff08";
+            for (let i = 0; i < 9; i++) g.fillRect(((i * 53) % CW) + 10, 0, 22, CH);
+            g.drawImage(ch, 0, 0);
+            // Holzrahmen + Kreideablage
+            g.lineWidth = 8;
+            g.strokeStyle = "#7a5233";
+            g.strokeRect(4, 4, CW - 8, CH - 8);
+            for (let d of dust) {
+              g.fillStyle = `rgba(240,240,225,${d.a})`;
+              g.fillRect(d.x, d.y, 2, 2);
+            }
+            if (sponge) {
+              g.save();
+              g.translate(sponge.x, sponge.y);
+              g.rotate(-0.15);
+              g.fillStyle = "#f2c94c";
+              g.fillRect(-24, -13, 48, 26);
+              g.fillStyle = "#3d6fd1";
+              g.fillRect(-24, 6, 48, 7);
+              g.restore();
+            }
+          }
+          function wipe(e) {
+            if (done) return;
+            let q = canvasPos(c, e);
+            k.save();
+            k.globalCompositeOperation = "destination-out";
+            k.strokeStyle = "#000";
+            k.lineWidth = 36;
+            k.lineCap = "round";
+            k.beginPath();
+            k.moveTo((last || q).x, (last || q).y);
+            k.lineTo(q.x, q.y);
+            k.stroke();
+            k.restore();
+            if (last && dist(last, q) > 3)
+              for (let i = 0; i < 2; i++) dust.push({ x: q.x + (Math.random() - 0.5) * 40, y: q.y + 12 + Math.random() * 10, a: 0.6 });
+            last = sponge = q;
+            if (++tick % 5 === 0) check();
+          }
+          function check() {
+            let left = count() / total,
+              pct = Math.min(100, Math.round(((1 - left) / 0.95) * 100));
+            $("bdbar").style.width = pct + "%";
+            $("taskinfo").textContent = pct + " % sauber";
+            if (left < 0.05 && !done) {
+              done = true;
+              k.clearRect(0, 0, CW, CH);
+              paint();
+              finish();
+            }
+          }
+          (function anim() {
+            if (!$("bd") || done) return;
+            dust = dust.filter((d) => (d.a -= 0.02) > 0).map((d) => ((d.y += 0.6), d));
+            paint();
+            requestAnimationFrame(anim);
+          })();
+          c.onpointerdown = (e) => {
+            e.preventDefault();
+            c.setPointerCapture(e.pointerId);
+            last = null;
+            wipe(e);
+          };
+          c.onpointermove = (e) => c.hasPointerCapture(e.pointerId) && wipe(e);
+          c.onpointerup = c.onpointercancel = () => {
+            last = null;
+            sponge = null;
+            check();
+          };
+          $("taskinfo").textContent = "0 % sauber";
+        },
+        // FLUGROUTE: Route mit dem Finger ziehen, Wegpunkte in Reihenfolge, Asteroiden meiden
+        route(w, finish) {
+          const CW = 420,
+            CH = 230;
+          w.innerHTML = `<p>In einem Zug: <b>Start → 1 → 2 → 3 → Ziel</b>. Asteroiden meiden!</p><canvas id="rt" class="fitc" width="${CW}" height="${CH}"></canvas>`;
+          let c = $("rt"),
+            g = c.getContext("2d"),
+            rint = (a, b) => a + Math.random() * (b - a);
+          let nodes = [{ x: 30, y: rint(50, 180) }, { x: 120, y: rint(35, 195) }, { x: 210, y: rint(35, 195) }, { x: 300, y: rint(35, 195) }, { x: 390, y: rint(50, 180) }];
+          let rocks = [];
+          for (let tries = 0; tries < 400 && rocks.length < 6; tries++) {
+            let r = { x: rint(60, 370), y: rint(20, 210), r: rint(14, 24) };
+            let ok = nodes.every((n) => dist(n, r) > r.r + 26) && rocks.every((o) => dist(o, r) > o.r + r.r + 6);
+            for (let i = 1; i < nodes.length && ok; i++) if (segDist(r, nodes[i - 1], nodes[i]) < r.r + 17) ok = false;
+            if (ok) rocks.push(r);
+          }
+          c._route = { nodes, rocks };
+          let stars = Array.from({ length: 70 }, () => ({ x: Math.random() * CW, y: Math.random() * CH, s: Math.random() < 0.2 ? 2 : 1 }));
+          let trail = [],
+            next = 0,
+            drawing = false,
+            done = false,
+            crash = null;
+          function paint() {
+            g.fillStyle = "#050c18";
+            g.fillRect(0, 0, CW, CH);
+            for (let s of stars) rect(g, s.x, s.y, s.s, s.s, "#9fb6d8");
+            g.strokeStyle = "#1b3350";
+            g.lineWidth = 1;
+            for (let x = 0; x < CW; x += 35) line(g, x, 0, x, CH, "#10203a", 1);
+            for (let y = 0; y < CH; y += 35) line(g, 0, y, CW, y, "#10203a", 1);
+            for (let r of rocks) {
+              circle(g, r.x, r.y, r.r, "#5c5350", "#2b2523");
+              circle(g, r.x - r.r * 0.3, r.y - r.r * 0.2, r.r * 0.28, "#4a4240");
+              circle(g, r.x + r.r * 0.35, r.y + r.r * 0.3, r.r * 0.18, "#4a4240");
+            }
+            if (crash) {
+              g.fillStyle = "#ff4f4a55";
+              g.beginPath();
+              g.arc(crash.x, crash.y, 26, 0, TAU);
+              g.fill();
+            }
+            if (trail.length > 1) {
+              g.save();
+              g.shadowColor = "#4fe3c9";
+              g.shadowBlur = 8;
+              g.strokeStyle = "#4fe3c9";
+              g.lineWidth = 3;
+              g.lineJoin = g.lineCap = "round";
+              g.beginPath();
+              g.moveTo(trail[0].x, trail[0].y);
+              for (let q of trail) g.lineTo(q.x, q.y);
+              g.stroke();
+              g.restore();
+            }
+            nodes.forEach((n, i) => {
+              let reached = i < next,
+                first = i === 0,
+                lastN = i === nodes.length - 1;
+              if (first) {
+                rect(g, n.x - 13, n.y - 9, 26, 18, reached ? "#2f8f7c" : "#8aa3b5");
+                rect(g, n.x - 18, n.y - 3, 36, 6, "#5e7488");
+                text(g, "START", n.x, n.y + 26, "#cfe0ea", 9);
+              } else if (lastN) {
+                circle(g, n.x, n.y, 16, reached ? "#2f8f7c" : "#c26b3f", "#ffcf9a");
+                g.strokeStyle = "#ffcf9a88";
+                g.beginPath();
+                g.ellipse(n.x, n.y, 25, 7, -0.3, 0, TAU);
+                g.stroke();
+                text(g, "ZIEL", n.x, n.y + 30, "#ffcf9a", 9);
+              } else {
+                circle(g, n.x, n.y, 14, reached ? "#2f8f7c" : i === next ? "#b78b2a" : "#203a52", "#a0bac5");
+                text(g, i, n.x, n.y + 4, "#fff", 12);
+              }
+            });
+          }
+          function fail(msg, q) {
+            drawing = false;
+            trail = [];
+            next = 0;
+            crash = q || null;
+            $("taskinfo").textContent = msg;
+            beep(140, 0.15);
+            buzz(80);
+            paint();
+            setTimeout(() => ((crash = null), !done && $("rt") && paint()), 500);
+          }
+          function move(e) {
+            if (!drawing || done) return;
+            let q = canvasPos(c, e);
+            trail.push(q);
+            let hit = rocks.find((r) => dist(r, q) < r.r + 3);
+            if (hit) return fail("Asteroid getroffen! Nochmal von der Station starten.", q);
+            if (dist(q, nodes[next]) < 18) {
+              next++;
+              beep(420 + next * 70, 0.07);
+              if (next === nodes.length) {
+                done = true;
+                paint();
+                finish();
+                return;
+              }
+            } else if (nodes.slice(next + 1).some((n) => dist(q, n) < 16)) return fail("Falsche Reihenfolge! Erst Wegpunkt " + next + ".", q);
+            $("taskinfo").textContent = next < nodes.length - 1 ? "Weiter zu Wegpunkt " + next : "Weiter zum Ziel";
+            paint();
+          }
+          c.onpointerdown = (e) => {
+            e.preventDefault();
+            let q = canvasPos(c, e);
+            if (dist(q, nodes[0]) > 28) {
+              $("taskinfo").textContent = "Beginne an der Station (links)";
+              return;
+            }
+            c.setPointerCapture(e.pointerId);
+            drawing = true;
+            trail = [nodes[0]];
+            next = 1;
+            beep(420, 0.05);
+            paint();
+          };
+          c.onpointermove = move;
+          c.onpointerup = c.onpointercancel = () => {
+            if (drawing && !done) fail("Route unterbrochen – in einem Zug ziehen!");
+          };
+          $("taskinfo").textContent = "Beginne an der Station (links)";
+          paint();
+        },
+        // KURS: Schiff driftet, mit Steuerdüsen im grünen Bereich halten
+        helm(w, finish) {
+          const CW = 420,
+            CH = 210;
+          w.innerHTML = `<p>Halte die Nadel im <b style="color:#4fe3c9">grünen Bereich</b>, bis die Leiste voll ist.</p><canvas id="hm" class="fitc" width="${CW}" height="${CH}"></canvas><div class="helmrow"><button id="hl" style="touch-action:none">◀ BACKBORD</button><button id="hr" style="touch-action:none">STEUERBORD ▶</button></div>`;
+          let c = $("hm"),
+            g = c.getContext("2d"),
+            a = (Math.random() < 0.5 ? -1 : 1) * (25 + Math.random() * 15),
+            v = 0,
+            force = 0,
+            nextF = 0,
+            inp = 0,
+            fill = 0,
+            t0 = performance.now(),
+            prev = t0,
+            done = false;
+          const hold = (b, d) => {
+            b.onpointerdown = (e) => {
+              e.preventDefault();
+              inp = d;
+              try {
+                b.setPointerCapture(e.pointerId);
+              } catch {}
+            };
+            b.onpointerup = b.onpointercancel = b.onlostpointercapture = () => inp === d && (inp = 0);
+          };
+          hold($("hl"), -1);
+          hold($("hr"), 1);
+          c.onpointerdown = (e) => {
+            e.preventDefault();
+            c.setPointerCapture(e.pointerId);
+            inp = canvasPos(c, e).x < CW / 2 ? -1 : 1;
+          };
+          c.onpointermove = (e) => c.hasPointerCapture(e.pointerId) && (inp = canvasPos(c, e).x < CW / 2 ? -1 : 1);
+          c.onpointerup = c.onpointercancel = () => (inp = 0);
+          function paint() {
+            g.fillStyle = "#04100e";
+            g.fillRect(0, 0, CW, CH);
+            let cx = CW / 2,
+              cy = 175,
+              R = 140,
+              ang = (d) => -Math.PI / 2 + (d * Math.PI) / 180;
+            // Skala
+            g.lineWidth = 16;
+            g.strokeStyle = "#13302c";
+            g.beginPath();
+            g.arc(cx, cy, R, ang(-85), ang(85));
+            g.stroke();
+            g.strokeStyle = "#4fe3c9";
+            g.beginPath();
+            g.arc(cx, cy, R, ang(-12), ang(12));
+            g.stroke();
+            g.strokeStyle = "#ff4f4a88";
+            for (let [s1, s2] of [[-85, -60], [60, 85]]) {
+              g.beginPath();
+              g.arc(cx, cy, R, ang(s1), ang(s2));
+              g.stroke();
+            }
+            for (let d = -80; d <= 80; d += 10) {
+              let r1 = d % 30 ? R - 14 : R - 22;
+              line(g, cx + Math.cos(ang(d)) * r1, cy + Math.sin(ang(d)) * r1, cx + Math.cos(ang(d)) * (R - 8), cy + Math.sin(ang(d)) * (R - 8), "#5d8a86", 2);
+            }
+            // Nadel
+            let inside = Math.abs(a) < 12;
+            g.save();
+            g.translate(cx, cy);
+            g.rotate(ang(a) + Math.PI / 2);
+            g.fillStyle = inside ? "#4fe3c9" : "#ffb43c";
+            g.beginPath();
+            g.moveTo(0, -R + 6);
+            g.lineTo(6, 0);
+            g.lineTo(-6, 0);
+            g.closePath();
+            g.fill();
+            g.restore();
+            circle(g, cx, cy, 10, "#1c313c", "#5d7f8a");
+            // Düsenflamme
+            if (inp) text(g, inp < 0 ? "◀◀ SCHUB" : "SCHUB ▶▶", cx, cy - 30, "#ffb43c", 12);
+            text(g, `KURS ${a >= 0 ? "+" : ""}${a.toFixed(0)}°`, cx, 24, inside ? "#4fe3c9" : "#ffb43c", 14);
+            // Stabilität
+            rect(g, 20, CH - 16, CW - 40, 8, "#13302c");
+            rect(g, 20, CH - 16, (CW - 40) * fill, 8, "#4fe3c9");
+          }
+          function step(now) {
+            if (!$("hm") || done) return;
+            let dt = Math.min(0.05, (now - prev) / 1000);
+            prev = now;
+            let el = (now - t0) / 1000;
+            if (el > nextF) {
+              force = (Math.random() - 0.5) * 70 * (1 + Math.min(0.5, el / 16));
+              nextF = el + 0.7 + Math.random() * 1.1;
+            }
+            v += (force + inp * 120) * dt;
+            v *= Math.pow(0.08, dt);
+            a += v * dt;
+            if (Math.abs(a) > 85) {
+              a = Math.sign(a) * 85;
+              v *= -0.3;
+            }
+            if (Math.abs(a) < 12) fill = Math.min(1, fill + dt / 4);
+            else fill = Math.max(0, fill - dt / 12);
+            $("taskinfo").textContent = "Stabilität " + Math.round(fill * 100) + " %";
+            paint();
+            if (fill >= 1) {
+              done = true;
+              finish();
+              return;
+            }
+            requestAnimationFrame(step);
+          }
+          c._helm = () => ({ a, fill });
+          requestAnimationFrame(step);
+        },
         hold(w, finish, t) {
           w.innerHTML =
             '<p>Hebel gedrückt halten, bis der Behälter leer ist.</p><div class="progress" style="width:100%;height:20px"><div id="holdbar"></div></div><button id="lever" class="bigpress">⬇ HEBEL HALTEN</button>';
@@ -4391,6 +4857,41 @@
           p.y = q.y;
         }
       }
+      // Karte während der Besprechung (über dem Chat, ohne ihn zu schließen)
+      function meetMap(spot) {
+        $("meetmap")?.remove();
+        let el = document.createElement("div");
+        el.id = "meetmap";
+        el.className = "meetmap";
+        el.innerHTML = `<div class="meetmapbox"><div class="maphead"><h2>Stationskarte</h2><small class="muted">Weiß: du${spot ? " · Rot: Fundort der Leiche" : ""}</small><button id="mmclose">Schließen</button></div><canvas width="980" height="600"></canvas></div>`;
+        document.body.append(el);
+        let c = el.querySelector("canvas").getContext("2d");
+        c.drawImage(art, 0, 0, 980, 600);
+        c.save();
+        c.scale(980 / W, 600 / H);
+        for (let r of rooms) {
+          c.lineWidth = 10;
+          c.strokeStyle = "#07111dcc";
+          c.font = "800 62px system-ui";
+          c.textAlign = "center";
+          c.strokeText(r.name, r.x * T + (r.w * T) / 2, r.y * T + r.h * T - 40);
+          c.fillStyle = "#fff";
+          c.fillText(r.name, r.x * T + (r.w * T) / 2, r.y * T + r.h * T - 40);
+        }
+        if (spot) {
+          circle(c, spot.x, spot.y, 30, "#ff4f4a", "#ffffff");
+          c.fillStyle = "#fff";
+          c.font = "900 40px system-ui";
+          c.fillText("✖", spot.x, spot.y + 14);
+        }
+        circle(c, me.x, me.y, 30, "#fff", "#152233");
+        c.fillStyle = "#152233";
+        c.font = "900 26px system-ui";
+        c.fillText("DU", me.x, me.y + 9);
+        c.restore();
+        el.querySelector("#mmclose").onclick = () => el.remove();
+        el.onclick = (e) => e.target === el && el.remove();
+      }
       function meeting(reason, body, reporter) {
         if (!running()) return;
         if (phase !== "play") close();
@@ -4424,7 +4925,7 @@
           mustVote = !body,
           L = LV();
         const later = (fn, ms) => timers.push(setTimeout(() => roundId === id && !voteDone && $("chat") && fn(), ms));
-        toAll({ k: "mopen", reason, live: live.map((p) => p.id), talk: cfg.talk, must: mustVote, rep: reporter.id, body: !!body });
+        toAll({ k: "mopen", reason, live: live.map((p) => p.id), talk: cfg.talk, must: mustVote, rep: reporter.id, body: !!body, bx: body ? Math.round(body.x) : undefined, by: body ? Math.round(body.y) : undefined });
         let topic = body?.room || roomAt(reporter),
           firstAccuser = {},
           spoke = new Set(),
@@ -4447,9 +4948,10 @@
           }
         }
         modal(
-          `<div class="meethead"><div><div class="eyebrow">BESPRECHUNG / ${live.length} AKTIV</div><h2>${html(reason)}</h2></div><div class="timer"><b id="mtime">${talkLeft}</b><small>Sek.</small></div></div><div class="progress mbar"><div id="mbar" style="width:100%"></div></div><div class="chatlayout"><div class="chatcol"><div id="chat" class="chat" aria-live="polite"></div><div class="chips" id="chips"></div><div class="chatinput"><input id="msg" maxlength="160" placeholder="${me.alive ? "Eigene Nachricht …" : "Geister können nicht reden"}" ${me.alive ? "" : "disabled"}><button id="send" ${me.alive ? "" : "disabled"}>➤</button></div></div><div class="votecol">${mustVote ? '<div class="mustvote">NOTFALL: Jeder muss jemanden wählen – kein Überspringen!</div>' : ""}<div id="voters" class="votegrid"></div><button id="skip" style="width:100%;margin-top:6px" ${me.alive ? "" : "disabled"} ${mustVote && me.alive ? "hidden" : ""}>${me.alive ? "Überspringen" : "Du bist ein Geist – nur zuschauen"}</button><small class="muted" id="votehint">${me.alive ? "Name antippen = auswählen · nochmal tippen = abstimmen" : ""}</small></div></div>`,
+          `<div class="meethead"><div><div class="eyebrow">BESPRECHUNG / ${live.length} AKTIV</div><h2>${html(reason)}</h2></div><div class="mright"><button id="mmap" class="mapsmall">▧ Karte</button><div class="timer"><b id="mtime">${talkLeft}</b><small>Sek.</small></div></div></div><div class="progress mbar"><div id="mbar" style="width:100%"></div></div><div class="chatlayout"><div class="chatcol"><div id="chat" class="chat" aria-live="polite"></div><div class="chips" id="chips"></div><div class="chatinput"><input id="msg" maxlength="160" placeholder="${me.alive ? "Eigene Nachricht …" : "Geister können nicht reden"}" ${me.alive ? "" : "disabled"}><button id="send" ${me.alive ? "" : "disabled"}>➤</button></div></div><div class="votecol">${mustVote ? '<div class="mustvote">NOTFALL: Jeder muss jemanden wählen – kein Überspringen!</div>' : ""}<div id="voters" class="votegrid"></div><button id="skip" style="width:100%;margin-top:6px" ${me.alive ? "" : "disabled"} ${mustVote && me.alive ? "hidden" : ""}>${me.alive ? "Überspringen" : "Du bist ein Geist – nur zuschauen"}</button><small class="muted" id="votehint">${me.alive ? "Name antippen = auswählen · nochmal tippen = abstimmen" : ""}</small></div></div>`,
           true,
         );
+        $("mmap").onclick = () => meetMap(body);
         function say(p, msg) {
           if (!$("chat")) return;
           let div = document.createElement("div"),
@@ -4852,6 +5354,13 @@
             };
             el.append(button);
           }
+          for (let b of players.filter((x) => !live.includes(x))) {
+            let button = document.createElement("button");
+            button.className = "deadvote";
+            button.disabled = true;
+            button.innerHTML = `<span class="dot" style="background:${b.color}"></span><span class="vn">${html(b.name)}${b === me ? " (du)" : ""}</span><span class="voted">✝</span>`;
+            el.append(button);
+          }
           $("skip").disabled = !me.alive || votes.has(me.id);
         }
         function castMine(choice) {
@@ -4944,6 +5453,7 @@
           voteDone = true;
           timers.forEach((t) => (clearTimeout(t), clearInterval(t)));
           net.meet = null;
+          $("meetmap")?.remove();
           for (let p of live) if (!votes.has(p.id) && p.alive) votes.set(p.id, mustVote ? (rnd(live.filter((o) => o !== p))?.id ?? -1) : -1);
           let counts = {};
           for (let v of votes.values()) counts[v] = (counts[v] || 0) + 1;
@@ -5489,6 +5999,7 @@
         else if (d.k === "say") net.gm?.say(players[d.id], d.text);
         else if (d.k === "voted") net.gm?.voted(d.id);
         else if (d.k === "result") {
+          $("meetmap")?.remove();
           if (net.gm) net.gm.stop();
           net.gm = null;
           modal(`<h2>Abstimmung beendet</h2><div class="taskarea results resgrid">${d.rows}</div><p>${d.verdict}</p><small class="muted">Gleich geht's weiter …</small>`);
@@ -5539,9 +6050,10 @@
           mustVote = d.must,
           reporter = players[d.rep];
         modal(
-          `<div class="meethead"><div><div class="eyebrow">BESPRECHUNG / ${live.length} AKTIV</div><h2>${html(d.reason)}</h2></div><div class="timer"><b id="mtime">${talkLeft}</b><small>Sek.</small></div></div><div class="progress mbar"><div id="mbar" style="width:100%"></div></div><div class="chatlayout"><div class="chatcol"><div id="chat" class="chat" aria-live="polite"></div><div class="chips" id="chips"></div><div class="chatinput"><input id="msg" maxlength="160" placeholder="${me.alive ? "Eigene Nachricht …" : "Geister können nicht reden"}" ${me.alive ? "" : "disabled"}><button id="send" ${me.alive ? "" : "disabled"}>➤</button></div></div><div class="votecol">${mustVote ? '<div class="mustvote">NOTFALL: Jeder muss jemanden wählen – kein Überspringen!</div>' : ""}<div id="voters" class="votegrid"></div><button id="skip" style="width:100%;margin-top:6px" ${me.alive ? "" : "disabled"} ${mustVote && me.alive ? "hidden" : ""}>${me.alive ? "Überspringen" : "Du bist ein Geist – nur zuschauen"}</button><small class="muted" id="votehint">${me.alive ? "Name antippen = auswählen · nochmal tippen = abstimmen" : ""}</small></div></div>`,
+          `<div class="meethead"><div><div class="eyebrow">BESPRECHUNG / ${live.length} AKTIV</div><h2>${html(d.reason)}</h2></div><div class="mright"><button id="mmap" class="mapsmall">▧ Karte</button><div class="timer"><b id="mtime">${talkLeft}</b><small>Sek.</small></div></div></div><div class="progress mbar"><div id="mbar" style="width:100%"></div></div><div class="chatlayout"><div class="chatcol"><div id="chat" class="chat" aria-live="polite"></div><div class="chips" id="chips"></div><div class="chatinput"><input id="msg" maxlength="160" placeholder="${me.alive ? "Eigene Nachricht …" : "Geister können nicht reden"}" ${me.alive ? "" : "disabled"}><button id="send" ${me.alive ? "" : "disabled"}>➤</button></div></div><div class="votecol">${mustVote ? '<div class="mustvote">NOTFALL: Jeder muss jemanden wählen – kein Überspringen!</div>' : ""}<div id="voters" class="votegrid"></div><button id="skip" style="width:100%;margin-top:6px" ${me.alive ? "" : "disabled"} ${mustVote && me.alive ? "hidden" : ""}>${me.alive ? "Überspringen" : "Du bist ein Geist – nur zuschauen"}</button><small class="muted" id="votehint">${me.alive ? "Name antippen = auswählen · nochmal tippen = abstimmen" : ""}</small></div></div>`,
           true,
         );
+        $("mmap").onclick = () => meetMap(d.bx !== undefined ? { x: d.bx, y: d.by } : null);
         function say(p, msg) {
           if (!$("chat") || !p) return;
           let div = document.createElement("div"),
@@ -5596,6 +6108,13 @@
                 renderChips();
               }
             };
+            el.append(button);
+          }
+          for (let b of players.filter((x) => !live.includes(x))) {
+            let button = document.createElement("button");
+            button.className = "deadvote";
+            button.disabled = true;
+            button.innerHTML = `<span class="dot" style="background:${b.color}"></span><span class="vn">${html(b.name)}${b === me ? " (du)" : ""}</span><span class="voted">✝</span>`;
             el.append(button);
           }
           $("skip").disabled = !me.alive || myVote !== null;
