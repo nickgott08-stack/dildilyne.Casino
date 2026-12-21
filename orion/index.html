@@ -2462,7 +2462,7 @@
         audioInit();
         phase = "lobby";
         modal(
-          `<div class="eyebrow">LOKALE LOBBY / 4–10 SPIELER</div><h2>Runde erstellen</h2><div class="grid"><label class="field">Dein Name<input id="lname" maxlength="18" value="${html(cfg.name)}"></label><label class="field">Modus<select id="lmode"><option value="classic">Klassisch · Impostor</option><option value="murder">Mörder · Detektiv</option><option value="teams">Räuber &amp; Gendarm</option><option value="horror">Horror · Monster</option><option value="escape">Funkstille · Escape-Room</option></select></label><label class="field" id="lmonwrap" hidden>Monster<select id="lmonster"><option value="bot">Bot</option><option value="player">Ich bin das Monster</option></select></label><label class="field">Mitspieler<select id="lsize">${[4, 5, 6, 7, 8, 9, 10].map((n) => `<option value="${n}">${n} Spieler · ${n - 1} Bots</option>`).join("")}</select></label><label class="field">Impostors<select id="lcount"><option value="1">1</option><option value="2">2</option></select></label><label class="field">Deine Rolle<select id="lrole"><option value="random">Zufällig</option><option value="crew">Crew</option><option value="imp">Impostor</option></select></label><label class="field">Aufgaben pro Crewmitglied<select id="ltasks"><option value="3">3 · Kurz</option><option value="5">5 · Normal</option><option value="8">8 · Lang</option></select></label><label class="field">Bots<select id="llevel"><option value="0">Leicht · vergesslich</option><option value="1">Normal</option><option value="2">Schwer · aufmerksam</option></select></label><label class="field">Besprechungszeit<select id="ltalk"><option value="45">45 Sekunden</option><option value="60">60 Sekunden</option><option value="90">90 Sekunden</option></select></label></div><label class="toggle"><input id="lshape" type="checkbox" ${cfg.shape ? "checked" : ""}> Gestaltwandler erlauben</label><p id="lmodehint" class="muted" hidden style="margin:6px 0 0"></p><div class="row" id="colors"></div><div class="endrow"><button id="lcancel">Zurück</button><button class="primary" id="launch">STARTEN ▶</button></div>`,
+          `<div class="eyebrow">LOKALE LOBBY / 4–10 SPIELER</div><h2>Runde erstellen</h2><div class="grid"><label class="field">Dein Name<input id="lname" maxlength="18" value="${html(cfg.name)}"></label><label class="field">Modus<select id="lmode"><option value="classic">Klassisch · Impostor</option><option value="murder">Mörder · Detektiv</option><option value="teams">Räuber &amp; Gendarm</option><option value="horror">Horror · Monster</option><option value="escape">Funkstille · Escape-Room</option></select></label><label class="field" id="lmonwrap" hidden>Monster<select id="lmonster"><option value="bot">Bot</option><option value="player">Ich bin das Monster</option></select></label><label class="field" id="lescwrap" hidden>Bots<select id="lescbots"><option value="2">Bot-Team + Bot-Gegner (Blau)</option><option value="1">Nur Bots im eigenen Team</option><option value="0">Ganz allein (Übung)</option></select></label><label class="field">Mitspieler<select id="lsize">${[4, 5, 6, 7, 8, 9, 10].map((n) => `<option value="${n}">${n} Spieler · ${n - 1} Bots</option>`).join("")}</select></label><label class="field">Impostors<select id="lcount"><option value="1">1</option><option value="2">2</option></select></label><label class="field">Deine Rolle<select id="lrole"><option value="random">Zufällig</option><option value="crew">Crew</option><option value="imp">Impostor</option></select></label><label class="field">Aufgaben pro Crewmitglied<select id="ltasks"><option value="3">3 · Kurz</option><option value="5">5 · Normal</option><option value="8">8 · Lang</option></select></label><label class="field">Bots<select id="llevel"><option value="0">Leicht · vergesslich</option><option value="1">Normal</option><option value="2">Schwer · aufmerksam</option></select></label><label class="field">Besprechungszeit<select id="ltalk"><option value="45">45 Sekunden</option><option value="60">60 Sekunden</option><option value="90">90 Sekunden</option></select></label></div><label class="toggle"><input id="lshape" type="checkbox" ${cfg.shape ? "checked" : ""}> Gestaltwandler erlauben</label><p id="lmodehint" class="muted" hidden style="margin:6px 0 0"></p><div class="row" id="colors"></div><div class="endrow"><button id="lcancel">Zurück</button><button class="primary" id="launch">STARTEN ▶</button></div>`,
         );
         $("lsize").value = cfg.size;
         $("lcount").value = cfg.count;
@@ -2470,6 +2470,8 @@
         $("lmonster").value = cfg.monster || "bot";
         sizeRule();
         $("lsize").onchange = $("lmode").onchange = sizeRule;
+        $("lescbots").value = cfg.escBots || "2";
+        $("lescbots").onchange = sizeRule;
         $("lrole").value = cfg.role;
         $("ltasks").value = cfg.taskCount;
         $("llevel").value = cfg.level;
@@ -2491,6 +2493,7 @@
           cfg.size = +$("lsize").value;
           cfg.mode = $("lmode").value;
           cfg.monster = $("lmonster").value;
+          cfg.escBots = $("lescbots").value;
           cfg.count = +$("lcount").value;
           cfg.role = $("lrole").value;
           updateModeBtn();
@@ -2504,7 +2507,7 @@
         };
       }
       const MODE_HINT = {
-        escape: "Funkstille (Escape-Room): Zwei Teams, jedes auf seinem eigenen Schiff – ihr seht euch nicht. Pro Team sitzt einer in der Leitstelle (Kamera, Karte, Handbuch) und kann sich nicht bewegen; das Außenteam löst die Rätsel. Wer zuerst die Rettungskapsel startet, gewinnt. Nur echte Spieler (am besten 2 + 1 pro Team, online). Allein = Übungsmodus.",
+        escape: "Funkstille (Escape-Room): Zwei Teams, jedes auf seinem eigenen Schiff – ihr seht euch nicht. Pro Team sitzt einer in der Leitstelle (Kamera, Karte, Handbuch) und kann sich nicht bewegen; das Außenteam löst die Rätsel. Wer zuerst die Rettungskapsel startet, gewinnt. Online nur echte Spieler (am besten 2 + 1 pro Team). Allein mit Bots: Als Außenteam hilft dir eine Bot-Leitstelle; als Leitstelle beschreiben dir 2 Bots per Funk, was sie sehen, und tun, was du sagst (Zahlen, Wörter, Farben, Pfeile, 📍, JETZT!).",
         murder: "Mörder-Modus: Der Mörder bekommt Zielkarten (nur das Aussehen) und muss 2–4 Ziele erledigen. Der Detektiv (versteckte Waffe) bekommt vom Informanten Hinweise auf das Ziel und muss es beschützen. 10 Schrott = eigene Waffe, alle 4 Schrott ein Hinweis. Falsches Opfer = Mörder leuchtet 5 s rot. Wer einen Unschuldigen erschießt, stirbt selbst.",
         infect: "Infektion: Patient Null ist heimlich infiziert und steckt andere durch Berührung an – niemand sieht, wer infiziert ist. Sammle 4 Schrottteile für eine Heilspritze. Zur Halbzeit kommt der AUSBRUCH: Infizierte leuchten grün. Ist bei Zeitablauf noch jemand gesund, gewinnen die Gesunden.",
         horror: "Horror: Ein Monster ist an Bord und hört jedes Geräusch. Repariert gemeinsam 8 kaputte Systeme im ganzen Schiff, bevor die Zeit abläuft (zu zweit doppelt so schnell). Schleichen = leise, Stillstehen = unsichtbar für das Monster. Wirf Schrott, um es wegzulocken. Nur der Wachmann hat einen Betäuber.",
@@ -2522,11 +2525,12 @@
         $("lcount").disabled = murder;
         if (murder) $("lcount").value = "1";
         if ($("lrole")) {
-          $("lrole").options[1].textContent = mode === "teams" ? "Team Rot (fängt zuerst)" : "Crew";
-          $("lrole").options[2].textContent = { murder: "Mörder", teams: "Team Blau" }[mode] || "Impostor";
-          $("lrole").disabled = mode === "horror" || mode === "escape";
+          $("lrole").options[1].textContent = mode === "teams" ? "Team Rot (fängt zuerst)" : mode === "escape" ? "Außenteam" : "Crew";
+          $("lrole").options[2].textContent = { murder: "Mörder", teams: "Team Blau", escape: "Leitstelle" }[mode] || "Impostor";
+          $("lrole").disabled = mode === "horror" || (mode === "escape" && $("lescbots")?.value === "0");
         }
         if ($("lmonwrap")) $("lmonwrap").hidden = mode !== "horror";
+        if ($("lescwrap")) $("lescwrap").hidden = mode !== "escape";
         $("lsize").disabled = mode === "escape";
         if ($("lmodehint")) {
           $("lmodehint").hidden = !murder;
@@ -3388,7 +3392,7 @@
         const murder = cfg.mode !== "classic" && !!cfg.mode,
           kind = murder ? cfg.mode : null;
         // Funkstille: nur echte Spieler, keine Bots
-        const N = kind === "escape" ? clamp(humans.length || 1, 1, 10) : clamp(Math.max(humans.length, +cfg.size || 10), 4, 10);
+        const N = kind === "escape" ? (online ? clamp(humans.length, 1, 10) : cfg.escBots === "0" ? 1 : (cfg.role === "imp" ? 3 : cfg.role === "crew" ? 2 : rnd([2, 3])) + (cfg.escBots === "1" ? 0 : 3)) : clamp(Math.max(humans.length, +cfg.size || 10), 4, 10);
         let impIds = shuffle(Array.from({ length: N }, (_, i) => i)).slice(0, kind === "teams" || kind === "horror" || kind === "escape" ? 0 : kind === "infect" && N >= 8 ? 2 : N >= 7 && !murder ? cfg.count : 1);
         if (!online && cfg.role === "crew" && impIds.includes(0) && impIds.length)
           impIds[impIds.indexOf(0)] = rnd(Array.from({ length: N - 1 }, (_, i) => i + 1).filter((i) => !impIds.includes(i)));
@@ -4037,7 +4041,7 @@
           else nextBotGoal(b);
           return;
         }
-        let calm = b.alive && !mm?.kind?.match(/teams|infect/) && !["hunt", "body", "repair", "double", "emergency", "vent", "chase", "flee"].includes(b.goal?.type);
+        let calm = b.alive && !mm?.kind?.match(/teams|infect|escape/) && !["hunt", "body", "repair", "double", "emergency", "vent", "chase", "flee"].includes(b.goal?.type);
         if (calm) {
           // kurz stehen bleiben
           if (Math.random() < dt * 0.05) {
@@ -4692,7 +4696,7 @@
       const escActive = (T, i) => !T.done[i] && T.pz[i].stage === escStage(T);
       const escField = (t) => players.filter((p) => p.team === t && !p.op);
       // wer wirklich spielt (Host: ohne verlassene Spieler; Gäste kennen das nicht)
-      const escLive = (t) => escField(t).filter((p) => net.role === "guest" || p === me || p.remote);
+      const escLive = (t) => escField(t).filter((p) => net.role === "guest" || !net.inGame || p === me || p.remote);
       function escSpot(r, used = [], minD = 90) {
         let all = navcells.map(center).filter((q) => roomOf(q) === r),
           good = shuffle(all.filter((q) => free(q.x, q.y, 26)));
@@ -4716,6 +4720,14 @@
           p.team = size[0] <= size[1] ? 0 : 1;
           size[p.team]++;
         }
+        let botRole = null;
+        if (!net.inGame && players.length > 1) {
+          // allein mit Bots: Team Rot = du + Bot(s), Team Blau = Bot-Gegner
+          let mine = players.length - (cfg.escBots === "1" ? 0 : 3);
+          botRole = mine >= 3 ? "op" : "field";
+          players.forEach((p, i) => (p.team = i < mine ? 0 : 1));
+          size = [mine, players.length - mine];
+        }
         // Leitstelle: pro Team einer (ab 2 Spielern), reihum – wer am seltensten dran war
         players.forEach((p) => (p.op = false));
         for (let t of [0, 1]) {
@@ -4725,6 +4737,12 @@
             o = rnd(tm.filter((p) => (escOpHist[p.name] || 0) === low));
           o.op = true;
           escOpHist[o.name] = (escOpHist[o.name] || 0) + 1;
+        }
+        if (botRole) {
+          players.forEach((p) => (p.op = false));
+          (botRole === "op" ? me : players[1]).op = true;
+          let opp = players.find((p) => p.team === 1);
+          if (opp) opp.op = true;
         }
         let spawn = navcells
           .map(center)
@@ -4740,6 +4758,8 @@
           p.goal = null;
         });
         mm = { kind: "escape", left: ESC_TIME, scrap: [], guns: [], tr: [], esc: escMake(size) };
+        if (botRole && size[1]) mm.esc.teams[1].sim = 1;
+        players.forEach((p) => (p.eb = null));
         escInitUI();
       }
       function escMake(size) {
@@ -4969,25 +4989,28 @@
         for (let r of list) {
           if (r === me) escShowMsg(from, txt, to);
           else if (r.remote) toOne(r, { k: "emsg", f: from.id, t: txt, to });
+          else if (!net.inGame) escBotHear(r, txt);
         }
       }
       function escPingTeam(t, x, y) {
         for (let p of escField(t)) {
           if (p === me) escShowPing(x, y);
           else if (p.remote) toOne(p, { k: "eping", x: Math.round(x), y: Math.round(y) });
+          else if (!net.inGame) (p.eb ||= { i: -1, inbox: [] }).ping = { x, y };
         }
       }
       // ----- Tick (Host/allein)
       function escTick(dt) {
         if (mm.escWin !== undefined) return;
         mm.esc.teams.forEach((T, t) => {
+          if (!net.inGame) T.sim ? escSim(T, t) : escBotOp(t);
           // Bauteile einsammeln
           let pi = T.pz.findIndex((q) => q.type === "parts");
           if (pi >= 0 && escActive(T, pi))
             T.pp.forEach((v, k) => {
               if (v !== -1) return;
               let s = T.pz[pi].d.pos[k],
-                p = escField(t).find((o) => o.alive && dist(o, s) < 34);
+                p = escField(t).find((o) => o.alive && dist(o, s) < 34 && (net.inGame || o === me || T.pz[o.eb?.i]?.type === "parts"));
               if (!p) return;
               T.pp[k] = p.id;
               escNote(p, `${ESC_PART[k][0]} Bauteil eingesammelt! Bring es zum Generator.`);
@@ -5707,6 +5730,310 @@
         let T = escTeam();
         T.pz.forEach((q, i) => escActive(T, i) && q.at.forEach((a) => circle(c, a.x, a.y, 22, "#ffe79d", "#14202c")));
       }
+      // ----- Bots (nur allein/offline): Bot-Leitstelle, Bot-Außenteam, Bot-Gegnerteam
+      const ESC_SHAPE_NAME = ["rot ▲", "blau ■", "gelb ●"];
+      function escBotHear(r, txt) {
+        let T = mm.esc.teams[r.team];
+        if (r.op) {
+          if (T.bo) T.bo.ask = time + 1.5;
+        } else (r.eb ||= { i: -1, inbox: [] }).inbox.push(txt);
+      }
+      // Gegnerteam aus Bots: löst seine Rätsel einfach nach Zeit
+      const ESC_SIM = { wires: [80, 170], symbols: [80, 170], radio: [100, 190], code: [120, 220], dark: [90, 190], parts: [150, 260], lever: [40, 90] };
+      function escSim(T, t) {
+        T.simAt ||= {};
+        T.pz.forEach((q, i) => {
+          if (!escActive(T, i)) return;
+          let [a, b] = ESC_SIM[q.type];
+          if (!T.simAt[i]) T.simAt[i] = time + a + Math.random() * (b - a);
+          else if (time >= T.simAt[i]) escSolve(t, i, escField(t)[0] || players.find((p) => p.team === t));
+        });
+      }
+      // Bot-Leitstelle: hilft dem Menschen draußen
+      function escHint(T, bo, q, i, k) {
+        let R = mm.esc.rules,
+          d = q.d;
+        if (q.type === "wires") return `Box ${d.serial}, ${d.cols.length} Kabel … laut Handbuch: Schneide das ${escWireAns(d, R.wc) + 1}. Kabel!`;
+        if (q.type === "symbols") return `Drück in dieser Reihenfolge: ${escSymAns(d, R).join(" → ")}`;
+        if (q.type === "radio") return `Lampe ${ESC_C[d.lamp][0]} ${d.blink ? "blinkt" : "leuchtet ruhig"} → ${R.rad[d.lamp]} ${d.blink ? "vor" : "zurück"}. Das Wort heißt ${d.word}.`;
+        if (q.type === "code") {
+          if (!k) return (bo.code[i] = 1), `Farben notiert! Geh zum Tastenfeld in ${escRoom(q.at[1])}.`;
+          return bo.code[i] ? `Der Code ist ${escCodeAns(d, R).split("").join(" ")}.` : `Ich brauch erst die Farben vom Signalturm in ${escRoom(q.at[0])}.`;
+        }
+        if (q.type === "parts") return T.pp.includes(-1) ? "Es fehlen noch Bauteile – ich zeig sie dir (📍)." : `Reihenfolge von links nach rechts: ${d.sol.map((n) => ESC_SHAPE_NAME[n]).join(" · ")}`;
+        if (q.type === "lever") return `Zieh den Hebel – dann schnell zum anderen in ${escRoom(q.at[1 - k])}! Du hast 30 Sekunden.`;
+        if (q.type === "dark") return "Ich sehe den Schalter auf der Kamera – folge meinen Pfeilen!";
+        return "";
+      }
+      function escBotOp(t) {
+        let T = mm.esc.teams[t],
+          o = players.find((p) => p.team === t && p.op && p !== me && !p.remote),
+          f = escField(t).find((p) => p === me);
+        if (!o || !f) return;
+        let bo = (T.bo ||= { t: 0, st: 0, said: {}, ask: 0, here: null, code: {}, pk: -1, pT: 0, dT: 0, pinged: {} });
+        if (time < bo.t) return;
+        bo.t = time + 0.5;
+        const say = (txt) => escRoute(o, txt, -1);
+        let st = escStage(T);
+        if (st !== bo.st) {
+          bo.st = st;
+          bo.stT = time + 2.5;
+        }
+        if (bo.stT && time > bo.stT) {
+          bo.stT = 0;
+          let act = T.pz.filter((q, i) => escActive(T, i));
+          if (act.length) say(`${st === 1 ? "Hallo! " : ""}Jetzt dran: ${act.map((q) => `${ESC_T[q.type].name} (${escRoom(q.at[0])})`).join(", ")}.`);
+        }
+        // Teile: immer zum nächsten zeigen
+        let pi = T.pz.findIndex((q) => q.type === "parts");
+        if (pi >= 0 && escActive(T, pi)) {
+          let q = T.pz[pi],
+            left = [0, 1, 2].filter((n) => T.pp[n] === -1).sort((a, b) => dist(f, q.d.pos[a]) - dist(f, q.d.pos[b]));
+          if (left.length && (left[0] !== bo.pk || time - bo.pT > 25)) {
+            bo.pk = left[0];
+            bo.pT = time;
+            let s = q.d.pos[left[0]];
+            escPingTeam(t, s.x, s.y);
+            say(`Ein Bauteil (${ESC_PART[left[0]][0]}) liegt in ${roomAt(s)} – ich hab's markiert 📍`);
+          }
+          if (!left.length && !bo.said["allparts"]) {
+            bo.said["allparts"] = 1;
+            say(`Alle Teile! Ab zum Generator in ${escRoom(q.at[0])}.`);
+          }
+        }
+        // Dunkler Raum: lotsen
+        let di = T.pz.findIndex((q) => q.type === "dark");
+        if (di >= 0 && escActive(T, di) && escDark()) {
+          let s = T.pz[di].d.sw[T.pz[di].d.real];
+          if (!bo.pinged[di]) {
+            bo.pinged[di] = 1;
+            escPingTeam(t, s.x, s.y);
+            say("Ich seh dich auf der Nachtsicht! Der echte Schalter ist markiert 📍");
+          } else if (time > bo.dT) {
+            bo.dT = time + 3;
+            let dx = s.x - f.x,
+              dy = s.y - f.y;
+            say(Math.hypot(dx, dy) < 40 ? "✋ Stopp – drück den Schalter!" : Math.abs(dx) > Math.abs(dy) ? (dx < 0 ? "⬅ Links" : "➡ Rechts") : dy < 0 ? "⬆ Hoch" : "⬇ Runter");
+          }
+        }
+        // Station in der Nähe?
+        let best = null;
+        T.pz.forEach((q, i) => {
+          if (!escActive(T, i) || q.type === "dark") return;
+          q.at.forEach((a, k) => {
+            let d = dist(f, a);
+            if (!best || d < best.d) best = { i, k, q, d };
+          });
+        });
+        if (!best) return;
+        let { i, k, q } = best,
+          key = i + ":" + k + ":" + (escUI.lock[i] || 0) + ":" + (q.type === "parts" ? T.pp.join() : q.type === "code" ? bo.code[i] || 0 : "");
+        if (best.d < 75) {
+          if (bo.here?.key !== key) bo.here = { key, since: time };
+          if ((time - bo.here.since > 3.5 && !bo.said[key]) || (bo.ask && time > bo.ask)) {
+            bo.said[key] = 1;
+            bo.ask = 0;
+            say(escHint(T, bo, q, i, k));
+          }
+        } else {
+          bo.here = null;
+          if (bo.ask && time > bo.ask) {
+            bo.ask = 0;
+            say(`Geh zum ${ESC_T[q.type].name} in ${escRoom(q.at[k])} – folge den gelben Pfeilen.`);
+          }
+        }
+      }
+      // Bot-Außenteam: beschreibt, was es sieht, und macht, was die Leitstelle sagt
+      function escBotSay(b, txt) {
+        escRoute(b, txt, -1);
+      }
+      function escBotDesc(b, q, k) {
+        let d = q.d;
+        if (q.type === "wires") return `Kabelkasten, Box ${d.serial}: ${d.cols.map((c, n) => `${n + 1} ${ESC_C[c][0]}`).join(", ")}. Welches Kabel schneide ich?`;
+        if (q.type === "symbols") return `Schloss: ${d.sym.map((g, n) => `${n + 1}=${g}`).join("  ")}. Reihenfolge? (z. B. 3 1 4 2)`;
+        if (q.type === "radio") return `Funkgerät: Lampe ${ESC_C[d.lamp][0]}, ${d.blink ? "blinkt" : "leuchtet ruhig"}. Wort: ${d.enc}. Was heißt das?`;
+        if (q.type === "code") return k ? "Bin am Tastenfeld. Welcher Code? (4 Zahlen)" : `Signalturm: ${d.lamps.map((c) => ESC_C[c][0]).join(", ")}. Ich geh zum Tastenfeld.`;
+        if (q.type === "dark") return "Hier ist es stockdunkel! Zeig mir den Schalter (📍) oder lotse mich mit den Pfeilen.";
+        if (q.type === "parts") return "Ich mach den Generator. Wo sind die Bauteile? Zeig sie mir auf der Karte (📍)!";
+        if (q.type === "lever") return `Bin an Hebel ${k + 1} (${escRoom(q.at[k])}). Sag „JETZT!“`;
+        return "";
+      }
+      function escBotField(b) {
+        let t = b.team,
+          T = mm.esc.teams[t],
+          s = (b.eb ||= { i: -1, inbox: [] });
+        if (T.sim || b.op) return false;
+        if ((b.stunT || 0) > time) return false;
+        let mates = escField(t).filter((p) => p !== b && p !== me && !p.remote);
+        let inbox = s.inbox.splice(0);
+        // Hebel: auf „JETZT“ (fast) gleichzeitig ziehen
+        let lq = T.pz[s.i];
+        if (lq?.type === "lever" && escActive(T, s.i)) {
+          if (/JETZT/i.test(inbox.join(" ")) && dist(b, lq.at[s.k]) < 170) s.pullAt = time + Math.random() * 0.2;
+          if (s.pullAt && time >= s.pullAt) {
+            s.pullAt = 0;
+            escLever(b, T, s.i, s.k);
+          }
+        }
+        // Auftrag wählen
+        if (s.i < 0 || !escActive(T, s.i)) {
+          let act = T.pz.map((q, i) => i).filter((i) => escActive(T, i));
+          if (!act.length) return false;
+          let taken = mates.map((m) => m.eb?.i);
+          s.i = act.find((i) => !taken.includes(i)) ?? act[0];
+          let q = T.pz[s.i];
+          s.k = q.type === "lever" ? Math.min(1, escField(t).filter((p) => p !== me).indexOf(b)) : 0;
+          s.st = "go";
+          s.buf = "";
+          s.ping = null;
+          s.lockT = 0;
+          s.helper = taken.includes(s.i) && q.type !== "lever";
+          if (s.helper) {
+            b.wait = 1;
+            return false;
+          }
+          if (q.type === "parts") {
+            s.st = "ask";
+            s.askT = 0;
+          } else setGoal(b, q.at[s.k], "esc");
+        }
+        let q = T.pz[s.i],
+          d = q.d,
+          R = mm.esc.rules,
+          i = s.i;
+        if (s.helper) {
+          // Helfer mit Bauteilen bringt sie zum Generator
+          if (q.type === "parts" && T.pp.includes(b.id) && !T.pp.includes(-1) && dist(b, q.at[0]) > 90 && !b.route.length) setGoal(b, q.at[0], "esc");
+          return false;
+        }
+        let txt = inbox.join(" "),
+          up = txt.toUpperCase(),
+          nav = q.type === "dark" || q.type === "parts";
+        if (!nav) {
+          s.ping = null;
+          up = up.replace(/LINKS|RECHTS|HOCH|RUNTER|STOPP/g, "");
+        }
+        if (q.type === "parts" && !T.pp.includes(-1) && !s.allIn) {
+          s.allIn = 1;
+          s.askT = -99;
+        }
+        // Pfeile / Punkt (nur bei Notstrom und Generator)
+        let dir = /LINKS/.test(up) ? [-1, 0] : /RECHTS/.test(up) ? [1, 0] : /HOCH/.test(up) ? [0, -1] : /RUNTER/.test(up) ? [0, 1] : null;
+        if (dir) setGoal(b, { x: b.x + dir[0] * 96, y: b.y + dir[1] * 96 }, "esc");
+        if (/STOPP/.test(up)) {
+          b.route = [];
+          b.goal = null;
+          if (q.type === "dark") s.press = 1;
+        }
+        if (s.ping) {
+          let p = s.ping;
+          s.ping = null;
+          s.pingGo = p;
+          setGoal(b, p, "esc");
+        }
+        if (s.pingGo && !b.route.length) {
+          let p = s.pingGo;
+          s.pingGo = null;
+          if (q.type === "dark") s.press = 1;
+          else if (q.type === "parts") {
+            let n = [0, 1, 2].find((n) => T.pp[n] === -1 && dist(d.pos[n], b) < 100);
+            if (n !== undefined) setGoal(b, d.pos[n], "esc");
+            else escBotSay(b, "Hier ist nichts …");
+          }
+        }
+        if (s.press) {
+          s.press = 0;
+          let sw = d.sw
+            .map((x, n) => [n, dist(x, b)])
+            .filter((x) => x[1] < 60)
+            .sort((a, c) => a[1] - c[1])[0];
+          if (!sw) escBotSay(b, "Hier finde ich keinen Schalter.");
+          else if (sw[0] === d.real) escSolve(t, i, b);
+          else {
+            b.stunT = time + 3;
+            b.route = [];
+            escBotSay(b, "⚡ Autsch! Falscher Schalter!");
+          }
+          return false;
+        }
+        if (s.lockT > time) return false;
+        // angekommen?
+        if (s.st === "go") {
+          let target = q.type === "dark" ? q.at[0] : q.at[s.k];
+          if (dist(b, target) < 46 || (!b.route.length && dist(b, target) < 110) || (q.type === "dark" && roomOf(b)?.i === q.at[0].r)) {
+            b.route = [];
+            b.goal = null;
+            s.st = "ask";
+            s.askT = 0;
+          } else {
+            if (q.type === "code") s.buf += txt.replace(/[^0-9]/g, "");
+            if (!b.route.length) setGoal(b, target, "esc");
+            return false;
+          }
+        }
+        // fragen (und nach 25 s nochmal)
+        if (s.st === "ask" && time - (s.askT || -99) > 25) {
+          s.askT = time;
+          if (!(q.type === "code" && s.k)) s.buf = "";
+          if (q.type === "parts" && !T.pp.includes(-1)) {
+            if (dist(b, q.at[0]) > 60) {
+              s.askT = 0;
+              if (!b.route.length) setGoal(b, q.at[0], "esc");
+              return false;
+            }
+            escBotSay(b, "Alle Teile sind am Generator. Reihenfolge von links nach rechts? (Farben: Rot ▲, Blau ■, Gelb ●)");
+          } else escBotSay(b, escBotDesc(b, q, s.k));
+          if (q.type === "code" && !s.k) {
+            s.k = 1;
+            s.st = "go";
+            setGoal(b, q.at[1], "esc");
+          }
+          return false;
+        }
+        if (s.st !== "ask" || (!txt && !(q.type === "code" && s.k && s.buf.length >= 4))) return false;
+        // Antworten auswerten
+        const wrong = (secs, msg) => {
+          s.lockT = time + secs;
+          s.askT = time + secs - 25;
+          s.buf = "";
+          escBotSay(b, msg);
+        };
+        s.buf += txt.replace(/[^0-9]/g, "");
+        if (q.type === "wires" && s.buf) {
+          let n = +s.buf[0] - 1;
+          if (n === escWireAns(d, R.wc)) escSolve(t, i, b);
+          else wrong(10, `✂ Kabel ${n + 1} geschnitten … FALSCH! 10 s gesperrt.`);
+        } else if (q.type === "symbols" && s.buf.length >= 4) {
+          let order = [...s.buf.slice(0, 4)].map((c) => d.sym[+c - 1]);
+          if (order.join() === escSymAns(d, R).join()) escSolve(t, i, b);
+          else wrong(5, "Falsche Reihenfolge – 5 s gesperrt. Nochmal?");
+        } else if (q.type === "code" && s.k && s.buf.length >= 4) {
+          if (s.buf.slice(0, 4) === escCodeAns(d, R)) escSolve(t, i, b);
+          else wrong(5, `Code ${s.buf.slice(0, 4)} ist falsch – 5 s gesperrt.`);
+        } else if (q.type === "radio") {
+          let w = up.replace(/[^A-Z]/g, "");
+          if (w.length >= 4) {
+            if (w.includes(d.word)) escSolve(t, i, b);
+            else wrong(5, `„${w}“ ist falsch – 5 s gesperrt.`);
+          }
+        } else if (q.type === "parts" && !T.pp.includes(-1)) {
+          s.order ||= [];
+          for (let m of up.matchAll(/ROT|BLAU|GELB|▲|■|●/g)) {
+            let n = { ROT: 0, "▲": 0, BLAU: 1, "■": 1, GELB: 2, "●": 2 }[m[0]];
+            if (!s.order.includes(n)) s.order.push(n);
+          }
+          if (s.order.length >= 3) {
+            let order = s.order.slice(0, 3);
+            s.order = [];
+            // alle Teile müssen am Generator sein
+            if (T.pp.some((v) => v >= 0 && v < 10 && dist(players[v], q.at[0]) > 160)) return escBotSay(b, "Warte, mein Kollege bringt noch ein Teil …"), false;
+            T.pp = T.pp.map((v) => (v >= 10 ? b.id : v));
+            order.forEach((n, slot) => escSlot(players[T.pp[n]], T, i, n, slot));
+            if (!T.done[i]) wrong(3, "Falsche Reihenfolge – die Teile sind rausgesprungen! Nochmal?");
+          }
+        }
+        return false;
+      }
       // ----- Karten, HUD, Texte
       function escCard() {
         let T = escTeam(),
@@ -5715,10 +6042,11 @@
           col = TEAM_COL[me.team];
         return `<div class="rolecard"><div class="eyebrow">FUNKSTILLE · ESCAPE ROOM · <span style="color:${col}">TEAM ${TEAM_NAME[me.team].toUpperCase()}</span></div><h2 style="color:${col}">${me.op ? "LEITSTELLE" : T.solo ? "ALLEIN AN BORD" : "AUSSENTEAM"}</h2><p>${
           me.op
-            ? "Du sitzt in der Sicherheit und bewegst dich nicht. Du hast Karte, Kamera und das <b>Handbuch</b> – lösen kann die Rätsel aber nur dein Team. Lotse sie mit Funk oder redet einfach!"
+            ? "Du sitzt in der Sicherheit und bewegst dich nicht. Du hast Karte, Kamera und das <b>Handbuch</b> – lösen kann die Rätsel aber nur dein Team. Lotse sie mit Funk oder redet einfach!" +
+              (net.inGame ? "" : " <b>Dein Team sind Bots:</b> Sie funken dir, was sie sehen. Antworte mit Zahlen (Kabel, Reihenfolge, Code), dem Wort (Funkspruch), Farben (Generator), Pfeilen oder 📍 (Notstrom, Bauteile) und „JETZT!“ (Hebel). Mit „An:“ sprichst du einen Bot direkt an.")
             : T.solo
               ? "Übungsmodus: Du bist Außenteam und Leitstelle zugleich. Der Knopf „Leitstelle“ zeigt dir Karte, Kamera und Handbuch."
-              : `Ihr seid eingesperrt! Löst die Rätsel im Schiff (gelbe Pfeile). Die Lösungen kennt nur deine Leitstelle: <b>${html(op?.name || "?")}</b>. Beschreibe genau, was du siehst – mit 📻 Funk oder laut.`
+              : `Ihr seid eingesperrt! Löst die Rätsel im Schiff (gelbe Pfeile). Die Lösungen kennt nur deine Leitstelle: <b>${html(op?.name || "?")}</b>${net.inGame ? "" : " (Bot)"}. Beschreibe genau, was du siehst – mit 📻 Funk oder laut.`
         } 3 Stufen, ${escClock(ESC_TIME)} Minuten.${two ? ` Team ${TEAM_NAME[1 - me.team]} hat dieselben Rätsel auf einem eigenen Schiff – mit anderen Codes. Wer zuerst die Rettungskapsel startet, gewinnt!` : ""}</p><button id="begin" class="primary">RUNDE BEGINNEN</button></div>`;
       }
       function escRefresh() {
@@ -5749,7 +6077,7 @@
         if ($("escdesk")) escToRender();
       }
       const escStatus = () => `⏱ ${escClock(Math.max(0, mm.left))} · Stufe ${Math.min(3, escStage(escTeam()))}/3` + (escUI.stun > time ? " · ⚡ gelähmt" : "");
-      const escSpeed = (p) => (p.op ? 0 : p === me && escUI.stun > time ? 0 : 1);
+      const escSpeed = (p) => (p.op ? 0 : (p === me ? escUI.stun : p.stunT || 0) > time ? 0 : 1);
       function endTitle(kind, imps) {
         if (kind === "escape") return imps === -1 ? "Gleichstand!" : imps === 2 ? "Die Zeit ist abgelaufen." : "Team " + TEAM_NAME[+imps] + " gewinnt!";
         if (kind === "horror") return imps ? "Das Monster gewinnt." : "Die Crew ist entkommen!";
@@ -6098,7 +6426,7 @@
       }
       function modeObserve(b) {
         if (mm.kind === "horror") return horObserve(b);
-        if (mm.kind === "escape") return false;
+        if (mm.kind === "escape") return escBotField(b);
         if (b.cage >= 0 || b.frozen > 0) return false;
         if (isCop(b)) {
           if (mm.wait > 0) return false;
