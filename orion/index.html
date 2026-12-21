@@ -1776,6 +1776,412 @@
           font-size: 10.5px;
         }
       }
+      /* ===== Funkstille: Leitstelle & Rätsel ===== */
+      .escdesk {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-height: 0;
+        gap: 6px;
+      }
+      .escdesk button {
+        padding: 4px 9px;
+        font-size: 12px;
+        border-radius: 6px;
+      }
+      .escdesk button.on,
+      .dbtabs button.on {
+        outline: 2px solid #76e9de;
+        background: #123a3a;
+      }
+      .escdesk .dtop {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 13px;
+      }
+      .escdesk .dtop span {
+        flex: 1;
+        color: #a9c4cf;
+        font-family: var(--mono);
+        font-size: 12px;
+      }
+      .escdesk .dmain {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        gap: 8px;
+      }
+      .escdesk .dleft {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+      }
+      .escdesk .dtabs,
+      .dbtabs,
+      .dfollow,
+      .dto {
+        display: flex;
+        gap: 5px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      .escdesk .dpane {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        overflow: hidden;
+      }
+      .escdesk canvas {
+        border: 2px solid #2c4556;
+        border-radius: 6px;
+        touch-action: none;
+        display: block;
+      }
+      .dhint {
+        align-self: flex-start;
+      }
+      .dbtabs {
+        align-self: stretch;
+      }
+      .dbtabs button.ok {
+        color: #7dff9a;
+      }
+      .dbook {
+        align-self: stretch;
+        flex: 1;
+        overflow: auto;
+        font-size: 13px;
+        line-height: 1.45;
+        padding: 6px 10px;
+        background: #0a151c;
+        border: 1px solid #2c4556;
+        font-family: system-ui, sans-serif;
+      }
+      .dbook h4 {
+        margin: 8px 0 2px;
+        color: var(--amber);
+        font-family: var(--mono);
+      }
+      .dbook ol,
+      .dbook ul {
+        margin: 2px 0;
+        padding-left: 22px;
+      }
+      .dbook table {
+        border-collapse: collapse;
+        margin: 6px 0;
+      }
+      .dbook td,
+      .dbook th {
+        border: 1px solid #2c4556;
+        padding: 3px 9px;
+        text-align: center;
+      }
+      .esymtab td {
+        font: 24px/1.15 "Times New Roman", Georgia, serif;
+        padding: 2px 12px !important;
+      }
+      .ecw::before {
+        content: "";
+        display: inline-block;
+        width: 0.8em;
+        height: 0.8em;
+        margin-right: 3px;
+        vertical-align: -1px;
+        background: var(--c);
+        border: 1px solid #ffffffa0;
+      }
+      .ecw {
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .eshape {
+        font-size: 1.25em;
+        text-shadow: 0 0 2px #000;
+      }
+      .eclues li {
+        font-size: 15px;
+        margin: 4px 0;
+      }
+      .ealpha {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 2px;
+        font: 700 14px var(--mono);
+      }
+      .ealpha span {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        width: 21px;
+        padding: 2px 0;
+        background: #13242e;
+      }
+      .ealpha small {
+        font-size: 8px;
+        color: #8aa;
+      }
+      .escdesk .dside {
+        width: 236px;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        min-height: 0;
+        overflow: auto;
+      }
+      .dlog {
+        flex: 0 0 auto;
+        height: 72px;
+        overflow: auto;
+        font-size: 12px;
+        line-height: 1.35;
+        background: #071016;
+        border: 1px solid #2c4556;
+        padding: 4px 6px;
+        font-family: system-ui, sans-serif;
+      }
+      .dlog .mine {
+        opacity: 0.75;
+      }
+      .dlog .sys {
+        color: #ffe49b;
+        font-size: 11px;
+      }
+      .dq {
+        display: grid;
+        gap: 4px;
+        margin: 4px 0;
+      }
+      .dq.q4 {
+        grid-template-columns: repeat(4, 1fr);
+      }
+      .dq.q5 {
+        grid-template-columns: repeat(10, 1fr);
+      }
+      .dq.q6 {
+        grid-template-columns: repeat(6, 1fr);
+      }
+      .escdesk .dq.q4 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .escdesk .dq.q5 {
+        grid-template-columns: repeat(5, 1fr);
+      }
+      .escdesk .dq.q6 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .dq button {
+        text-transform: none !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        padding: 5px 2px !important;
+        font-size: 11.5px !important;
+        border-radius: 6px;
+        min-width: 0;
+        letter-spacing: 0;
+      }
+      .dq .ecb {
+        border-left: 9px solid var(--c) !important;
+      }
+      .dtext {
+        display: flex;
+        gap: 4px;
+      }
+      .dtext input {
+        flex: 1;
+        min-width: 0;
+        padding: 6px;
+      }
+      .dtext button {
+        padding: 4px 12px;
+      }
+      .emono {
+        font-family: var(--mono);
+        letter-spacing: 0.12em;
+        color: #ffe49b;
+      }
+      .ewires {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        margin: 8px 0;
+      }
+      .ewire {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 3px 10px !important;
+      }
+      .ewire i {
+        flex: 1;
+        height: 13px;
+        border-radius: 7px;
+        box-shadow: 0 0 0 1px #000c, 0 0 0 2px #ffffff30;
+      }
+      .ewire.cut i {
+        -webkit-mask: linear-gradient(90deg, #000 46%, transparent 46% 54%, #000 54%);
+        mask: linear-gradient(90deg, #000 46%, transparent 46% 54%, #000 54%);
+      }
+      .esym {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 10px;
+        margin: 10px 0;
+      }
+      .esym button {
+        font: 400 42px/1.1 "Times New Roman", Georgia, serif !important;
+        padding: 8px 0 !important;
+        letter-spacing: 0 !important;
+        text-transform: none !important;
+      }
+      .esym button.on {
+        background: #1f5a33;
+        outline: 2px solid #7dff9a;
+      }
+      .eword {
+        font: 800 34px var(--mono);
+        letter-spacing: 0.3em;
+        text-align: center;
+        color: #ffe49b;
+      }
+      .elamp {
+        display: inline-block;
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        vertical-align: -3px;
+        box-shadow: 0 0 10px currentColor;
+      }
+      .elamp.blink {
+        animation: eblink 0.6s steps(1) infinite;
+      }
+      @keyframes eblink {
+        50% {
+          opacity: 0.12;
+        }
+      }
+      .einput {
+        font: 800 26px var(--mono);
+        letter-spacing: 0.3em;
+        text-align: center;
+        min-height: 34px;
+        border-bottom: 2px solid #4fe3c9;
+        margin: 4px auto 8px;
+        width: fit-content;
+        min-width: 160px;
+        white-space: pre;
+      }
+      .ekeys {
+        display: grid;
+        grid-template-columns: repeat(13, 1fr);
+        gap: 4px;
+      }
+      .epad {
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 5px;
+        max-width: 440px;
+        margin: 0 auto;
+      }
+      .ekeys2 {
+        grid-template-columns: 1fr 1fr;
+        max-width: 240px;
+        margin-top: 5px;
+      }
+      .ekeys button,
+      .epad button {
+        padding: 7px 0 !important;
+        min-width: 0;
+      }
+      .elamps {
+        display: flex;
+        gap: 18px;
+        justify-content: center;
+        margin: 14px 0;
+        font: 700 14px var(--mono);
+      }
+      .elamps div {
+        text-align: center;
+      }
+      .elamps i {
+        display: block;
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        margin-bottom: 4px;
+        box-shadow: 0 0 18px currentColor;
+        border: 3px solid #0009;
+      }
+      .egen {
+        display: flex;
+        gap: 12px;
+        justify-content: center;
+        margin: 10px 0;
+      }
+      .eslot {
+        width: 86px;
+        height: 80px;
+        font-size: 36px !important;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 0 !important;
+      }
+      .eslot small {
+        font-size: 11px;
+      }
+      .eparts {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 6px;
+      }
+      .epart {
+        font-size: 26px !important;
+        padding: 2px 14px !important;
+      }
+      .epart.sel {
+        outline: 3px solid #ffe49b;
+      }
+      @media (max-height: 440px) {
+        .escdesk .dside {
+          width: 210px;
+        }
+        .dlog {
+          height: 56px;
+        }
+        .esym button {
+          font-size: 34px !important;
+          padding: 4px 0 !important;
+        }
+        .eword {
+          font-size: 26px;
+        }
+        .ekeys button,
+        .epad button {
+          padding: 4px 0 !important;
+        }
+        .elamps i {
+          width: 38px;
+          height: 38px;
+        }
+        .ewire {
+          padding: 1px 10px !important;
+        }
+        .ewires {
+          gap: 3px;
+          margin: 4px 0;
+        }
+      }
     </style>
   </head>
   <body>
@@ -2001,6 +2407,7 @@
         $("knob").style.transform = "translate(-50%,-50%)";
       }
       function notify(text, secs = 2.5) {
+        if ($("escdesk")) escSysLog(text);
         $("notice").textContent = text;
         $("notice").hidden = false;
         noticeUntil = time + secs;
@@ -2055,7 +2462,7 @@
         audioInit();
         phase = "lobby";
         modal(
-          `<div class="eyebrow">LOKALE LOBBY / 4–10 SPIELER</div><h2>Runde erstellen</h2><div class="grid"><label class="field">Dein Name<input id="lname" maxlength="18" value="${html(cfg.name)}"></label><label class="field">Modus<select id="lmode"><option value="classic">Klassisch · Impostor</option><option value="murder">Mörder · Detektiv</option><option value="teams">Räuber &amp; Gendarm</option><option value="horror">Horror · Monster</option></select></label><label class="field" id="lmonwrap" hidden>Monster<select id="lmonster"><option value="bot">Bot</option><option value="player">Ich bin das Monster</option></select></label><label class="field">Mitspieler<select id="lsize">${[4, 5, 6, 7, 8, 9, 10].map((n) => `<option value="${n}">${n} Spieler · ${n - 1} Bots</option>`).join("")}</select></label><label class="field">Impostors<select id="lcount"><option value="1">1</option><option value="2">2</option></select></label><label class="field">Deine Rolle<select id="lrole"><option value="random">Zufällig</option><option value="crew">Crew</option><option value="imp">Impostor</option></select></label><label class="field">Aufgaben pro Crewmitglied<select id="ltasks"><option value="3">3 · Kurz</option><option value="5">5 · Normal</option><option value="8">8 · Lang</option></select></label><label class="field">Bots<select id="llevel"><option value="0">Leicht · vergesslich</option><option value="1">Normal</option><option value="2">Schwer · aufmerksam</option></select></label><label class="field">Besprechungszeit<select id="ltalk"><option value="45">45 Sekunden</option><option value="60">60 Sekunden</option><option value="90">90 Sekunden</option></select></label></div><label class="toggle"><input id="lshape" type="checkbox" ${cfg.shape ? "checked" : ""}> Gestaltwandler erlauben</label><p id="lmodehint" class="muted" hidden style="margin:6px 0 0"></p><div class="row" id="colors"></div><div class="endrow"><button id="lcancel">Zurück</button><button class="primary" id="launch">STARTEN ▶</button></div>`,
+          `<div class="eyebrow">LOKALE LOBBY / 4–10 SPIELER</div><h2>Runde erstellen</h2><div class="grid"><label class="field">Dein Name<input id="lname" maxlength="18" value="${html(cfg.name)}"></label><label class="field">Modus<select id="lmode"><option value="classic">Klassisch · Impostor</option><option value="murder">Mörder · Detektiv</option><option value="teams">Räuber &amp; Gendarm</option><option value="horror">Horror · Monster</option><option value="escape">Funkstille · Escape-Room</option></select></label><label class="field" id="lmonwrap" hidden>Monster<select id="lmonster"><option value="bot">Bot</option><option value="player">Ich bin das Monster</option></select></label><label class="field">Mitspieler<select id="lsize">${[4, 5, 6, 7, 8, 9, 10].map((n) => `<option value="${n}">${n} Spieler · ${n - 1} Bots</option>`).join("")}</select></label><label class="field">Impostors<select id="lcount"><option value="1">1</option><option value="2">2</option></select></label><label class="field">Deine Rolle<select id="lrole"><option value="random">Zufällig</option><option value="crew">Crew</option><option value="imp">Impostor</option></select></label><label class="field">Aufgaben pro Crewmitglied<select id="ltasks"><option value="3">3 · Kurz</option><option value="5">5 · Normal</option><option value="8">8 · Lang</option></select></label><label class="field">Bots<select id="llevel"><option value="0">Leicht · vergesslich</option><option value="1">Normal</option><option value="2">Schwer · aufmerksam</option></select></label><label class="field">Besprechungszeit<select id="ltalk"><option value="45">45 Sekunden</option><option value="60">60 Sekunden</option><option value="90">90 Sekunden</option></select></label></div><label class="toggle"><input id="lshape" type="checkbox" ${cfg.shape ? "checked" : ""}> Gestaltwandler erlauben</label><p id="lmodehint" class="muted" hidden style="margin:6px 0 0"></p><div class="row" id="colors"></div><div class="endrow"><button id="lcancel">Zurück</button><button class="primary" id="launch">STARTEN ▶</button></div>`,
         );
         $("lsize").value = cfg.size;
         $("lcount").value = cfg.count;
@@ -2097,6 +2504,7 @@
         };
       }
       const MODE_HINT = {
+        escape: "Funkstille (Escape-Room): Zwei Teams, jedes auf seinem eigenen Schiff – ihr seht euch nicht. Pro Team sitzt einer in der Leitstelle (Kamera, Karte, Handbuch) und kann sich nicht bewegen; das Außenteam löst die Rätsel. Wer zuerst die Rettungskapsel startet, gewinnt. Nur echte Spieler (am besten 2 + 1 pro Team, online). Allein = Übungsmodus.",
         murder: "Mörder-Modus: Der Mörder bekommt Zielkarten (nur das Aussehen) und muss 2–4 Ziele erledigen. Der Detektiv (versteckte Waffe) bekommt vom Informanten Hinweise auf das Ziel und muss es beschützen. 10 Schrott = eigene Waffe, alle 4 Schrott ein Hinweis. Falsches Opfer = Mörder leuchtet 5 s rot. Wer einen Unschuldigen erschießt, stirbt selbst.",
         infect: "Infektion: Patient Null ist heimlich infiziert und steckt andere durch Berührung an – niemand sieht, wer infiziert ist. Sammle 4 Schrottteile für eine Heilspritze. Zur Halbzeit kommt der AUSBRUCH: Infizierte leuchten grün. Ist bei Zeitablauf noch jemand gesund, gewinnen die Gesunden.",
         horror: "Horror: Ein Monster ist an Bord und hört jedes Geräusch. Repariert gemeinsam 8 kaputte Systeme im ganzen Schiff, bevor die Zeit abläuft (zu zweit doppelt so schnell). Schleichen = leise, Stillstehen = unsichtbar für das Monster. Wirf Schrott, um es wegzulocken. Nur der Wachmann hat einen Betäuber.",
@@ -2116,9 +2524,10 @@
         if ($("lrole")) {
           $("lrole").options[1].textContent = mode === "teams" ? "Team Rot (fängt zuerst)" : "Crew";
           $("lrole").options[2].textContent = { murder: "Mörder", teams: "Team Blau" }[mode] || "Impostor";
-          $("lrole").disabled = mode === "horror";
+          $("lrole").disabled = mode === "horror" || mode === "escape";
         }
         if ($("lmonwrap")) $("lmonwrap").hidden = mode !== "horror";
+        $("lsize").disabled = mode === "escape";
         if ($("lmodehint")) {
           $("lmodehint").hidden = !murder;
           $("lmodehint").textContent = MODE_HINT[mode] || "";
@@ -2133,6 +2542,7 @@
         { k: "murder", ico: "🔪", name: "Mörder", d: "Mörder mit Zielkarten, Detektiv mit Informant. Rätseln, beschützen, schießen." },
         { k: "teams", ico: "🚔", name: "Räuber & Gendarm", d: "Fangen und befreien, Items nutzen. 2 Runden, Rollen tauschen." },
         { k: "horror", ico: "👁", name: "Horror", d: "Ein Monster hört jedes Geräusch. Schleichen, stillstehen, Schiff reparieren." },
+        { k: "escape", ico: "📡", name: "Funkstille", d: "Escape-Room: 2 Teams, 2 Schiffe. Die Leitstelle lotst ihr Team durch die Rätsel." },
       ];
       function updateModeBtn() {
         let m = MODES.find((x) => x.k === cfg.mode) || MODES[0];
@@ -2975,13 +3385,14 @@
         resetRound();
         net.inGame = online;
         let humans = online ? net.members.slice(0, 10) : [];
-        const N = clamp(Math.max(humans.length, +cfg.size || 10), 4, 10);
         const murder = cfg.mode !== "classic" && !!cfg.mode,
           kind = murder ? cfg.mode : null;
-        let impIds = shuffle(Array.from({ length: N }, (_, i) => i)).slice(0, kind === "teams" || kind === "horror" ? 0 : kind === "infect" && N >= 8 ? 2 : N >= 7 && !murder ? cfg.count : 1);
-        if (!online && cfg.role === "crew" && impIds.includes(0) && kind !== "teams")
+        // Funkstille: nur echte Spieler, keine Bots
+        const N = kind === "escape" ? clamp(humans.length || 1, 1, 10) : clamp(Math.max(humans.length, +cfg.size || 10), 4, 10);
+        let impIds = shuffle(Array.from({ length: N }, (_, i) => i)).slice(0, kind === "teams" || kind === "horror" || kind === "escape" ? 0 : kind === "infect" && N >= 8 ? 2 : N >= 7 && !murder ? cfg.count : 1);
+        if (!online && cfg.role === "crew" && impIds.includes(0) && impIds.length)
           impIds[impIds.indexOf(0)] = rnd(Array.from({ length: N - 1 }, (_, i) => i + 1).filter((i) => !impIds.includes(i)));
-        if (!online && cfg.role === "imp" && !impIds.includes(0) && kind !== "teams") impIds[0] = 0;
+        if (!online && cfg.role === "imp" && !impIds.includes(0) && impIds.length) impIds[0] = 0;
         let colors = [palette[cfg.color], ...shuffle(palette.filter((_, i) => i !== cfg.color)).slice(0, 9)],
           names = [cfg.name, ...botNames];
         if (online) {
@@ -3011,6 +3422,7 @@
         }
         me = players[0];
         if (kind === "horror") horStart(N, humans);
+        else if (kind === "escape") escStart();
         else if (kind === "infect" || kind === "teams") modeStart(kind, N);
         else if (murder) {
           mm = { kind: "murder", left: 90 + 20 * N, scrap: [], guns: [], tr: [] };
@@ -3046,7 +3458,9 @@
               mm: mm ? 1 : 0,
               kind: mm?.kind,
               det: p.det ? 1 : 0,
-              teams: mm?.kind === "teams" ? players.map((o) => o.team) : undefined,
+              teams: mm?.kind === "teams" || mm?.kind === "escape" ? players.map((o) => o.team) : undefined,
+              es: mm?.kind === "escape" ? mm.esc : undefined,
+              ops: mm?.kind === "escape" ? players.filter((o) => o.op).map((o) => o.id) : undefined,
               mon: mm?.kind === "horror" ? mm.mon : undefined,
               tg: mm?.kind === "murder" && p.imp ? mm.target : undefined,
               dt: mm?.kind === "murder" && p.imp ? mm.det : undefined,
@@ -3098,6 +3512,8 @@
                 : "Leise sein! Repariert das Schiff – Schleichen, Stillstehen, Schrott werfen."
               : mm?.kind === "teams"
                 ? isCop(me) ? "Zähl bis 10 – dann fang die Räuber!" : "Lauf und versteck dich!"
+                : mm?.kind === "escape"
+                ? me.op ? "Lotse dein Team durch die Rätsel!" : "Folge den gelben Pfeilen zu den Rätseln"
                 : mm
               ? me.imp
                 ? "Erledige deine Ziele – aber lass dich nicht erschießen!"
@@ -3124,6 +3540,7 @@
         $("progresstext").textContent = `${p.done} / ${p.all} Aufgaben`;
         $("rolehud").textContent =
           (me.alive ? (mm ? (me.imp ? "MÖRDER" : me.det ? "DETEKTIV" : "UNSCHULDIG") : me.imp ? "IMPOSTOR" : "CREW") : "BEOBACHTER") + " · " + players.filter((p) => p.alive).length + " AKTIV";
+        $("report").querySelector("strong").textContent = "!";
         if (mm && mm.kind !== "murder") return modeRefresh();
         if (mm) {
           $("bar").style.width = me.gun ? "100%" : (me.scrap / SCRAP_NEED) * 100 + "%";
@@ -3705,7 +4122,7 @@
       }
       function endRound(imps, reason) {
         phase = "end";
-        let win = mm?.kind === "teams" ? me.team === imps : me.imp === imps;
+        let win = mm?.kind === "teams" || mm?.kind === "escape" ? me.team === imps : me.imp === imps;
         stats.games++;
         if (me.imp) {
           stats.impGames++;
@@ -3727,14 +4144,14 @@
             pr: [totalProgress().done, totalProgress().all],
             mm: mm ? 1 : 0,
             kind: mm?.kind,
-            list: players.map((p) => ({ n: p.name, c: p.color, i: p.imp ? 1 : 0, d: p.done.size, t: p.tasks.length, a: p.alive ? 1 : 0, r: p.det ? 1 : 0, z: p.p0 ? 1 : 0, tm: p.team })),
+            list: players.map((p) => ({ n: p.name, c: p.color, i: p.imp ? 1 : 0, d: p.done.size, t: p.tasks.length, a: p.alive ? 1 : 0, r: p.det ? 1 : 0, z: p.p0 ? 1 : 0, tm: p.team, o: p.op ? 1 : 0 })),
           });
           netSend({ t: "or", a: "lobby" });
         }
         let list = players
           .map(
             (p) =>
-              `<div class="endplayer ${p.imp ? "isimp" : ""}"><span class="dot" style="background:${p.color}"></span>${html(p.name)}${p === me ? " (du)" : ""}<small>${mm?.kind === "horror" ? (p.monster ? "Monster" : "Crew") : mm?.kind === "infect" ? (p.p0 ? "Patient Null" : p.imp ? "Infiziert" : "Gesund") : mm?.kind === "teams" ? (p.team ? "Team Blau" : "Team Rot") : mm ? (p.imp ? "Mörder" : p.det ? "Detektiv" : "Unschuldig" + (p.gun ? " · 🔫" : "")) : p.imp ? "Impostor" : "Crew · " + p.done.size + "/" + p.tasks.length}${p.alive ? "" : " · ✝"}</small></div>`,
+              `<div class="endplayer ${p.imp ? "isimp" : ""}"><span class="dot" style="background:${p.color}"></span>${html(p.name)}${p === me ? " (du)" : ""}<small>${mm?.kind === "horror" ? (p.monster ? "Monster" : "Crew") : mm?.kind === "infect" ? (p.p0 ? "Patient Null" : p.imp ? "Infiziert" : "Gesund") : mm?.kind === "teams" ? (p.team ? "Team Blau" : "Team Rot") : mm?.kind === "escape" ? (p.team ? "Team Blau" : "Team Rot") + (p.op ? " · Leitstelle" : "") : mm ? (p.imp ? "Mörder" : p.det ? "Detektiv" : "Unschuldig" + (p.gun ? " · 🔫" : "")) : p.imp ? "Impostor" : "Crew · " + p.done.size + "/" + p.tasks.length}${p.alive ? "" : " · ✝"}</small></div>`,
           )
           .join("");
         modal(
@@ -3862,7 +4279,7 @@
           !!(b || e),
           b ? "Melden" : atButton ? (me.emerg <= 0 ? "Verbraucht" : sabotage ? "Störung!" : emergencyCool > 0 ? Math.ceil(emergencyCool) + "s" : "Meeting") : "Melden",
         );
-        if (mm?.kind === "horror") {
+        if (mm?.kind === "horror" || mm?.kind === "escape") {
         } else if (mm?.kind === "teams") {
         } else if (mm && !me.imp) enable("ability", !!(me.gun && me.gunOut && gunTarget(me)), "Schießen");
         else enable("ability", !!nearbyTarget() && me.cool <= 0, me.cool > 0 ? Math.ceil(me.cool) + "s" : "Töten");
@@ -3872,6 +4289,7 @@
         else enable("shape", me.shift <= 0, me.shift > 0 ? Math.ceil(me.shift) + "s" : "Gestalt");
         if (mm?.kind === "horror") horHud();
         if (mm?.kind === "teams") copsHud();
+        if (mm?.kind === "escape") escHud();
         $("location").firstElementChild.textContent = roomAt(me);
         $("location").lastElementChild.textContent = mm && mm.kind !== "murder"
           ? modeStatus()
@@ -4228,7 +4646,1112 @@
         },
         ITEM_KEYS = Object.keys(ITEMS);
       const isCop = (p) => mm && p.team === mm.cop;
+      // ===================== FUNKSTILLE (Escape-Room, intern: "escape") =====================
+      // Zwei Teams auf zwei getrennten Schiffen (sie sehen sich nicht). Pro Team sitzt einer in der Leitstelle
+      // (Sicherheit): Kamera, Karte, Handbuch – bewegt sich aber nicht. Das Außenteam löst die Rätsel.
+      // Beide Teams bekommen dieselben Rätsel in denselben Räumen, aber mit anderen Werten (Codes, Kabel …).
+      const ESC_TIME = 900,
+        ESC_WIN = 1.5, // Hebel: höchstens so viele Sekunden Abstand
+        ESC_C = {
+          rot: ["Rot", "#e8424f"],
+          blau: ["Blau", "#3f8cff"],
+          gelb: ["Gelb", "#ffd23f"],
+          gruen: ["Grün", "#38c96a"],
+          weiss: ["Weiß", "#f1f4f5"],
+          schwarz: ["Schwarz", "#15191d"],
+        },
+        ESC_WIRE = ["rot", "blau", "gelb", "weiss", "schwarz"],
+        ESC_LAMP = ["rot", "blau", "gelb", "gruen", "weiss"],
+        ESC_GLYPHS = [..."ЖΨΩλΦΣΠξζЯЮЩЦЂЉЏЄЇЎß¶§¿ÐÞ¥€£"],
+        ESC_WORDS = ["RAKETE", "PLANET", "KOMET", "SONNE", "STERN", "MOTOR", "KABEL", "SIGNAL", "ORBIT", "ALARM", "LASER", "SCHILD", "ANKER", "TURBO", "NEBEL", "FUNKE", "METEOR", "KAPSEL", "PILOT", "KRATER", "WURMLOCH", "ASTRONAUT"].filter((w) => w.length <= 7),
+        ESC_PART = [
+          ["▲", "#ff5a66"],
+          ["■", "#4f9bff"],
+          ["●", "#ffd23f"],
+        ],
+        ESC_T = {
+          wires: { ico: "✂", name: "Kabelkasten" },
+          symbols: { ico: "◈", name: "Symbol-Schloss" },
+          radio: { ico: "📻", name: "Funkspruch" },
+          code: { ico: "🔢", name: "Signalcode" },
+          dark: { ico: "🔦", name: "Notstrom" },
+          parts: { ico: "⚙", name: "Generator" },
+          lever: { ico: "🚀", name: "Rettungskapsel" },
+        },
+        ESC_OPQ = ["⬅ Links", "➡ Rechts", "⬆ Hoch", "⬇ Runter", "✋ Stopp", "⚡ JETZT!", "⏳ Warte", "✅ Richtig", "❌ Falsch", "🔁 Nochmal", "❓ Beschreib", "👍 Super"],
+        ESC_FQ = ["🆘 Hilfe!", "📍 Bin da", "❓ Was jetzt?", "✅ Geschafft", "👍 Verstanden", "🔁 Nochmal?", "⏳ Moment", "🌑 Seh nichts"];
+      let escUI = {},
+        escOpHist = {};
+      const escTeam = (t = me.team) => mm.esc.teams[t];
+      const escHasTeam = (t) => players.some((p) => p.team === t);
+      function escStage(T) {
+        let s = 9;
+        T.pz.forEach((q, i) => !T.done[i] && (s = Math.min(s, q.stage)));
+        return s;
+      }
+      const escActive = (T, i) => !T.done[i] && T.pz[i].stage === escStage(T);
+      const escField = (t) => players.filter((p) => p.team === t && !p.op);
+      // wer wirklich spielt (Host: ohne verlassene Spieler; Gäste kennen das nicht)
+      const escLive = (t) => escField(t).filter((p) => net.role === "guest" || p === me || p.remote);
+      function escSpot(r, used = [], minD = 90) {
+        let all = navcells.map(center).filter((q) => roomOf(q) === r),
+          good = shuffle(all.filter((q) => free(q.x, q.y, 26)));
+        if (!good.length) good = shuffle(all);
+        let q = good.find((q) => used.every((u) => dist(u, q) > minD)) || good[0] || rc(r);
+        return { x: q.x, y: q.y };
+      }
+      function escInitUI() {
+        escUI = { lock: {}, seen: [], stage: 0, log: [], open: null, tab: "map", book: 0, follow: -1, camPt: null, ping: null, pingMode: false, to: -1, sel: -1, stun: 0, bad: {}, key: "", opp: 0, paint: 0 };
+      }
+      // ----- Aufbau (Host / allein)
+      function escStart() {
+        let want = {};
+        if (net.inGame) net.members.forEach((m, i) => players[i] && (net.picks || {})[m.id] >= 0 && (want[i] = net.picks[m.id]));
+        let size = [0, 0];
+        players.forEach((p) => {
+          p.team = want[p.id] ?? -1;
+          if (p.team >= 0) size[p.team]++;
+        });
+        for (let p of shuffle(players.filter((p) => p.team < 0))) {
+          p.team = size[0] <= size[1] ? 0 : 1;
+          size[p.team]++;
+        }
+        // Leitstelle: pro Team einer (ab 2 Spielern), reihum – wer am seltensten dran war
+        players.forEach((p) => (p.op = false));
+        for (let t of [0, 1]) {
+          let tm = players.filter((p) => p.team === t);
+          if (tm.length < 2) continue;
+          let low = Math.min(...tm.map((p) => escOpHist[p.name] || 0)),
+            o = rnd(tm.filter((p) => (escOpHist[p.name] || 0) === low));
+          o.op = true;
+          escOpHist[o.name] = (escOpHist[o.name] || 0) + 1;
+        }
+        let spawn = navcells
+          .map(center)
+          .filter((q) => roomAt(q) === "Kantine")
+          .sort((a, b) => dist(a, emergencyPoint) - dist(b, emergencyPoint));
+        players.forEach((p, k) => {
+          let q = p.op ? CAM_SPOT : spawn[k * 3] || emergencyPoint;
+          p.x = q.x;
+          p.y = q.y;
+          p.emerg = 0;
+          p.cool = 0;
+          p.route = [];
+          p.goal = null;
+        });
+        mm = { kind: "escape", left: ESC_TIME, scrap: [], guns: [], tr: [], esc: escMake(size) };
+        escInitUI();
+      }
+      function escMake(size) {
+        let pool = rooms.filter((r) => r.name !== "Sicherheit"),
+          bag = shuffle(pool.filter((r) => r.name !== "Kantine")),
+          take = (ok = () => true) => {
+            let k = bag.findIndex(ok);
+            return k >= 0 ? bag.splice(k, 1)[0] : rnd(pool.filter((r) => r.name !== "Kantine"));
+          };
+        let t1 = shuffle(["wires", "symbols", "radio"]).slice(0, 2),
+          t2 = shuffle(["code", "dark", "parts"]).slice(0, 2),
+          lay = [],
+          darkR = t2.includes("dark") ? take() : null;
+        for (let ty of t1) lay.push({ type: ty, stage: 1, rooms: [take()] });
+        for (let ty of t2) {
+          if (ty === "dark") lay.push({ type: ty, stage: 2, rooms: [darkR] });
+          else if (ty === "code") {
+            let a = take();
+            lay.push({ type: ty, stage: 2, rooms: [a, take((r) => dist(rc(r), rc(a)) > 22 * T)] });
+          } else {
+            let g = take();
+            lay.push({ type: ty, stage: 2, rooms: [g], parts: shuffle(pool.filter((r) => r !== g && r !== darkR)).slice(0, 3) });
+          }
+        }
+        let lv = shuffle(pool.filter((r) => r !== darkR && r.name !== "Kantine")),
+          a = lv[0];
+        lay.push({ type: "lever", stage: 3, rooms: [a, lv.find((r) => dist(rc(r), rc(a)) > 26 * T) || lv[1]] });
+        let rules = {
+          wc: shuffle(ESC_WIRE).slice(0, 3),
+          sym: Array.from({ length: 5 }, () => shuffle(ESC_GLYPHS).slice(0, 7)),
+          rad: Object.fromEntries(shuffle([1, 2, 3, 4, 5, 6]).slice(0, 4).map((n, i) => [ESC_LAMP[i], n])),
+          tab: Object.fromEntries(ESC_LAMP.map((c) => [c, Array.from({ length: 4 }, () => Math.floor(Math.random() * 10))])),
+        };
+        let teams = [0, 1].map((t) => {
+          let pz = lay.map((L) => escPuzzle(L, rules));
+          return { pz, done: pz.map(() => 0), at: pz.map(() => 0), pp: [-1, -1, -1], lv: [0, 0], solo: size[t] < 2 ? 1 : 0 };
+        });
+        return { rules, teams };
+      }
+      function escPuzzle(L, R) {
+        let q = { type: L.type, stage: L.stage, at: [], d: {} },
+          used = [];
+        if (L.type === "dark") {
+          let r = L.rooms[0],
+            c = rc(r),
+            sw = [];
+          q.at.push({ x: c.x, y: c.y, r: r.i });
+          for (let k = 0; k < 4; k++) sw.push(escSpot(r, [c, ...sw], 80));
+          q.d = { sw, real: Math.floor(Math.random() * 4) };
+          return q;
+        }
+        q.at = L.rooms.map((r) => {
+          let s = escSpot(r, used);
+          used.push(s);
+          return { x: s.x, y: s.y, r: r.i };
+        });
+        if (L.type === "wires") {
+          let n = rnd([4, 5, 6]);
+          q.d = { cols: Array.from({ length: n }, () => rnd(ESC_WIRE)), serial: "K-" + (100 + Math.floor(Math.random() * 900)) };
+        } else if (L.type === "symbols") {
+          for (let k = 0; k < 300; k++) {
+            let c = Math.floor(Math.random() * 5),
+              four = shuffle(R.sym[c]).slice(0, 4);
+            if (R.sym.some((col, j) => j !== c && four.every((g) => col.includes(g)))) continue;
+            q.d = { col: c, sym: shuffle(four) };
+            break;
+          }
+        } else if (L.type === "radio") {
+          let word = rnd(ESC_WORDS),
+            lamp = rnd(ESC_LAMP.slice(0, 4)),
+            blink = Math.random() < 0.5 ? 1 : 0,
+            n = R.rad[lamp];
+          q.d = { word, lamp, blink, enc: [...word].map((ch) => String.fromCharCode(65 + ((ch.charCodeAt(0) - 65 + (blink ? -n : n) + 26) % 26))).join("") };
+        } else if (L.type === "code") q.d = { lamps: Array.from({ length: 4 }, () => rnd(ESC_LAMP)) };
+        else if (L.type === "parts") {
+          let sol = shuffle([0, 1, 2]);
+          q.d = { pos: L.parts.map((r) => escSpot(r)), sol, clues: escClues(sol) };
+        }
+        return q;
+      }
+      // Generator-Rätsel: 2 (selten 3) Hinweise, die genau eine Reihenfolge erlauben. sol[Platz] = Teil
+      function escClues(sol) {
+        let perms = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]],
+          pool = [];
+        for (let a = 0; a < 3; a++) {
+          pool.push({ t: `{${a}} ist nicht ganz links.`, f: (s) => s[0] !== a });
+          pool.push({ t: `{${a}} ist nicht ganz rechts.`, f: (s) => s[2] !== a });
+          pool.push({ t: `{${a}} ist nicht in der Mitte.`, f: (s) => s[1] !== a });
+          for (let b = 0; b < 3; b++)
+            if (a !== b) {
+              pool.push({ t: `{${a}} ist irgendwo links von {${b}}.`, f: (s) => s.indexOf(a) < s.indexOf(b) });
+              pool.push({ t: `{${a}} ist direkt rechts neben {${b}}.`, f: (s) => s.indexOf(a) === s.indexOf(b) + 1 });
+            }
+        }
+        pool = shuffle(pool.filter((c) => c.f(sol)));
+        const ok = (set) => perms.filter((s) => set.every((c) => c.f(s))).length === 1;
+        for (let i = 0; i < pool.length; i++) for (let j = i + 1; j < pool.length; j++) if (ok([pool[i], pool[j]])) return [pool[i].t, pool[j].t];
+        for (let i = 0; i < pool.length; i++)
+          for (let j = i + 1; j < pool.length; j++) for (let k = j + 1; k < pool.length; k++) if (ok([pool[i], pool[j], pool[k]])) return [pool[i].t, pool[j].t, pool[k].t];
+        return [`Links {${sol[0]}}, Mitte {${sol[1]}}, rechts {${sol[2]}}.`];
+      }
+      // ----- Lösungen
+      function escWireAns(d, c) {
+        let w = d.cols,
+          n = w.length,
+          cnt = (k) => w.filter((x) => x === k).length,
+          odd = +d.serial.slice(-1) % 2 === 1;
+        if (n === 4) return !cnt(c[0]) ? 1 : w[3] === c[1] ? 3 : cnt(c[2]) > 1 ? w.lastIndexOf(c[2]) : 0;
+        if (n === 5) return odd && !cnt(c[0]) ? 2 : cnt(c[1]) === 1 ? 0 : cnt(c[2]) > cnt(c[0]) ? 3 : 4;
+        return !cnt(c[1]) && !odd ? 3 : w[0] === c[0] ? 5 : cnt(c[2]) === 2 ? w.indexOf(c[2]) : 1;
+      }
+      const escSymAns = (d, R) => R.sym[d.col].filter((g) => d.sym.includes(g));
+      const escCodeAns = (d, R) => d.lamps.map((c, i) => R.tab[c][i]).join("");
+      // ----- Handbuch (nur die Leitstelle sieht es)
+      const escCW = (k, end = "") => `<span class="ecw" style="--c:${ESC_C[k][1]}">${ESC_C[k][0].toLowerCase()}${end}</span>`;
+      const escShape = (k) => `<b class="eshape" style="color:${ESC_PART[k][1]}">${ESC_PART[k][0]}</b>`;
+      const escClueHtml = (t) => html(t).replace(/\{(\d)\}/g, (_, k) => escShape(+k));
+      const escRoom = (a) => rooms[a.r]?.name || roomAt(a);
+      function escBook(q, T) {
+        let R = mm.esc.rules,
+          c = R.wc;
+        if (q.type === "wires")
+          return `<p><b>Kabelkasten</b> (${escRoom(q.at[0])}). Zähle die Kabel von <b>oben nach unten</b>. Nimm die <b>erste Regel, die passt</b>! Frag nach der Box-Nr.!</p>
+          <h4>4 Kabel</h4><ol><li>Kein ${escCW(c[0], "es")} Kabel → schneide das <b>2.</b> Kabel.</li><li>Sonst: Das letzte Kabel ist ${escCW(c[1])} → schneide das <b>letzte</b> Kabel.</li><li>Sonst: Mehr als ein ${escCW(c[2], "es")} Kabel → schneide das <b>letzte ${escCW(c[2], "e")}</b> Kabel.</li><li>Sonst → schneide das <b>1.</b> Kabel.</li></ol>
+          <h4>5 Kabel</h4><ol><li>Letzte Ziffer der Box-Nr. ist <b>ungerade</b> und es gibt kein ${escCW(c[0], "es")} Kabel → schneide das <b>3.</b> Kabel.</li><li>Sonst: Genau ein ${escCW(c[1], "es")} Kabel → schneide das <b>1.</b> Kabel.</li><li>Sonst: Mehr ${escCW(c[2], "e")} als ${escCW(c[0], "e")} Kabel → schneide das <b>4.</b> Kabel.</li><li>Sonst → schneide das <b>letzte</b> Kabel.</li></ol>
+          <h4>6 Kabel</h4><ol><li>Kein ${escCW(c[1], "es")} Kabel und die letzte Ziffer der Box-Nr. ist <b>gerade</b> → schneide das <b>4.</b> Kabel.</li><li>Sonst: Das erste Kabel ist ${escCW(c[0])} → schneide das <b>letzte</b> Kabel.</li><li>Sonst: Genau zwei ${escCW(c[2], "e")} Kabel → schneide das <b>erste ${escCW(c[2], "e")}</b> Kabel.</li><li>Sonst → schneide das <b>2.</b> Kabel.</li></ol><p class="muted">Falsches Kabel = 10 s gesperrt.</p>`;
+        if (q.type === "symbols")
+          return `<p><b>Symbol-Schloss</b> (${escRoom(q.at[0])}). Am Schloss sind 4 Symbole. Nur <b>eine</b> Spalte enthält alle 4. Gedrückt wird in der Reihenfolge, in der sie in dieser Spalte stehen – von <b>oben nach unten</b>.</p><table class="esymtab"><tr>${"ABCDE"
+            .split("")
+            .map((l) => `<th>${l}</th>`)
+            .join("")}</tr>${[0, 1, 2, 3, 4, 5, 6].map((r) => `<tr>${R.sym.map((col) => `<td>${col[r]}</td>`).join("")}</tr>`).join("")}</table><p class="muted">Falsche Taste = 5 s gesperrt.</p>`;
+        if (q.type === "radio")
+          return `<p><b>Funkspruch</b> (${escRoom(q.at[0])}). Das Funkgerät zeigt ein verschlüsseltes Wort und eine Lampe. Die Farbe der Lampe sagt, um wie viele Buchstaben verschoben wird:</p><table class="etab"><tr>${ESC_LAMP.slice(0, 4)
+            .map((k) => `<th>${escCW(k)}</th>`)
+            .join("")}</tr><tr>${ESC_LAMP.slice(0, 4)
+            .map((k) => `<td><b>${R.rad[k]}</b></td>`)
+            .join("")}</tr></table><p>Lampe leuchtet <b>ruhig</b> → jeden Buchstaben um die Zahl <b>zurück</b> (bei 3: D → A).<br>Lampe <b>blinkt</b> → jeden Buchstaben um die Zahl <b>vor</b> (bei 3: A → D).<br>Nach Z kommt wieder A.</p><div class="ealpha">${[..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map((l, i) => `<span>${l}<small>${i + 1}</small></span>`).join("")}</div><p class="muted">Falsches Wort = 5 s gesperrt.</p>`;
+        if (q.type === "code")
+          return `<p><b>Signalcode.</b> Der <b>Signalturm</b> (${escRoom(q.at[0])}) zeigt 4 farbige Lampen. Lies sie von <b>links (1) nach rechts (4)</b> und übersetze jede mit der Tabelle in eine Ziffer. Eingegeben wird der Code am <b>Tastenfeld</b> (${escRoom(q.at[1])}).</p><table class="etab"><tr><th>Lampe</th><th>1</th><th>2</th><th>3</th><th>4</th></tr>${ESC_LAMP.map(
+            (k) => `<tr><th>${escCW(k)}</th>${R.tab[k].map((n) => `<td><b>${n}</b></td>`).join("")}</tr>`,
+          ).join("")}</table><p class="muted">Achtung: Dieselbe Farbe gibt an jeder Stelle eine andere Ziffer! Falscher Code = 5 s gesperrt.</p>`;
+        if (q.type === "dark")
+          return `<p><b>Notstrom.</b> In <b>${escRoom(q.at[0])}</b> ist der Strom aus – dein Team sieht dort fast nichts. Auf der Kamera siehst du alles: Der <b style="color:#5fe07a">echte Schalter leuchtet grün</b>, die grauen sind Fallen (Stromschlag!). Lotse dein Team zum grünen Schalter.</p><p class="muted">Tipp: Im Kamera-Tab „👁 Name“ antippen, dann folgt die Kamera dem Spieler.</p>`;
+        if (q.type === "parts")
+          return `<p><b>Generator</b> (${escRoom(q.at[0])}). 3 Bauteile liegen versteckt im Schiff – auf der <b>Karte</b> siehst du, wo. Dein Team sieht sie erst, wenn es ganz nah ist. Im Generator müssen sie richtig sitzen (Links · Mitte · Rechts):</p><ul class="eclues">${q.d.clues
+            .map((t) => `<li>${escClueHtml(t)}</li>`)
+            .join("")}</ul><p class="muted">Erst selbst überlegen – dann ansagen! Falsche Reihenfolge = alle Teile springen raus.</p>`;
+        if (q.type === "lever") {
+          let two = escLive(me.team).length >= 2;
+          return `<p><b>Rettungskapsel.</b> Zwei Hebel: in <b>${escRoom(q.at[0])}</b> und in <b>${escRoom(q.at[1])}</b>. ${
+            two ? "Beide müssen <b>gleichzeitig</b> gezogen werden (höchstens 1,5 Sekunden Abstand). Schick je einen zu einem Hebel und zähl runter – der Knopf „3‑2‑1 ⚡“ hilft!" : "Du hast nur einen Spieler draußen: Er hat <b>30 Sekunden</b> vom ersten bis zum zweiten Hebel."
+          }</p><p>Wer die Kapsel zuerst startet, gewinnt!</p>`;
+        }
+        return "";
+      }
+      // ----- Host: Aktionen
+      function escAct(d) {
+        if (net.role === "guest") toHost({ k: "esc", ...d });
+        else escInput(me, d);
+      }
+      function escInput(p, d) {
+        let T = mm.esc.teams[p.team];
+        if (!T) return;
+        if (d.a === "msg") return escRoute(p, String(d.t || "").slice(0, 80), +d.to);
+        if (d.a === "ping") {
+          if ((p.op || T.solo) && typeof d.x === "number") escPingTeam(p.team, clamp(d.x, 0, W), clamp(d.y, 0, H));
+          return;
+        }
+        let i = +d.i,
+          q = T.pz[i];
+        if (!q || p.op || !escActive(T, i)) return;
+        if (d.a === "solve" && ["wires", "symbols", "radio", "code"].includes(q.type)) escSolve(p.team, i, p);
+        else if (d.a === "sw" && q.type === "dark" && +d.j === q.d.real) escSolve(p.team, i, p);
+        else if (d.a === "slot" && q.type === "parts") escSlot(p, T, i, +d.j, +d.s);
+        else if (d.a === "lever" && q.type === "lever") escLever(p, T, i, +d.j);
+      }
+      function escTeamNote(t, text) {
+        for (let p of players) if (p.team === t) escNote(p, text);
+      }
+      function escNote(p, text) {
+        if (p === me) notify(text, 3.5);
+        else if (p.remote) toOne(p, { k: "note", text });
+      }
+      const escClock = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+      function escSolve(t, i, by) {
+        let T = mm.esc.teams[t];
+        if (T.done[i]) return;
+        T.done[i] = 1;
+        T.at[i] = time;
+        let q = T.pz[i],
+          n = T.done.filter(Boolean).length;
+        if (q.type === "lever") {
+          mm.escWin = t;
+          mm.escWhy = `Team ${TEAM_NAME[t]} hat die Rettungskapsel nach ${escClock(ESC_TIME - mm.left)} Minuten gestartet.`;
+        } else if (escHasTeam(1 - t)) say(`📡 Team ${TEAM_NAME[t]}: ${ESC_T[q.type].name} gelöst (${n}/${T.pz.length})`);
+        if (net.role !== "guest") escSync();
+      }
+      function escSlot(p, T, i, k, s) {
+        let q = T.pz[i];
+        if (!(k >= 0 && k < 3) || dist(p, q.at[0]) > 170) return;
+        if (s >= 0 && s < 3) {
+          if (T.pp[k] !== p.id || T.pp.includes(10 + s)) return;
+          T.pp[k] = 10 + s;
+        } else if (T.pp[k] >= 10) T.pp[k] = p.id;
+        else return;
+        if ([0, 1, 2].every((s) => T.pp.includes(10 + s))) {
+          if ([0, 1, 2].every((s) => T.pp[q.d.sol[s]] === 10 + s)) escSolve(p.team, i, p);
+          else {
+            T.pp = T.pp.map(() => p.id);
+            escNote(p, "✖ Falsche Reihenfolge – die Teile springen raus!");
+            if (p === me) buzz(200);
+          }
+        }
+        if (net.role !== "guest") escSync();
+      }
+      const escLeverWin = (t) => (escLive(t).length >= 2 ? ESC_WIN : 30);
+      function escLever(p, T, i, k) {
+        let q = T.pz[i];
+        if (!(k === 0 || k === 1) || dist(p, q.at[k]) > 170 || T.lv[k]) return;
+        T.lv[k] = time;
+        if (T.lv[1 - k] && time - T.lv[1 - k] <= escLeverWin(p.team)) return escSolve(p.team, i, p);
+        escTeamNote(p.team, `🚀 Hebel ${k + 1} gezogen von ${p.name}` + (escLeverWin(p.team) > 5 ? " – jetzt schnell zum anderen Hebel! (30 s)" : "!"));
+      }
+      function escRoute(from, txt, to) {
+        if (!txt) return;
+        let list = from.op ? escField(from.team).filter((p) => to < 0 || p.id === to) : players.filter((p) => p.team === from.team && p.op);
+        for (let r of list) {
+          if (r === me) escShowMsg(from, txt, to);
+          else if (r.remote) toOne(r, { k: "emsg", f: from.id, t: txt, to });
+        }
+      }
+      function escPingTeam(t, x, y) {
+        for (let p of escField(t)) {
+          if (p === me) escShowPing(x, y);
+          else if (p.remote) toOne(p, { k: "eping", x: Math.round(x), y: Math.round(y) });
+        }
+      }
+      // ----- Tick (Host/allein)
+      function escTick(dt) {
+        if (mm.escWin !== undefined) return;
+        mm.esc.teams.forEach((T, t) => {
+          // Bauteile einsammeln
+          let pi = T.pz.findIndex((q) => q.type === "parts");
+          if (pi >= 0 && escActive(T, pi))
+            T.pp.forEach((v, k) => {
+              if (v !== -1) return;
+              let s = T.pz[pi].d.pos[k],
+                p = escField(t).find((o) => o.alive && dist(o, s) < 34);
+              if (!p) return;
+              T.pp[k] = p.id;
+              escNote(p, `${ESC_PART[k][0]} Bauteil eingesammelt! Bring es zum Generator.`);
+            });
+          // Hebel springen zurück
+          for (let k of [0, 1])
+            if (T.lv[k] && time - T.lv[k] > escLeverWin(t)) {
+              T.lv[k] = 0;
+              escTeamNote(t, "⏱ Zu spät – der Hebel ist zurückgesprungen. Gleichzeitig ziehen!");
+            }
+        });
+        if (mm.left <= 0) {
+          let two = escHasTeam(0) && escHasTeam(1),
+            [A, B] = mm.esc.teams.map((T) => T.done.filter(Boolean).length),
+            last = (T) => Math.max(0, ...T.at);
+          let w = !two ? 2 : A !== B ? (A > B ? 0 : 1) : !A ? -1 : last(mm.esc.teams[0]) === last(mm.esc.teams[1]) ? -1 : last(mm.esc.teams[0]) < last(mm.esc.teams[1]) ? 0 : 1;
+          mm.escWin = w;
+          mm.escWhy = two ? `Die Zeit ist um. Rot hat ${A}, Blau ${B} Rätsel gelöst${A === B && A ? " – wer zuerst so weit war, gewinnt" : ""}.` : `Die Zeit ist um – ${A} von ${mm.esc.teams[0].pz.length} Rätseln gelöst.`;
+        }
+        escSync();
+      }
+      // Änderungen des eigenen Teams anzeigen (Host und Gast)
+      function escSync() {
+        if (!mm?.esc || !me) return;
+        let T = escTeam(),
+          ch = false;
+        T.done.forEach((v, i) => {
+          if (!v || escUI.seen[i]) return;
+          escUI.seen[i] = 1;
+          ch = true;
+          let q = T.pz[i];
+          if (q.type !== "lever") {
+            splash(ESC_T[q.type].ico + " GESCHAFFT!", ESC_T[q.type].name + " gelöst", "#7dff9a", 1.4);
+            beep(880, 0.15);
+            buzz([40, 30, 40]);
+          }
+          if (escUI.open?.i === i) escClose();
+        });
+        let st = escStage(T);
+        if (st !== escUI.stage) {
+          if (escUI.stage && st < 9) notify(st === 3 ? "🚀 Letzte Stufe: Startet die Rettungskapsel!" : `🔓 Stufe ${st} freigeschaltet – neue Rätsel!`, 4);
+          escUI.stage = st;
+          ch = true;
+        }
+        let o = mm.esc.teams[1 - me.team],
+          on = o.done.filter(Boolean).length,
+          key = JSON.stringify([T.pp, T.lv.map(Boolean), T.solo]);
+        if (on !== escUI.opp || key !== escUI.key) {
+          escUI.opp = on;
+          escUI.key = key;
+          ch = true;
+        }
+        if (ch) refresh();
+      }
+      function escWin() {
+        if (mm.escWin === undefined) return;
+        endRound(mm.escWin, mm.escWhy || "");
+      }
+      // ----- Online
+      function escSnap() {
+        return {
+          l: Math.ceil(mm.left),
+          dn: mm.esc.teams.map((T) => T.done.slice()),
+          pp: mm.esc.teams.map((T) => T.pp.slice()),
+          lv: mm.esc.teams.map((T) => T.lv.map((v) => (v ? 1 : 0))),
+          so: mm.esc.teams.map((T) => T.solo),
+        };
+      }
+      function escGuestSnap(d) {
+        mm.esc.teams.forEach((T, t) => {
+          T.done = d.dn[t] || T.done;
+          T.pp = d.pp[t] || T.pp;
+          T.lv = d.lv[t] || T.lv;
+          T.solo = d.so?.[t] || 0;
+        });
+        escSync();
+      }
+      function escShowMsg(from, txt, to) {
+        if (!from) return;
+        escUI.log.push({ f: from.id, t: txt, to, at: time });
+        if (escUI.log.length > 40) escUI.log.shift();
+        escLogRender();
+        beep(from.op ? 980 : 760, 0.05);
+        if (!me.op) {
+          notify("📻 Leitstelle: " + txt, 4);
+          buzz(30);
+          refresh();
+        }
+      }
+      function escShowPing(x, y) {
+        escUI.ping = { x, y, t: time };
+        if (!me.op) notify("📍 Die Leitstelle hat einen Punkt markiert!", 2.5);
+        beep(1040, 0.06);
+      }
+      function escSay(txt, to = -1) {
+        txt = String(txt || "").trim().slice(0, 60);
+        if (!txt) return;
+        escUI.log.push({ f: me.id, t: txt, to, at: time, mine: 1 });
+        if (escUI.log.length > 40) escUI.log.shift();
+        escLogRender();
+        beep(640, 0.03);
+        escAct({ a: "msg", t: txt, to });
+      }
+      function escPing(x, y) {
+        escUI.ping = { x, y, t: time };
+        escAct({ a: "ping", x: Math.round(x), y: Math.round(y) });
+      }
+      function escSysLog(text) {
+        escUI.log.push({ f: -1, t: text, at: time, sys: 1 });
+        if (escUI.log.length > 40) escUI.log.shift();
+        escLogRender();
+      }
+      function escLogRender() {
+        let el = $("dlog") || $("flog");
+        if (!el) return;
+        el.innerHTML =
+          escUI.log
+            .slice(-30)
+            .map((m) => {
+              if (m.sys) return `<div class="sys">ℹ ${html(m.t)}</div>`;
+              let p = players[m.f],
+                who = m.mine ? "Du" + (me.op && m.to >= 0 && players[m.to] ? " → " + html(players[m.to].name) : "") : p?.op ? "Leitstelle" + (m.to >= 0 ? " (an dich)" : "") : html(p?.name || "?");
+              return `<div class="${m.mine ? "mine" : ""}"><b style="color:${p?.color || "#cde"}">${who}:</b> ${html(m.t)}</div>`;
+            })
+            .join("") || `<small class="muted">${me.op ? "Noch kein Funk. Dein Team schreibt dir hier." : "Noch kein Funk. Die Leitstelle meldet sich hier."}</small>`;
+        el.scrollTop = el.scrollHeight;
+      }
+      // ----- Außenteam: Stationen benutzen
+      function escNear() {
+        if (mm?.kind !== "escape" || !mm.esc || me.op || !me.alive) return null;
+        let T = escTeam(),
+          best = null,
+          bd = 1e9;
+        T.pz.forEach((q, i) => {
+          if (!escActive(T, i)) return;
+          if (q.type === "dark")
+            return q.d.sw.forEach((s, k) => {
+              let d = dist(me, s);
+              if (d < 42 && d < bd) {
+                bd = d;
+                best = { i, k, q, sw: 1 };
+              }
+            });
+          q.at.forEach((a, k) => {
+            let d = dist(me, a);
+            if (d < 54 && d < bd && !(q.type === "lever" && T.lv[k])) {
+              bd = d;
+              best = { i, k, q };
+            }
+          });
+        });
+        return best;
+      }
+      const escLabel = (n) => (n.sw ? "Schalter" : n.q.type === "code" ? (n.k ? "Tastenfeld" : "Signalturm") : n.q.type === "lever" ? "Hebel ziehen" : n.q.type === "radio" ? "Funkgerät" : n.q.type === "symbols" ? "Schloss" : ESC_T[n.q.type].name);
+      function escHud() {
+        if (me.op) {
+          if (!$("escdesk") && $("overlay").hidden && phase === "play") escDesk();
+          return;
+        }
+        let n = escNear();
+        enable("use", !!n, n ? escLabel(n) : "Benutzen");
+        enable("report", true, escTeam().solo ? "Leitstelle" : "Funk");
+      }
+      function escUse() {
+        if (phase !== "play") return;
+        if (me.op) return escDesk();
+        let n = escNear();
+        if (!n) return;
+        let lock = escUI.lock[n.i] || 0;
+        if (lock > time) return notify(`🔒 Gesperrt – noch ${Math.ceil(lock - time)} s`, 1.5);
+        if (n.sw) {
+          let key = n.i + ":" + n.k;
+          if (n.k === n.q.d.real) {
+            escAct({ a: "sw", i: n.i, j: n.k });
+            beep(880, 0.1);
+          } else {
+            escUI.bad[key] = 1;
+            escUI.stun = time + 3;
+            splash("⚡ STROMSCHLAG!", "Falscher Schalter – 3 s gelähmt", "#ffe27a", 1.3);
+            beep(120, 0.35);
+            buzz([80, 40, 120]);
+          }
+          return;
+        }
+        if (n.q.type === "lever") {
+          escAct({ a: "lever", i: n.i, j: n.k });
+          splash("🚀 HEBEL GEZOGEN", escLive(me.team).length >= 2 ? "Der andere Hebel muss gleichzeitig!" : "Schnell zum zweiten Hebel!", "#ffd36b", 1.2);
+          beep(520, 0.15);
+          return;
+        }
+        escOpen(n);
+      }
+      function escClose() {
+        escUI.open = null;
+        if (phase === "task") phase = "play";
+        close();
+      }
+      function escWrong(i, secs, msg) {
+        escUI.lock[i] = time + secs;
+        escClose();
+        splash("✖ FALSCH", `${msg} – ${secs} s gesperrt`, "#ff5d6c", 1.5);
+        beep(160, 0.3);
+        buzz([120, 50, 120]);
+      }
+      function escRight(i) {
+        escAct({ a: "solve", i });
+        escClose();
+        beep(880, 0.12);
+      }
+      function escOpen(n) {
+        let q = n.q,
+          d = q.d,
+          i = n.i,
+          R = mm.esc.rules,
+          title = n.q.type === "code" ? (n.k ? "Tastenfeld" : "Signalturm") : ESC_T[q.type].name,
+          body = "";
+        phase = "task";
+        escUI.open = n;
+        escUI.sel = -1;
+        const keypad = (keys, cls) => `<div class="${cls}">${keys.map((k) => `<button data-key="${k}">${k}</button>`).join("")}</div>`;
+        if (q.type === "wires")
+          body = `<p class="muted">Box-Nr. <b class="emono">${d.serial}</b> · Tippe auf das Kabel, das du durchschneiden willst.</p><div class="ewires">${d.cols
+            .map((c, k) => `<button class="ewire" data-k="${k}"><span>${k + 1}</span><i style="background:${ESC_C[c][1]}"></i></button>`)
+            .join("")}</div>`;
+        else if (q.type === "symbols") body = `<p class="muted">Drücke die 4 Symbole in der richtigen Reihenfolge. Die Leitstelle kennt sie.</p><div class="esym">${d.sym.map((g, k) => `<button data-k="${k}">${g}</button>`).join("")}</div><div class="einput" id="eprog">· · · ·</div>`;
+        else if (q.type === "radio")
+          body = `<p class="muted">Lampe: <span class="elamp ${d.blink ? "blink" : ""}" style="background:${ESC_C[d.lamp][1]};color:${ESC_C[d.lamp][1]}"></span> ${d.blink ? "<b>blinkt</b>" : "leuchtet ruhig"}</p><div class="eword">${d.enc}</div><div class="einput" id="ein"></div>${keypad([..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"], "ekeys")}${keypad(["⌫", "OK"], "epad ekeys2")}`;
+        else if (q.type === "code" && !n.k)
+          body = `<p class="muted">Gib die Farben an die Leitstelle weiter – der Code wird am Tastenfeld in <b>${escRoom(q.at[1])}</b> eingegeben.</p><div class="elamps">${d.lamps
+            .map((c, k) => `<div><i style="background:${ESC_C[c][1]};color:${ESC_C[c][1]}"></i>${k + 1}</div>`)
+            .join("")}</div>`;
+        else if (q.type === "code") body = `<p class="muted">4-stelliger Code. Die Farben dazu zeigt der Signalturm in <b>${escRoom(q.at[0])}</b> – frag die Leitstelle!</p><div class="einput" id="ein"></div>${keypad([..."1234567890", "⌫", "OK"], "epad")}`;
+        else if (q.type === "parts") body = `<div id="egen"></div>`;
+        modal(`<div class="eyebrow">${ESC_T[q.type].ico} RÄTSEL · ${html(roomAt(me))}</div><h2>${title}</h2>${body}<div class="endrow"><button id="eclose">Schließen</button></div>`);
+        $("eclose").onclick = escClose;
+        let input = "";
+        const show = () => $("ein") && ($("ein").textContent = input || " ");
+        if (q.type === "wires")
+          document.querySelectorAll(".ewire").forEach(
+            (b) =>
+              (b.onclick = () => {
+                b.classList.add("cut");
+                if (+b.dataset.k === escWireAns(d, R.wc)) escRight(i);
+                else setTimeout(() => escWrong(i, 10, "Falsches Kabel"), 250);
+              }),
+          );
+        if (q.type === "symbols") {
+          let want = escSymAns(d, R),
+            got = 0;
+          document.querySelectorAll(".esym button").forEach(
+            (b) =>
+              (b.onclick = () => {
+                if (b.classList.contains("on")) return;
+                if (d.sym[+b.dataset.k] !== want[got]) return escWrong(i, 5, "Falsche Reihenfolge");
+                b.classList.add("on");
+                got++;
+                beep(600 + got * 90, 0.05);
+                $("eprog").textContent = "● ".repeat(got) + "· ".repeat(4 - got);
+                if (got === 4) escRight(i);
+              }),
+          );
+        }
+        if (q.type === "radio" || (q.type === "code" && n.k)) {
+          show();
+          let max = q.type === "radio" ? 9 : 4;
+          document.querySelectorAll("[data-key]").forEach(
+            (b) =>
+              (b.onclick = () => {
+                let k = b.dataset.key;
+                if (k === "⌫") input = input.slice(0, -1);
+                else if (k === "OK") {
+                  if (q.type === "radio" ? input === d.word : input === escCodeAns(d, R)) return escRight(i);
+                  return escWrong(i, 5, q.type === "radio" ? "Falsches Wort" : "Falscher Code");
+                } else if (input.length < max) input += k;
+                beep(560, 0.03);
+                show();
+              }),
+          );
+        }
+        if (q.type === "parts") escGenRender();
+      }
+      function escGenRender() {
+        let el = $("egen"),
+          n = escUI.open;
+        if (!el || !n) return;
+        let T = escTeam(),
+          q = n.q,
+          mine = [0, 1, 2].filter((k) => T.pp[k] === me.id),
+          world = T.pp.filter((v) => v === -1).length,
+          others = T.pp.filter((v, k) => v >= 0 && v < 10 && v !== me.id).length;
+        if (!mine.includes(escUI.sel)) escUI.sel = mine[0] ?? -1;
+        el.innerHTML = `<p class="muted">Setze die 3 Bauteile richtig ein. Die Hinweise hat die Leitstelle.</p><div class="egen">${[0, 1, 2]
+          .map((s) => {
+            let k = T.pp.indexOf(10 + s);
+            return `<button class="eslot" data-s="${s}">${k >= 0 ? escShape(k) : "＋"}<small>${["Links", "Mitte", "Rechts"][s]}</small></button>`;
+          })
+          .join("")}</div><div class="eparts">Deine Teile: ${
+          mine.map((k) => `<button class="epart ${escUI.sel === k ? "sel" : ""}" data-k="${k}">${escShape(k)}</button>`).join("") || "<span class='muted'>keine</span>"
+        }</div><small class="muted">${world ? `Noch ${world} im Schiff versteckt – die Leitstelle weiß, wo.` : ""} ${others ? `${others} bei Mitspielern.` : ""}</small>`;
+        el.querySelectorAll(".epart").forEach(
+          (b) =>
+            (b.onclick = () => {
+              escUI.sel = +b.dataset.k;
+              escGenRender();
+            }),
+        );
+        el.querySelectorAll(".eslot").forEach(
+          (b) =>
+            (b.onclick = () => {
+              let s = +b.dataset.s,
+                k = T.pp.indexOf(10 + s);
+              if (k >= 0) escAct({ a: "slot", i: n.i, j: k, s: -1 });
+              else if (escUI.sel >= 0) escAct({ a: "slot", i: n.i, j: escUI.sel, s });
+              else return beep(150, 0.08);
+              beep(620, 0.05);
+            }),
+        );
+      }
+      // ----- Funk
+      function escQuick(list, extra = "") {
+        return `<div class="dq q4">${list.map((t) => `<button data-m="${html(t)}">${t}</button>`).join("")}${extra}</div><div class="dq q5">${[..."1234567890"]
+          .map((t) => `<button data-m="${t}">${t}</button>`)
+          .join("")}</div><div class="dq q6">${[...ESC_WIRE, "gruen"].map((c) => `<button data-m="${ESC_C[c][0]}" class="ecb" style="--c:${ESC_C[c][1]}">${ESC_C[c][0]}</button>`).join("")}</div>`;
+      }
+      function escFunk() {
+        if (phase !== "play" || me.op || !mm?.esc) return;
+        if (escTeam().solo) return escDesk();
+        let op = players.find((p) => p.team === me.team && p.op);
+        phase = "map";
+        modal(
+          `<div class="eyebrow">📻 FUNK AN DIE LEITSTELLE${op ? " · " + html(op.name) : ""}</div><div id="flog" class="dlog"></div>${escQuick(ESC_FQ)}<div class="dtext"><input id="fmsg" maxlength="60" placeholder="Was siehst du? …" autocomplete="off"><button id="fsend">➤</button></div><div class="endrow"><button id="fclose" class="primary">Zurück ins Spiel</button></div>`,
+        );
+        escLogRender();
+        document.querySelectorAll("[data-m]").forEach((b) => (b.onclick = () => escSay(b.dataset.m)));
+        const send = () => {
+          escSay($("fmsg").value);
+          $("fmsg").value = "";
+        };
+        $("fsend").onclick = send;
+        $("fmsg").onkeydown = (e) => e.key === "Enter" && send();
+        $("fclose").onclick = () => {
+          phase = "play";
+          close();
+        };
+      }
+      // ----- Leitstelle (Pult)
+      function escDesk() {
+        if (!mm?.esc || !["play", "map", "task"].includes(phase)) return;
+        let T = escTeam(),
+          solo = !me.op;
+        phase = "map";
+        escUI.paint++;
+        let side = solo
+          ? ""
+          : `<div class="dside"><div id="dlog" class="dlog"></div><div class="dto" id="dto"></div>${escQuick(ESC_OPQ, '<button data-cd="1">3‑2‑1 ⚡</button>')}<div class="dtext"><input id="dmsg" maxlength="60" placeholder="Nachricht …" autocomplete="off"><button id="dsend">➤</button></div></div>`;
+        modal(
+          `<div id="escdesk" class="escdesk"><div class="dtop"><b style="color:${TEAM_COL[me.team]}">📡 LEITSTELLE · TEAM ${TEAM_NAME[me.team].toUpperCase()}</b><span id="dstat"></span>${
+            solo ? '<button id="dback" class="primary">Zurück ▶</button>' : '<button id="dset">⚙</button>'
+          }</div><div class="dmain"><div class="dleft"><div class="dtabs"><button data-tab="map">▧ Karte</button><button data-tab="cam">📹 Kamera</button><button data-tab="book">📖 Handbuch</button><button id="dping">📍 Punkt zeigen</button></div><div id="dpane" class="dpane"></div></div>${side}</div></div>`,
+          true,
+        );
+        document.querySelectorAll(".dtabs [data-tab]").forEach(
+          (b) =>
+            (b.onclick = () => {
+              escUI.tab = b.dataset.tab;
+              escPane();
+            }),
+        );
+        $("dping").onclick = () => {
+          escUI.pingMode = !escUI.pingMode;
+          if (escUI.pingMode && escUI.tab === "book") escUI.tab = "map";
+          escPane();
+        };
+        if (solo)
+          $("dback").onclick = () => {
+            phase = "play";
+            close();
+          };
+        else {
+          $("dset").onclick = () => {
+            phase = "play";
+            settings(true);
+          };
+          document.querySelectorAll(".dside [data-m]").forEach((b) => (b.onclick = () => escSay(b.dataset.m, escUI.to)));
+          document.querySelector("[data-cd]").onclick = () => {
+            let to = escUI.to;
+            ["3", "2", "1", "⚡ JETZT!"].forEach((t, k) => setTimeout(() => $("escdesk") && escSay(t, to), k * 1000));
+          };
+          const send = () => {
+            escSay($("dmsg").value, escUI.to);
+            $("dmsg").value = "";
+          };
+          $("dsend").onclick = send;
+          $("dmsg").onkeydown = (e) => e.key === "Enter" && send();
+          escToRender();
+          escLogRender();
+        }
+        escPane();
+        let id = escUI.paint;
+        (function loop() {
+          if (!$("escdesk") || id !== escUI.paint) return;
+          escPaint();
+          setTimeout(loop, 110);
+        })();
+      }
+      function escToRender() {
+        let el = $("dto");
+        if (!el) return;
+        let f = escField(me.team);
+        if (!f.some((p) => p.id === escUI.to)) escUI.to = -1;
+        el.innerHTML = `<span class="muted">An:</span><button data-to="-1" class="${escUI.to < 0 ? "on" : ""}">Alle</button>${f
+          .map((p) => `<button data-to="${p.id}" class="${escUI.to === p.id ? "on" : ""}"><span class="dot" style="background:${p.color}"></span>${html(p.name)}</button>`)
+          .join("")}`;
+        el.querySelectorAll("button").forEach(
+          (b) =>
+            (b.onclick = () => {
+              escUI.to = +b.dataset.to;
+              escToRender();
+            }),
+        );
+      }
+      function escPane() {
+        let pane = $("dpane");
+        if (!pane) return;
+        let T = escTeam();
+        document.querySelectorAll(".dtabs [data-tab]").forEach((b) => b.classList.toggle("on", b.dataset.tab === escUI.tab));
+        $("dping").classList.toggle("on", escUI.pingMode);
+        if (escUI.tab === "book") {
+          escUI.book = clamp(escUI.book, 0, T.pz.length - 1);
+          pane.innerHTML = `<div class="dbtabs">${T.pz
+            .map((q, i) => `<button data-b="${i}" class="${i === escUI.book ? "on" : ""} ${T.done[i] ? "ok" : ""}">${T.done[i] ? "✓" : ESC_T[q.type].ico} ${ESC_T[q.type].name}</button>`)
+            .join("")}</div><div class="dbook">${escBook(T.pz[escUI.book], T)}</div>`;
+          pane.querySelectorAll("[data-b]").forEach(
+            (b) =>
+              (b.onclick = () => {
+                escUI.book = +b.dataset.b;
+                escPane();
+              }),
+          );
+          return;
+        }
+        let f = escField(me.team);
+        pane.innerHTML =
+          (escUI.tab === "cam"
+            ? `<div class="dfollow" id="dfollow"><span class="muted">👁 Folgen:</span>${f
+                .map((p) => `<button data-f="${p.id}" class="${escUI.follow === p.id ? "on" : ""}"><span class="dot" style="background:${p.color}"></span>${html(p.name)}</button>`)
+                .join("")}<small class="muted">${escUI.pingMode ? "Tippe ins Bild = Punkt zeigen" : "Tippe ins Bild = Kamera schwenken"}</small></div>`
+            : `<small class="muted dhint">${escUI.pingMode ? "📍 Tippe auf die Karte – dein Team sieht dort einen Pfeil" : "Tippe auf die Karte = Kamera dorthin"}</small>`) + `<canvas id="dcv"></canvas>`;
+        pane.querySelectorAll("[data-f]").forEach(
+          (b) =>
+            (b.onclick = () => {
+              escUI.follow = +b.dataset.f;
+              escPane();
+            }),
+        );
+        let cv = $("dcv");
+        cv.onpointerdown = (e) => {
+          let r = cv.getBoundingClientRect(),
+            v = escUI.vt;
+          if (!v) return;
+          let x = v.ox + (e.clientX - r.left) / v.k,
+            y = v.oy + (e.clientY - r.top) / v.k;
+          if (escUI.pingMode) {
+            escPing(x, y);
+            escUI.pingMode = false;
+            beep(1040, 0.06);
+            return escPane();
+          }
+          escUI.follow = -1;
+          escUI.camPt = { x, y };
+          if (escUI.tab === "map") {
+            escUI.tab = "cam";
+            escPane();
+          }
+        };
+        escPaint();
+      }
+      function escFit(cv, w, h) {
+        let dpr = Math.min(2, devicePixelRatio || 1),
+          W2 = Math.round(w * dpr),
+          H2 = Math.round(h * dpr);
+        if (cv.width !== W2 || cv.height !== H2) {
+          cv.width = W2;
+          cv.height = H2;
+        }
+        cv.style.width = w + "px";
+        cv.style.height = h + "px";
+        return dpr;
+      }
+      function escPaint() {
+        let st = $("dstat");
+        if (st) {
+          let T = escTeam(),
+            o = mm.esc.teams[1 - me.team],
+            n = T.done.filter(Boolean).length;
+          st.textContent = `⏱ ${escClock(Math.max(0, mm.left))} · Stufe ${Math.min(3, escStage(T))}/3 · ${TEAM_NAME[me.team]} ${n}/${T.pz.length}` + (escHasTeam(1 - me.team) ? ` · ${TEAM_NAME[1 - me.team]} ${o.done.filter(Boolean).length}/${o.pz.length}` : "");
+        }
+        let cv = $("dcv");
+        if (!cv) return;
+        let pane = $("dpane"),
+          top = (pane.firstElementChild?.offsetHeight || 0) + 6,
+          bw = Math.max(160, pane.clientWidth - 4),
+          bh = Math.max(110, pane.clientHeight - top - 4);
+        let c = cv.getContext("2d"),
+          T = escTeam();
+        if (escUI.tab === "map") {
+          let w = Math.min(bw, (bh * W) / H),
+            h = (w * H) / W,
+            dpr = escFit(cv, w, h),
+            k = (w / W) * dpr;
+          escUI.vt = { ox: 0, oy: 0, k: w / W };
+          c.setTransform(1, 0, 0, 1, 0, 0);
+          c.imageSmoothingEnabled = true;
+          c.drawImage(art, 0, 0, cv.width, cv.height);
+          escMapMarks(c, k, dpr);
+          return;
+        }
+        let w = bw,
+          h = bh,
+          dpr = escFit(cv, w, h),
+          f = players[escUI.follow],
+          ctr = f && f.team === me.team ? f : escUI.camPt || CAM_SPOT,
+          ks = clamp(h / 400, 0.55, 1.05),
+          vw = w / ks,
+          vh = h / ks,
+          ox = clamp(ctr.x - vw / 2, 0, Math.max(0, W - vw)),
+          oy = clamp(ctr.y - vh / 2, 0, Math.max(0, H - vh)),
+          k = ks * dpr;
+        escUI.vt = { ox, oy, k: ks };
+        c.setTransform(1, 0, 0, 1, 0, 0);
+        rect(c, 0, 0, cv.width, cv.height, "#05090f");
+        c.setTransform(k, 0, 0, k, -ox * k, -oy * k);
+        c.imageSmoothingEnabled = false;
+        c.drawImage(art, 0, 0);
+        escDrawWorld(c, true);
+        for (let pl of players.filter((p) => p.team === me.team).sort((a, b) => a.y - b.y)) {
+          astronaut(c, pl);
+          escHeld(c, pl);
+        }
+        c.setTransform(1, 0, 0, 1, 0, 0);
+        let di = T.pz.findIndex((q) => q.type === "dark");
+        if (di >= 0 && !T.done[di] && roomOf(ctr)?.i === T.pz[di].at[0].r) {
+          c.fillStyle = "#19ff6a1c";
+          c.fillRect(0, 0, cv.width, cv.height);
+          c.fillStyle = "#7dff9a";
+          c.font = `700 ${11 * dpr}px monospace`;
+          c.textAlign = "right";
+          c.fillText("NACHTSICHT", cv.width - 8 * dpr, 16 * dpr);
+        }
+        c.fillStyle = "#ffffff10";
+        for (let y = 0; y < cv.height; y += 4 * dpr) c.fillRect(0, y, cv.width, dpr);
+        if (Math.sin(time * 4) > 0) circle(c, 12 * dpr, 12 * dpr, 5 * dpr, "#ff4f5a");
+        c.fillStyle = "#e9fbff";
+        c.font = `700 ${12 * dpr}px monospace`;
+        c.textAlign = "left";
+        c.fillText((f && f.team === me.team ? "👁 " + f.name + " · " : "") + roomAt(ctr), 24 * dpr, 16 * dpr);
+      }
+      // Karte der Leitstelle: alles in Bildschirm-Koordinaten (k = Bildpunkte pro Welteinheit)
+      function escMapMarks(c, k, dpr) {
+        let TM = escTeam();
+        c.textAlign = "center";
+        for (let r of rooms) {
+          c.font = `800 ${9.5 * dpr}px system-ui`;
+          c.lineWidth = 3 * dpr;
+          c.strokeStyle = "#07111dcc";
+          c.strokeText(r.name, (r.x + r.w / 2) * T * k, (r.y + r.h - 0.8) * T * k);
+          c.fillStyle = "#d9e8ef";
+          c.fillText(r.name, (r.x + r.w / 2) * T * k, (r.y + r.h - 0.8) * T * k);
+        }
+        TM.pz.forEach((q, i) => {
+          let act = escActive(TM, i),
+            col = TM.done[i] ? "#5fe07a" : act ? "#ffe49b" : "#56646d";
+          if (q.type === "dark" && !TM.done[i]) {
+            let r = rooms[q.at[0].r];
+            c.fillStyle = "#000000a0";
+            c.fillRect(r.x * T * k, r.y * T * k, r.w * T * k, r.h * T * k);
+            if (act) circle(c, q.d.sw[q.d.real].x * k, q.d.sw[q.d.real].y * k, 4 * dpr, "#5fe07a", "#07111d");
+          }
+          q.at.forEach((a, n) => {
+            let lit = q.type === "lever" && TM.lv[n];
+            circle(c, a.x * k, a.y * k, 9 * dpr, lit ? "#ff9b3c" : col, "#07111d");
+            c.font = `${10 * dpr}px system-ui`;
+            c.fillStyle = "#07111d";
+            c.fillText(TM.done[i] ? "✓" : q.type === "code" ? (n ? "#" : "◎") : ESC_T[q.type].ico, a.x * k, a.y * k + 3.5 * dpr);
+          });
+          if (q.type === "parts" && act)
+            TM.pp.forEach((v, n) => {
+              if (v !== -1) return;
+              let s = q.d.pos[n];
+              c.font = `900 ${15 * dpr}px system-ui`;
+              c.lineWidth = 3 * dpr;
+              c.strokeStyle = "#07111d";
+              c.strokeText(ESC_PART[n][0], s.x * k, s.y * k + 5 * dpr);
+              c.fillStyle = ESC_PART[n][1];
+              c.fillText(ESC_PART[n][0], s.x * k, s.y * k + 5 * dpr);
+            });
+        });
+        for (let p of players.filter((p) => p.team === me.team)) {
+          circle(c, p.x * k, p.y * k, 6 * dpr, p.color, "#fff");
+          c.font = `700 ${9 * dpr}px system-ui`;
+          c.lineWidth = 3 * dpr;
+          c.strokeStyle = "#07111d";
+          let held = TM.pp.map((v, n) => (v === p.id ? ESC_PART[n][0] : "")).join("");
+          c.strokeText(p.name + (p.op ? " 🎧" : "") + (held ? " " + held : ""), p.x * k, p.y * k - 9 * dpr);
+          c.fillStyle = "#fff";
+          c.fillText(p.name + (p.op ? " 🎧" : "") + (held ? " " + held : ""), p.x * k, p.y * k - 9 * dpr);
+        }
+        let pg = escUI.ping;
+        if (pg && time - pg.t < 8) {
+          c.strokeStyle = "#5ff2ff";
+          c.lineWidth = 3 * dpr;
+          c.beginPath();
+          c.arc(pg.x * k, pg.y * k, (8 + ((time * 14) % 12)) * dpr, 0, TAU);
+          c.stroke();
+        }
+      }
+      // Stationen in der Welt (Spiel und Kamera). op = Leitstellen-Sicht (sieht den echten Schalter und alle Teile)
+      function escDrawWorld(c, op) {
+        let T = escTeam();
+        T.pz.forEach((q, i) => {
+          let act = escActive(T, i),
+            done = T.done[i];
+          if (!act && !done && !op) return;
+          if (q.type === "dark") {
+            q.d.sw.forEach((s, k) => {
+              let real = k === q.d.real;
+              if (!op && !done && dist(me, s) > 58) return;
+              if (done && !real) return;
+              rr(c, s.x - 8, s.y - 24, 16, 20, 3, "#2b3238", "#0b0f12");
+              let on = done || (op && real);
+              circle(c, s.x, s.y - 18, 3.5, on ? "#5fe07a" : escUI.bad[i + ":" + k] ? "#ffe27a" : "#6d7880");
+              if (on && op && !done) {
+                c.save();
+                c.globalAlpha = 0.35 + 0.25 * Math.sin(time * 6);
+                circle(c, s.x, s.y - 14, 16, "#5fe07a55");
+                c.restore();
+              }
+              rect(c, s.x - 2, s.y - 13, 4, 6, "#c9d2d8");
+            });
+            return;
+          }
+          q.at.forEach((a, n) => {
+            let lit = q.type === "lever" && T.lv[n];
+            rr(c, a.x - 15, a.y - 34, 30, 26, 5, done ? "#163626" : act ? "#1d3646" : "#22282d", done ? "#5fe07a" : act ? "#ffe49b" : "#56646d");
+            if (q.type === "lever") {
+              line(c, a.x, a.y - 14, a.x + (lit || done ? 9 : -9), a.y - 28, "#c9d2d8", 3);
+              circle(c, a.x + (lit || done ? 9 : -9), a.y - 28, 3.5, lit || done ? "#ff9b3c" : "#e8424f");
+            } else text(c, done ? "✓" : q.type === "code" ? (n ? "#" : "◎") : ESC_T[q.type].ico, a.x, a.y - 16, done ? "#5fe07a" : "#fff", 13);
+          });
+          if (q.type === "parts" && act)
+            T.pp.forEach((v, n) => {
+              if (v !== -1) return;
+              let s = q.d.pos[n];
+              if (!op && dist(me, s) > 150) return;
+              let b = Math.sin(time * 4 + n) * 2;
+              c.save();
+              c.globalAlpha = 0.45;
+              circle(c, s.x, s.y - 8 + b, 13, ESC_PART[n][1] + "44", ESC_PART[n][1]);
+              c.restore();
+              c.font = "900 17px system-ui";
+              c.fillStyle = ESC_PART[n][1];
+              c.textAlign = "center";
+              c.fillText(ESC_PART[n][0], s.x, s.y - 2 + b);
+            });
+        });
+        let pg = escUI.ping;
+        if (pg && time - pg.t < 8) {
+          c.save();
+          c.strokeStyle = "#5ff2ff";
+          c.lineWidth = 3;
+          c.globalAlpha = 1 - (time - pg.t) / 8;
+          c.beginPath();
+          c.arc(pg.x, pg.y, 14 + ((time * 30) % 26), 0, TAU);
+          c.stroke();
+          c.restore();
+          marker(c, pg, "#5ff2ff", "HIER");
+        }
+      }
+      function escHeld(c, p) {
+        if (!mm?.esc || p.team !== me.team) return;
+        let held = escTeam().pp.map((v, n) => (v === p.id ? n : -1)).filter((n) => n >= 0);
+        held.forEach((n, j) => {
+          c.font = "900 13px system-ui";
+          c.fillStyle = ESC_PART[n][1];
+          c.textAlign = "center";
+          c.fillText(ESC_PART[n][0], p.x - (held.length - 1) * 7 + j * 14, p.y - 52);
+        });
+        if (p.op) text(c, "🎧", p.x, p.y - 50, "#fff", 14);
+      }
+      function escDark() {
+        if (mm?.kind !== "escape" || !mm.esc || me.op) return false;
+        let T = escTeam(),
+          i = T.pz.findIndex((q) => q.type === "dark");
+        return i >= 0 && !T.done[i] && roomOf(me)?.i === T.pz[i].at[0].r;
+      }
+      function escArrows(ox, oy) {
+        if (me.op) return;
+        let T = escTeam();
+        T.pz.forEach((q, i) => {
+          if (!escActive(T, i)) return;
+          q.at.forEach((a, n) => !(q.type === "lever" && T.lv[n]) && edgeArrow(a.x, a.y, ox, oy, "#ffe49b", ESC_T[q.type].ico));
+        });
+        let pg = escUI.ping;
+        if (pg && time - pg.t < 8) edgeArrow(pg.x, pg.y, ox, oy, "#5ff2ff", "📍");
+      }
+      function escMarkers() {
+        let T = escTeam();
+        T.pz.forEach((q, i) => {
+          if (!escActive(T, i)) return;
+          q.at.forEach((a, n) => {
+            if (q.type === "dark") marker(ctx, a, "#ffe49b", "DUNKEL");
+            else if (!(q.type === "lever" && T.lv[n])) marker(ctx, { x: a.x, y: a.y - 44 }, "#ffe49b", "");
+          });
+        });
+      }
+      function escMapDots(c) {
+        let T = escTeam();
+        T.pz.forEach((q, i) => escActive(T, i) && q.at.forEach((a) => circle(c, a.x, a.y, 22, "#ffe79d", "#14202c")));
+      }
+      // ----- Karten, HUD, Texte
+      function escCard() {
+        let T = escTeam(),
+          op = players.find((p) => p.team === me.team && p.op),
+          two = escHasTeam(1 - me.team),
+          col = TEAM_COL[me.team];
+        return `<div class="rolecard"><div class="eyebrow">FUNKSTILLE · ESCAPE ROOM · <span style="color:${col}">TEAM ${TEAM_NAME[me.team].toUpperCase()}</span></div><h2 style="color:${col}">${me.op ? "LEITSTELLE" : T.solo ? "ALLEIN AN BORD" : "AUSSENTEAM"}</h2><p>${
+          me.op
+            ? "Du sitzt in der Sicherheit und bewegst dich nicht. Du hast Karte, Kamera und das <b>Handbuch</b> – lösen kann die Rätsel aber nur dein Team. Lotse sie mit Funk oder redet einfach!"
+            : T.solo
+              ? "Übungsmodus: Du bist Außenteam und Leitstelle zugleich. Der Knopf „Leitstelle“ zeigt dir Karte, Kamera und Handbuch."
+              : `Ihr seid eingesperrt! Löst die Rätsel im Schiff (gelbe Pfeile). Die Lösungen kennt nur deine Leitstelle: <b>${html(op?.name || "?")}</b>. Beschreibe genau, was du siehst – mit 📻 Funk oder laut.`
+        } 3 Stufen, ${escClock(ESC_TIME)} Minuten.${two ? ` Team ${TEAM_NAME[1 - me.team]} hat dieselben Rätsel auf einem eigenen Schiff – mit anderen Codes. Wer zuerst die Rettungskapsel startet, gewinnt!` : ""}</p><button id="begin" class="primary">RUNDE BEGINNEN</button></div>`;
+      }
+      function escRefresh() {
+        let T = escTeam(),
+          n = T.done.filter(Boolean).length,
+          st = escStage(T),
+          o = mm.esc.teams[1 - me.team],
+          two = escHasTeam(1 - me.team);
+        $("rolehud").textContent = `TEAM ${TEAM_NAME[me.team].toUpperCase()} · ${me.op ? "LEITSTELLE" : T.solo ? "OHNE LEITSTELLE" : "AUSSENTEAM"}`;
+        $("bar").style.width = (n / T.pz.length) * 100 + "%";
+        $("progresstext").textContent = `Rätsel ${n}/${T.pz.length}` + (two ? ` · ${TEAM_NAME[1 - me.team]} ${o.done.filter(Boolean).length}/${o.pz.length}` : "");
+        let rows = T.pz
+          .map((q, i) => {
+            let nm = `${ESC_T[q.type].ico} ${ESC_T[q.type].name}`;
+            if (T.done[i]) return `<div class="done">✓ ${nm}</div>`;
+            if (!escActive(T, i)) return `<div class="muted">🔒 Stufe ${q.stage}</div>`;
+            let where = q.type === "code" ? `Turm: ${escRoom(q.at[0])}, Tasten: ${escRoom(q.at[1])}` : q.type === "lever" ? `${escRoom(q.at[0])} + ${escRoom(q.at[1])}` : escRoom(q.at[0]);
+            return `<div>○ ${nm} <small>· ${html(where)}</small></div>`;
+          })
+          .join("");
+        let last = escUI.log.filter((m) => !m.mine && !m.sys).slice(-2);
+        $("tasklist").innerHTML =
+          `<b style="color:${TEAM_COL[me.team]}">Funkstille · Stufe ${Math.min(3, st)}/3</b>${rows}` + (last.length && !me.op ? `<div class="hints">${last.map((m) => "📻 " + html(m.t)).join("<br>")}</div>` : "");
+        $("ability").hidden = $("vent").hidden = $("shape").hidden = $("sabotage").hidden = true;
+        $("use").hidden = $("report").hidden = !!me.op;
+        $("report").querySelector("strong").textContent = T.solo ? "📖" : "📻";
+        if (escUI.open?.q?.type === "parts") escGenRender();
+        if ($("escdesk")) escToRender();
+      }
+      const escStatus = () => `⏱ ${escClock(Math.max(0, mm.left))} · Stufe ${Math.min(3, escStage(escTeam()))}/3` + (escUI.stun > time ? " · ⚡ gelähmt" : "");
+      const escSpeed = (p) => (p.op ? 0 : p === me && escUI.stun > time ? 0 : 1);
       function endTitle(kind, imps) {
+        if (kind === "escape") return imps === -1 ? "Gleichstand!" : imps === 2 ? "Die Zeit ist abgelaufen." : "Team " + TEAM_NAME[+imps] + " gewinnt!";
         if (kind === "horror") return imps ? "Das Monster gewinnt." : "Die Crew ist entkommen!";
         if (kind === "teams") return imps === -1 ? "Gleichstand!" : "Team " + TEAM_NAME[+imps] + " gewinnt.";
         if (kind === "murder") return imps ? "Der Mörder gewinnt." : "Die Unschuldigen gewinnen.";
@@ -4236,6 +5759,7 @@
       }
       function modeSpeed(p) {
         if (mm?.kind === "horror") return horSpeed(p);
+        if (mm?.kind === "escape") return escSpeed(p);
         if (!mm || mm.kind !== "teams") return 1;
         if (p.frozen > 0 || (isCop(p) && mm.wait > 0)) return 0;
         return (p.fastT > time ? 1.45 : 1) * (isCop(p) ? 1.06 : 1);
@@ -4300,6 +5824,7 @@
       }
       function modeCard() {
         if (mm.kind === "horror") return horCard();
+        if (mm.kind === "escape") return escCard();
         let cop = isCop(me),
           col = TEAM_COL[me.team];
         return `<div class="rolecard"><div class="eyebrow">RÄUBER &amp; GENDARM · <span style="color:${col}">TEAM ${TEAM_NAME[me.team].toUpperCase()}</span> · RUNDE 1/2</div><h2 style="color:${col}">${cop ? "GENDARM" : "RÄUBER"}</h2><p>${
@@ -4319,6 +5844,7 @@
       }
       function modeRefresh() {
         if (mm.kind === "horror") return horRefresh();
+        if (mm.kind === "escape") return escRefresh();
         let cop = isCop(me),
           rb = robbers().length,
           it = me.item && ITEMS[me.item];
@@ -4338,6 +5864,7 @@
       }
       function modeStatus() {
         if (mm.kind === "horror") return horStatus();
+        if (mm.kind === "escape") return escStatus();
         let cop = isCop(me);
         if (mm.wait > 0) return (cop ? "Zählen … " : "Gendarmen in ") + Math.ceil(mm.wait) + " s";
         return `${clock()} · ${cop ? "fangen" : me.cage >= 0 ? "im Käfig" : "fliehen"} · ${caught()}/${robbers().length}` + (me.frozen > 0 ? " · ❄ EINGEFROREN" : "");
@@ -4359,6 +5886,7 @@
       function modeAbility() {
         if (phase !== "play" || !me.alive) return;
         if (mm.kind === "horror") return horAbility();
+        if (mm.kind === "escape") return;
         let t = catchTarget(me);
         if (!t) return;
         if (net.role === "guest") {
@@ -4377,6 +5905,7 @@
       }
       function modeInput(p, d) {
         if (mm.kind === "horror") return horInput(p, d);
+        if (mm.kind === "escape") return d.k === "esc" && escInput(p, d);
         if (d.k === "catch") {
           let t = players[d.id];
           if (t && isCop(p) && !isCop(t) && t.cage < 0 && !(t.safeT > time) && dist(p, t) < 110 && mm.wait <= 0 && !(p.frozen > 0)) copCatch(p, t);
@@ -4455,6 +5984,7 @@
       }
       function modeTick(dt) {
         if (mm.kind === "horror") return horTick(dt);
+        if (mm.kind === "escape") return escTick(dt);
         if (mm.wait > 0) {
           mm.left += dt; // die Uhr läuft erst nach dem Zählen
           mm.wait -= dt;
@@ -4509,6 +6039,7 @@
       }
       function modeWin() {
         if (mm.kind === "horror") return horWin();
+        if (mm.kind === "escape") return escWin();
         if (!mm.over) return;
         let [a, b] = mm.res,
           score = (r) => (r.all ? 1000 - r.t : r.n),
@@ -4518,6 +6049,7 @@
       // ----- Bots
       function modeGoal(b) {
         if (mm.kind === "horror") return horGoal(b);
+        if (mm.kind === "escape") return void (b.wait = 1);
         if (b.cage >= 0) {
           let c = mm.cages[b.cage];
           b.wait = 1 + Math.random();
@@ -4566,6 +6098,7 @@
       }
       function modeObserve(b) {
         if (mm.kind === "horror") return horObserve(b);
+        if (mm.kind === "escape") return false;
         if (b.cage >= 0 || b.frozen > 0) return false;
         if (isCop(b)) {
           if (mm.wait > 0) return false;
@@ -4628,6 +6161,7 @@
       }
       function drawModeOver(p) {
         if (mm.kind === "horror") return;
+        if (mm.kind === "escape") return escHeld(ctx, p);
         if (isCop(p)) text(ctx, "★", p.x, p.y - 44, "#ffd36b", 14);
         if (p.frozen > 0) {
           ctx.save();
@@ -4712,6 +6246,7 @@
       // ----- Online
       function modeSnap() {
         if (mm.kind === "horror") return horSnap();
+        if (mm.kind === "escape") return escSnap();
         return {
           l: Math.ceil(mm.left),
           h: mm.half,
@@ -4734,6 +6269,7 @@
       function guestModeSnap(d) {
         mm.left = d.l;
         if (mm.kind === "horror") return horGuestSnap(d);
+        if (mm.kind === "escape") return escGuestSnap(d);
         if (mm.half !== d.h || mm.cop !== d.cp) net.dirty = true;
         mm.half = d.h;
         mm.cop = d.cp;
@@ -5522,7 +7058,7 @@
         c.strokeStyle = "#07111d";
         let shown = p.shift > 0 && p.shiftName && p !== me ? p.shiftName : p.name;
         c.strokeText(shown, x, y + top - 6);
-        c.fillStyle = mm?.kind === "teams" ? (p.team ? "#8fc4ff" : "#ff8f8f") : mm?.kind === "infect" && me.imp && p.imp ? "#8dff9a" : me.imp && p.imp ? "#ff8b99" : "#edf8ff";
+        c.fillStyle = mm?.kind === "teams" || mm?.kind === "escape" ? (p.team ? "#8fc4ff" : "#ff8f8f") : mm?.kind === "infect" && me.imp && p.imp ? "#8dff9a" : me.imp && p.imp ? "#ff8b99" : "#edf8ff";
         c.fillText(shown, x, y + top - 6);
         c.restore();
       }
@@ -5700,18 +7236,24 @@
         if (showTasks) for (let j of jobs) if (!j.done) marker(ctx, j, "#ffe49b", "");
         for (let q of sabPoints()) marker(ctx, q, "#ff8b85", "!");
         if (me.emerg > 0 && me.alive) marker(ctx, emergencyPoint, emergencyCool > 0 || sabotage ? "#6f8f8b" : "#b8e3dc", "");
-        let dark = (sabotage?.type === "light" && !me.imp) || mm?.kind === "horror",
-          range = mm?.kind === "horror" ? horRange() : dark ? 125 : 310;
+        let ed = escDark(),
+          dark = (sabotage?.type === "light" && !me.imp) || mm?.kind === "horror" || ed,
+          range = ed ? 62 : mm?.kind === "horror" ? horRange() : dark ? 125 : 310;
         for (let body of bodies) if ((!body.reported || mm) && (visible(me, body, range) || !me.alive)) drawBody(ctx, body);
         if (mm) {
           for (let q of mm.scrap) if (dist(me, q) < range + 40) drawScrap(ctx, q);
           if (mm.kind === "teams") drawModeWorld();
           if (mm.kind === "horror") drawHorrorWorld();
+          if (mm.kind === "escape") {
+            escDrawWorld(ctx, false);
+            if (!ed) escMarkers();
+          }
           for (let q of mm.guns) if (visible(me, q, range) || !me.alive) drawGun(ctx, q.x, q.y + 6, 1.3, true);
         }
         for (let p of [...players].sort((a, b) => a.y - b.y)) {
           if (mm?.kind === "horror" && me.monster && me.alive && p !== me && p.alive && horStill(p) && dist(me, p) > 45) continue;
           if (mm?.kind === "teams" && p.team !== me.team && p.invisT > time) continue;
+          if (mm?.kind === "escape" && p.team !== me.team) continue;
           let glow = mm?.kind === "murder" && p.imp && p.alive && mm.reveal > time;
           if (p === me || glow || (p.alive && (visible(me, p, range) || !me.alive)) || (!me.alive && !p.alive)) {
             if (glow) {
@@ -5790,11 +7332,13 @@
           }
           if (mm?.kind === "teams") teamArrows(ox, oy);
           if (mm?.kind === "horror") horArrows(ox, oy);
+          if (mm?.kind === "escape") escArrows(ox, oy);
         }
       }
       function use() {
         if (phase !== "play") return;
         if (mm?.kind === "horror") return horUse();
+        if (mm?.kind === "escape") return escUse();
         let q = nearRepair();
         if (q) {
           repair(q);
@@ -5805,6 +7349,7 @@
         else if (nearCams()) showCams();
       }
       function report() {
+        if (mm?.kind === "escape") return escFunk();
         if (phase !== "play" || !me.alive || mm) return;
         let b = nearbyBody();
         if (net.role === "guest") {
@@ -5874,6 +7419,7 @@
         if (mm?.kind === "murder") return;
         if (mm?.kind === "horror" && !me.monster) return throwScrap();
         if (mm?.kind === "teams") return useItemBtn();
+        if (mm?.kind === "escape") return;
         let v = nearbyVent();
         if (phase !== "play" || !me.imp || !me.alive || !v) return;
         phase = "pause";
@@ -5898,6 +7444,7 @@
       }
       function shapeMenu() {
         if (mm?.kind === "murder" && !me.imp) return toggleGun();
+        if (mm?.kind === "escape") return;
         if (mm?.kind === "horror" && !me.monster) return toggleSneak();
         if (phase !== "play" || !me.imp || !me.alive || !shapeOn() || me.shift > 0) return;
         phase = "pause";
@@ -6004,6 +7551,7 @@
           for (let d of doors) if (d.until > time) for (let cell of d.cells) rect(c, (cell % NX) * T, Math.floor(cell / NX) * T, T, T, "#e0b84a");
           if (sabotage?.type !== "signal") for (let j of jobs.filter((j) => !j.done && !me.imp)) circle(c, j.x, j.y, 15, "#ffe79d", "#14202c");
           if (imp) for (let v of vents) circle(c, v.x, v.y, 11, "#c58cf4", "#14202c");
+          if (mm?.kind === "escape" && !me.op) escMapDots(c);
           circle(c, me.x, me.y, 18, "#fff", "#152233");
           for (let q of sabPoints()) circle(c, q.x, q.y, 18, "#ff778b", "#14202c");
           c.restore();
@@ -7736,7 +9284,7 @@
         modal(
           `<div class="eyebrow">ONLINE-RAUM</div><h2>Raum-Code: <span style="letter-spacing:6px;color:#76e9de">${html(net.code)}</span></h2><p class="muted">Freunde tippen im Hauptmenü auf „Mit Freunden online“ und geben diesen Code ein.</p><div id="olist" class="taskarea" style="display:flex;flex-wrap:wrap;gap:6px 14px"></div>${
             host
-              ? `<div class="grid"><label class="field">Modus<select id="lmode"><option value="classic">Klassisch · Impostor</option><option value="murder">Mörder · Detektiv</option><option value="teams">Räuber &amp; Gendarm</option><option value="horror">Horror · Monster</option></select></label><label class="field" id="lmonwrap" hidden>Monster<select id="lmonster"><option value="bot">Bot</option><option value="player">Zufälliger Spieler</option></select></label><label class="field">Spieler gesamt<select id="lsize">${[4, 5, 6, 7, 8, 9, 10].map((n) => `<option value="${n}">${n} Spieler</option>`).join("")}</select></label><label class="field">Impostors<select id="lcount"><option value="1">1</option><option value="2">2</option></select></label><label class="field">Aufgaben<select id="ltasks"><option value="3">3 · Kurz</option><option value="5">5 · Normal</option><option value="8">8 · Lang</option></select></label><label class="field">Bots<select id="llevel"><option value="0">Leicht</option><option value="1">Normal</option><option value="2">Schwer</option></select></label><label class="field">Besprechungszeit<select id="ltalk"><option value="45">45 Sekunden</option><option value="60">60 Sekunden</option><option value="90">90 Sekunden</option></select></label></div><label class="toggle"><input id="lshape" type="checkbox" ${cfg.shape ? "checked" : ""}> Gestaltwandler erlauben</label><p id="lmodehint" class="muted" hidden style="margin:6px 0 0"></p>`
+              ? `<div class="grid"><label class="field">Modus<select id="lmode"><option value="classic">Klassisch · Impostor</option><option value="murder">Mörder · Detektiv</option><option value="teams">Räuber &amp; Gendarm</option><option value="horror">Horror · Monster</option><option value="escape">Funkstille · Escape-Room</option></select></label><label class="field" id="lmonwrap" hidden>Monster<select id="lmonster"><option value="bot">Bot</option><option value="player">Zufälliger Spieler</option></select></label><label class="field">Spieler gesamt<select id="lsize">${[4, 5, 6, 7, 8, 9, 10].map((n) => `<option value="${n}">${n} Spieler</option>`).join("")}</select></label><label class="field">Impostors<select id="lcount"><option value="1">1</option><option value="2">2</option></select></label><label class="field">Aufgaben<select id="ltasks"><option value="3">3 · Kurz</option><option value="5">5 · Normal</option><option value="8">8 · Lang</option></select></label><label class="field">Bots<select id="llevel"><option value="0">Leicht</option><option value="1">Normal</option><option value="2">Schwer</option></select></label><label class="field">Besprechungszeit<select id="ltalk"><option value="45">45 Sekunden</option><option value="60">60 Sekunden</option><option value="90">90 Sekunden</option></select></label></div><label class="toggle"><input id="lshape" type="checkbox" ${cfg.shape ? "checked" : ""}> Gestaltwandler erlauben</label><p id="lmodehint" class="muted" hidden style="margin:6px 0 0"></p>`
               : `<p class="muted">Warte, bis der Host die Runde startet …</p>`
           }<div class="endrow"><button id="oleave">Raum verlassen</button><button id="oinvite">Einladen 🔗</button>${host ? '<button class="primary" id="ostart">STARTEN ▶</button>' : ""}</div>`,
         );
@@ -7797,7 +9345,7 @@
       function renderMembers() {
         let el = $("olist");
         if (!el || net.view !== "room") return;
-        let teams = lobbyMode() === "teams",
+        let teams = lobbyMode() === "teams" || lobbyMode() === "escape",
           picks = net.picks || {},
           badge = (id) => (!teams ? "" : picks[id] === 0 ? ' <b style="color:#ff4f5a">● Rot</b>' : picks[id] === 1 ? ' <b style="color:#3f8cff">● Blau</b>' : ' <small class="muted">· Zufall</small>');
         if (net.role === "host") sendPicks();
@@ -7806,7 +9354,7 @@
           (teams
             ? `<div class="teampick" style="width:100%;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="muted">Dein Team:</span><button data-t="0" class="${picks[net.id] === 0 ? "primary" : ""}" ${picks[net.id] === 0 ? "" : 'style="color:#ff4f5a"'}>● Rot</button><button data-t="1" class="${picks[net.id] === 1 ? "primary" : ""}" ${picks[net.id] === 1 ? "" : 'style="color:#3f8cff"'}>● Blau</button><button data-t="-1" class="${!(picks[net.id] >= 0) ? "primary" : ""}">🎲 Zufall</button></div>`
             : "") +
-          `<small class="muted" style="width:100%">${net.members.length} Mensch${net.members.length === 1 ? "" : "en"} · ${Math.max(0, Math.min(10, Math.max(cfg.size, net.members.length)) - net.members.length)} Bots${teams ? " · Bots füllen die Teams auf" : ""}</small>`;
+          `<small class="muted" style="width:100%">${net.members.length} Mensch${net.members.length === 1 ? "" : "en"} · ${lobbyMode() === "escape" ? "keine Bots – pro Team sitzt einer in der Leitstelle" : `${Math.max(0, Math.min(10, Math.max(cfg.size, net.members.length)) - net.members.length)} Bots${teams ? " · Bots füllen die Teams auf" : ""}`}</small>`;
         el.querySelectorAll(".teampick button").forEach((b) => (b.onclick = () => pickTeam(+b.dataset.t)));
       }
       function hostStart() {
@@ -7842,6 +9390,11 @@
             p.wait = 0.5;
             notify(p.name + " ist weg – ein Bot übernimmt.", 3);
             toAll({ k: "left", name: p.name });
+            if (mm?.kind === "escape" && p.op) {
+              p.op = false;
+              mm.esc.teams[p.team].solo = 1;
+              say(`📡 Die Leitstelle von Team ${TEAM_NAME[p.team]} ist weg – das Team spielt jetzt ohne (Knopf „Leitstelle“).`);
+            }
           }
         } else if (m.a === "in") {
           if (net.role === "host" && !net.inGame && m.d?.k === "pick" && net.members.some((x) => x.id === m.from)) {
@@ -7875,7 +9428,7 @@
             refresh();
             checkWin();
           }
-        } else if (["catch", "item", "eat", "mshoot", "rep", "throw"].includes(d.k)) {
+        } else if (["catch", "item", "eat", "mshoot", "rep", "throw", "esc"].includes(d.k)) {
           if (mm && mm.kind !== "murder") modeInput(p, d);
         } else if (d.k === "gun") {
           if (mm?.kind === "murder" && p.gun && p.alive) setGunOut(p, !!d.on);
@@ -7999,7 +9552,17 @@
               p.team = d.teams[i];
               p.cage = -1;
             });
-            Object.assign(mm, { half: 1, cop: 0, wait: 10, items: [], cages: copsCages(), res: [null, null] });
+            if (mm.kind === "teams") Object.assign(mm, { half: 1, cop: 0, wait: 10, items: [], cages: copsCages(), res: [null, null] });
+          }
+          if (mm.kind === "escape") {
+            mm.esc = d.es;
+            mm.left = ESC_TIME;
+            players.forEach((p, i) => {
+              p.op = (d.ops || []).includes(i);
+              p.emerg = 0;
+            });
+            me.det = me.gun = false;
+            escInitUI();
           }
           if (mm.kind === "horror") {
             mm.mon = d.mon;
@@ -8156,7 +9719,9 @@
           beep(180, 0.4);
           buzz([100, 60, 220]);
           refresh();
-        } else if (d.k === "flash") flash = { x: d.x, y: d.y, t: time, color: "#ff5d6c" };
+        } else if (d.k === "emsg") mm?.esc && escShowMsg(players[d.f], String(d.t || ""), d.to);
+        else if (d.k === "eping") mm?.esc && escShowPing(d.x, d.y);
+        else if (d.k === "flash") flash = { x: d.x, y: d.y, t: time, color: "#ff5d6c" };
         else if (d.k === "shot") {
           if (mm) mm.tr.push({ x1: d.a[0], y1: d.a[1], x2: d.a[2], y2: d.a[3], t: time });
           beep(1200, 0.06);
@@ -8373,7 +9938,7 @@
         if (net.gm) net.gm.stop();
         net.gm = null;
         phase = "end";
-        let win = d.kind === "teams" ? me.team === d.imps : me.imp === d.imps;
+        let win = d.kind === "teams" || d.kind === "escape" ? me.team === d.imps : me.imp === d.imps;
         stats.games++;
         if (me.imp) {
           stats.impGames++;
@@ -8389,7 +9954,7 @@
         let list = d.list
           .map(
             (p, i) =>
-              `<div class="endplayer ${p.i ? "isimp" : ""}"><span class="dot" style="background:${p.c}"></span>${html(p.n)}${players[i] === me ? " (du)" : ""}<small>${d.kind === "horror" ? (p.i ? "Monster" : "Crew") : d.kind === "infect" ? (p.z ? "Patient Null" : p.i ? "Infiziert" : "Gesund") : d.kind === "teams" ? (p.tm ? "Team Blau" : "Team Rot") : d.mm ? (p.i ? "Mörder" : p.r ? "Detektiv" : "Unschuldig") : p.i ? "Impostor" : "Crew · " + p.d + "/" + p.t}${p.a ? "" : " · ✝"}</small></div>`,
+              `<div class="endplayer ${p.i ? "isimp" : ""}"><span class="dot" style="background:${p.c}"></span>${html(p.n)}${players[i] === me ? " (du)" : ""}<small>${d.kind === "horror" ? (p.i ? "Monster" : "Crew") : d.kind === "infect" ? (p.z ? "Patient Null" : p.i ? "Infiziert" : "Gesund") : d.kind === "teams" ? (p.tm ? "Team Blau" : "Team Rot") : d.kind === "escape" ? (p.tm ? "Team Blau" : "Team Rot") + (p.o ? " · Leitstelle" : "") : d.mm ? (p.i ? "Mörder" : p.r ? "Detektiv" : "Unschuldig") : p.i ? "Impostor" : "Crew · " + p.d + "/" + p.t}${p.a ? "" : " · ✝"}</small></div>`,
           )
           .join("");
         modal(
