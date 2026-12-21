@@ -1154,6 +1154,35 @@
       .maphead small {
         flex: 1;
       }
+      .camgrid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        flex: 1;
+        min-height: 0;
+        align-content: center;
+        justify-items: center;
+      }
+      .camgrid .cam {
+        position: relative;
+        border: 2px solid #2c4556;
+        border-radius: 6px;
+        overflow: hidden;
+        line-height: 0;
+        max-height: 100%;
+      }
+      .camgrid canvas {
+        display: block;
+      }
+      .camgrid .cam span {
+        position: absolute;
+        left: 22px;
+        top: 5px;
+        line-height: 1.2;
+        font: 700 13px system-ui;
+        color: #ff8b85;
+        text-shadow: 0 1px 2px #000;
+      }
       .mapbox {
         flex: 1;
         min-height: 0;
@@ -2007,7 +2036,7 @@
         audioInit();
         phase = "lobby";
         modal(
-          `<div class="eyebrow">LOKALE LOBBY / 4–10 SPIELER</div><h2>Runde erstellen</h2><div class="grid"><label class="field">Dein Name<input id="lname" maxlength="18" value="${html(cfg.name)}"></label><label class="field">Modus<select id="lmode"><option value="classic">Klassisch · Impostor</option><option value="murder">Mörder · Detektiv</option><option value="infect">Infektion</option><option value="teams">Rot gegen Blau</option><option value="horror">Horror · Monster</option></select></label><label class="field" id="lmonwrap" hidden>Monster<select id="lmonster"><option value="bot">Bot</option><option value="player">Ich bin das Monster</option></select></label><label class="field">Mitspieler<select id="lsize">${[4, 5, 6, 7, 8, 9, 10].map((n) => `<option value="${n}">${n} Spieler · ${n - 1} Bots</option>`).join("")}</select></label><label class="field">Impostors<select id="lcount"><option value="1">1</option><option value="2">2</option></select></label><label class="field">Deine Rolle<select id="lrole"><option value="random">Zufällig</option><option value="crew">Crew</option><option value="imp">Impostor</option></select></label><label class="field">Aufgaben pro Crewmitglied<select id="ltasks"><option value="3">3 · Kurz</option><option value="5">5 · Normal</option><option value="8">8 · Lang</option></select></label><label class="field">Bots<select id="llevel"><option value="0">Leicht · vergesslich</option><option value="1">Normal</option><option value="2">Schwer · aufmerksam</option></select></label><label class="field">Besprechungszeit<select id="ltalk"><option value="45">45 Sekunden</option><option value="60">60 Sekunden</option><option value="90">90 Sekunden</option></select></label></div><label class="toggle"><input id="lshape" type="checkbox" ${cfg.shape ? "checked" : ""}> Gestaltwandler erlauben</label><p id="lmodehint" class="muted" hidden style="margin:6px 0 0"></p><div class="row" id="colors"></div><div class="endrow"><button id="lcancel">Zurück</button><button class="primary" id="launch">STARTEN ▶</button></div>`,
+          `<div class="eyebrow">LOKALE LOBBY / 4–10 SPIELER</div><h2>Runde erstellen</h2><div class="grid"><label class="field">Dein Name<input id="lname" maxlength="18" value="${html(cfg.name)}"></label><label class="field">Modus<select id="lmode"><option value="classic">Klassisch · Impostor</option><option value="murder">Mörder · Detektiv</option><option value="teams">Rot gegen Blau</option><option value="horror">Horror · Monster</option></select></label><label class="field" id="lmonwrap" hidden>Monster<select id="lmonster"><option value="bot">Bot</option><option value="player">Ich bin das Monster</option></select></label><label class="field">Mitspieler<select id="lsize">${[4, 5, 6, 7, 8, 9, 10].map((n) => `<option value="${n}">${n} Spieler · ${n - 1} Bots</option>`).join("")}</select></label><label class="field">Impostors<select id="lcount"><option value="1">1</option><option value="2">2</option></select></label><label class="field">Deine Rolle<select id="lrole"><option value="random">Zufällig</option><option value="crew">Crew</option><option value="imp">Impostor</option></select></label><label class="field">Aufgaben pro Crewmitglied<select id="ltasks"><option value="3">3 · Kurz</option><option value="5">5 · Normal</option><option value="8">8 · Lang</option></select></label><label class="field">Bots<select id="llevel"><option value="0">Leicht · vergesslich</option><option value="1">Normal</option><option value="2">Schwer · aufmerksam</option></select></label><label class="field">Besprechungszeit<select id="ltalk"><option value="45">45 Sekunden</option><option value="60">60 Sekunden</option><option value="90">90 Sekunden</option></select></label></div><label class="toggle"><input id="lshape" type="checkbox" ${cfg.shape ? "checked" : ""}> Gestaltwandler erlauben</label><p id="lmodehint" class="muted" hidden style="margin:6px 0 0"></p><div class="row" id="colors"></div><div class="endrow"><button id="lcancel">Zurück</button><button class="primary" id="launch">STARTEN ▶</button></div>`,
         );
         $("lsize").value = cfg.size;
         $("lcount").value = cfg.count;
@@ -2049,7 +2078,7 @@
         };
       }
       const MODE_HINT = {
-        murder: "Mörder-Modus: 1 Mörder, 1 Detektiv mit Waffe. Sammle 10 Schrottteile für eine eigene Waffe. Wer einen Unschuldigen erschießt, stirbt selbst. Überlebt die Zeit oder erschießt den Mörder!",
+        murder: "Mörder-Modus: 1 Mörder, 1 Detektiv mit versteckter Waffe. Sammle 10 Schrottteile für eine eigene Waffe. Zum Schießen erst „Ziehen“ – dann sehen alle die Waffe. Wer einen Unschuldigen erschießt, stirbt selbst. Überlebt die Zeit oder erschießt den Mörder!",
         infect: "Infektion: Patient Null ist heimlich infiziert und steckt andere durch Berührung an – niemand sieht, wer infiziert ist. Sammle 4 Schrottteile für eine Heilspritze. Zur Halbzeit kommt der AUSBRUCH: Infizierte leuchten grün. Ist bei Zeitablauf noch jemand gesund, gewinnen die Gesunden.",
         horror: "Horror: Alle gegen ein Monster, das auf Geräusche hört. Es ist dunkel. Lauf langsam (Joystick wenig drücken), dann bist du leise. Sammle 5 Schrottteile für eine Waffe, jedes weitere gibt Munition. Repariere Reaktor (Licht), Kommunikation (Radar) und die zwei Triebwerke (stärkere Waffen). Nur gemeinsam tötet ihr das Ding!",
         teams: "Rot gegen Blau: Klau den gegnerischen Kern (Reaktor ↔ Navigation) und bring ihn in deine Basis. Auf deiner Hälfte frierst du Gegner mit einer Berührung ein, Teamkollegen tauen dich wieder auf. Erobere Sicherheit, Elektrik, Medizin und Kommunikation für Vorteile. 3 Punkte gewinnen.",
@@ -2078,10 +2107,10 @@
       }
       $("play").onclick = lobby;
       // Spielmodus direkt im Hauptmenü wählen
+      if (cfg.mode === "infect") cfg.mode = "classic";
       const MODES = [
         { k: "classic", ico: "🕵", name: "Klassisch", d: "Impostor gegen Crew. Aufgaben, Leichen melden, Besprechungen." },
         { k: "murder", ico: "🔪", name: "Mörder", d: "1 Mörder, 1 Detektiv mit Waffe. 10 Schrottteile = eigene Waffe." },
-        { k: "infect", ico: "☣", name: "Infektion", d: "Patient Null steckt heimlich an. Heilspritzen bauen, Ausbruch zur Halbzeit." },
         { k: "teams", ico: "⚔", name: "Rot gegen Blau", d: "Kern klauen, Gegner einfrieren, Räume erobern. 3 Punkte gewinnen." },
         { k: "horror", ico: "👁", name: "Horror", d: "Alle gegen ein Monster, das auf Geräusche hört. Waffen bauen, Systeme reparieren." },
       ];
@@ -2411,6 +2440,7 @@
         closedCells.fill(0);
       }
       function startSabotage(type) {
+        if (mm) return;
         if (net.role === "guest") return toHost({ k: "sab", type });
         sabotage = { type, t: type === "reactor" ? 45 : 60, age: 0, points: repairPoints[type].map((q) => ({ ...q, done: false })) };
         sabCooldown = 50;
@@ -3074,9 +3104,11 @@
           $("bar").style.width = me.gun ? "100%" : (me.scrap / SCRAP_NEED) * 100 + "%";
           $("progresstext").textContent = me.imp ? "Mörder" : me.gun ? "🔫 Waffe bereit" : `Schrott ${me.scrap} / ${SCRAP_NEED}`;
           $("tasklist").innerHTML = me.imp
-            ? `<b>Mörder</b><br>● Töten · Schächte${shapeOn() ? " · Gestalt" : ""}<br>● Waffenträger: ${players.filter((p) => p.alive && p.gun).length}<br>● Vorsicht vor Zeugen!`
-            : `<b>${me.det ? "Detektiv" : "Unschuldig"}</b><br>${me.gun ? "● Du hast eine Waffe – „Schießen“ trifft den Nächsten in Sicht." : `● Schrott sammeln: ${me.scrap}/${SCRAP_NEED}`}<br>● Falscher Schuss = du stirbst auch<br>● Überlebe, bis die Zeit abläuft`;
-          for (let id of ["ability", "vent", "shape"]) $(id).hidden = !me.alive || (id === "ability" ? !me.imp && !me.gun : !me.imp || (id === "shape" && !shapeOn()));
+            ? `<b>Mörder</b><br>● Töten · Schächte${shapeOn() ? " · Gestalt" : ""}<br>● Schrott sammeln tarnt dich (−2 s Abklingzeit)<br>● Waffenträger: ${players.filter((p) => p.alive && p.gun).length}<br>● Vorsicht vor Zeugen!`
+            : `<b>${me.det ? "Detektiv" : "Unschuldig"}</b><br>${me.gun ? (me.gunOut ? "● 🔫 Waffe GEZOGEN – alle sehen sie!" : "● 🔫 Waffe versteckt – erst „Ziehen“, dann schießen") : `● Schrott sammeln: ${me.scrap}/${SCRAP_NEED}`}<br>● Falscher Schuss = du stirbst auch<br>● Überlebe, bis die Zeit abläuft`;
+          for (let id of ["ability", "vent", "shape"])
+            $(id).hidden = !me.alive || (id === "ability" ? !me.imp && !me.gun : id === "shape" ? (me.imp ? !shapeOn() : !me.gun) : !me.imp);
+          $("shape").querySelector("strong").textContent = me.imp ? "◈" : "🔫";
           $("sabotage").hidden = $("report").hidden = $("use").hidden = true;
           return;
         }
@@ -3088,7 +3120,7 @@
         for (let id of ["ability", "vent", "shape"]) $(id).hidden = !me.imp || !me.alive || (id === "shape" && !shapeOn());
         $("sabotage").hidden = !me.imp;
         $("report").hidden = !me.alive;
-        $("use").hidden = me.imp && !me.alive;
+        $("use").hidden = false;
       }
       function stepMove(p, dx, dy) {
         let ox = p.x,
@@ -3515,7 +3547,7 @@
             let target = players.filter((p) => p.alive && !p.imp && near(b, p, 38)).sort((a, c) => dist(b, a) - dist(b, c))[0];
             if (target) {
               let witnesses = players.filter((p) => p.alive && !p.imp && p !== target && visible(p, target, 130 + 90 * b.impSkill));
-              if (mm && witnesses.some((w) => w.gun) && Math.random() < 0.6 + 0.4 * b.impSkill) witnesses.push(null, null);
+              if (mm && witnesses.some((w) => w.gunOut) && Math.random() < 0.6 + 0.4 * b.impSkill) witnesses.push(null, null);
               if (!witnesses.length || Math.random() < LV().witnessKill * (2 - 1.8 * b.impSkill)) {
                 eliminate(target, b);
                 return;
@@ -3702,6 +3734,75 @@
           ? players.filter((p) => p.alive && !p.imp && near(me, p, 44)).sort((a, b) => dist(me, a) - dist(me, b))[0]
           : null;
       }
+      // ----- Kameras: Pult vor der Monitorwand in Sicherheit
+      const CAM_SPOT = { x: 23.5 * 32, y: 28.6 * 32 };
+      const CAMS = [
+        ["Gang Medizin", 43.5, 10.5],
+        ["Hauptgang Ost", 57, 30],
+        ["Gang Navigation", 77, 30],
+        ["Gang Elektrik", 37.5, 41.5],
+      ];
+      function nearCams() {
+        return !mm && phase === "play" && near(me, CAM_SPOT, 58);
+      }
+      function showCams() {
+        if (phase !== "play") return;
+        phase = "map";
+        modal(
+          `<div class="maphead"><h2>📹 Kameras</h2><small class="muted">Live-Bild der Gänge</small><button id="cclose">Schließen</button></div><div class="camgrid">${CAMS.map(
+            (q, i) => `<div class="cam"><canvas id="cam${i}" width="330" height="200"></canvas><span>${q[0]}</span></div>`,
+          ).join("")}</div>`,
+          true,
+        );
+        {
+          let g = document.querySelector(".camgrid"),
+            w = Math.max(140, Math.min((g.clientWidth - 10) / 2, ((g.clientHeight - 10) / 2) * 1.65)),
+            dpr = Math.min(2, devicePixelRatio || 1);
+          CAMS.forEach((q, i) => {
+            let cv = $("cam" + i);
+            cv.width = Math.round(w * dpr);
+            cv.height = Math.round((w / 1.65) * dpr);
+            cv.style.width = w + "px";
+            cv.style.height = w / 1.65 + "px";
+          });
+        }
+        function paint() {
+          if (phase !== "map" || !$("cam0")) return;
+          CAMS.forEach((q, i) => {
+            let cv = $("cam" + i),
+              c = cv.getContext("2d"),
+              k = cv.width / 400,
+              ox = q[1] * T - cv.width / k / 2,
+              oy = q[2] * T - cv.height / k / 2;
+            c.setTransform(1, 0, 0, 1, 0, 0);
+            rect(c, 0, 0, cv.width, cv.height, "#05090f");
+            if (sabotage?.type === "signal") {
+              for (let n = 0; n < 260; n++) rect(c, Math.random() * cv.width, Math.random() * cv.height, 3, 2, Math.random() < 0.5 ? "#9aa" : "#334");
+              c.fillStyle = "#ff8b85";
+              c.font = "700 16px system-ui";
+              c.textAlign = "center";
+              c.fillText("KEIN SIGNAL", cv.width / 2, cv.height / 2);
+              return;
+            }
+            c.setTransform(k, 0, 0, k, -ox * k, -oy * k);
+            c.imageSmoothingEnabled = false;
+            c.drawImage(art, 0, 0);
+            for (let d of doors) if (d.until > time) for (let cell of d.cells) rect(c, (cell % NX) * T, Math.floor(cell / NX) * T, T, T, "#6f8796");
+            for (let b of bodies) if (!b.reported) drawBody(c, b);
+            for (let pl of [...players].sort((a, b) => a.y - b.y)) if (pl.alive && Math.abs(pl.x - q[1] * T) < 230 && Math.abs(pl.y - q[2] * T) < 150) astronaut(c, pl);
+            c.setTransform(1, 0, 0, 1, 0, 0);
+            if (Math.sin(time * 4) > 0) circle(c, cv.height * 0.06, cv.height * 0.06, cv.height * 0.025, "#ff4f5a");
+            c.fillStyle = "#ffffff14";
+            for (let y = 0; y < cv.height; y += 4) c.fillRect(0, y, cv.width, 1);
+          });
+          setTimeout(paint, 120);
+        }
+        paint();
+        $("cclose").onclick = () => {
+          phase = "play";
+          close();
+        };
+      }
       function nearRepair() {
         return me.alive && sabotage ? sabPoints().find((q) => near(me, q, 55)) : null;
       }
@@ -3721,7 +3822,8 @@
           atButton = me.alive && near(me, emergencyPoint, 60),
           e = canEmergency(),
           fix = nearRepair();
-        enable("use", !!(t || fix), fix ? "Reparieren" : t ? "Aufgabe" : "Benutzen");
+        let cams = !t && !fix && nearCams();
+        enable("use", !!(t || fix || cams), fix ? "Reparieren" : t ? "Aufgabe" : cams ? "Kameras" : "Benutzen");
         enable(
           "report",
           !!(b || e),
@@ -3732,11 +3834,12 @@
           if (me.imp) enable("ability", !!infectTarget(me) && me.cool <= 0, me.cool > 0 ? Math.ceil(me.cool) + "s" : "Anstecken");
           else enable("ability", !!(me.cure && cureTarget(me)), "Heilen");
         } else if (mm?.kind === "teams") enable("ability", !!freezeTarget(me) && me.cool <= 0 && !(me.frozen > 0), me.frozen > 0 ? "Eingefroren" : me.cool > 0 ? Math.ceil(me.cool) + "s" : "Einfrieren");
-        else if (mm && !me.imp) enable("ability", !!(me.gun && gunTarget(me)), "Schießen");
+        else if (mm && !me.imp) enable("ability", !!(me.gun && (!me.gunOut || gunTarget(me))), me.gunOut ? "Schießen" : "Ziehen");
         else enable("ability", !!nearbyTarget() && me.cool <= 0, me.cool > 0 ? Math.ceil(me.cool) + "s" : "Töten");
         enable("sabotage", true, sabotage ? "Läuft" : sabCooldown > 0 ? "Türen" : "Sabotage");
         enable("vent", !!nearbyVent());
-        enable("shape", me.shift <= 0, me.shift > 0 ? Math.ceil(me.shift) + "s" : "Gestalt");
+        if (mm?.kind === "murder" && !me.imp) enable("shape", !!me.gun, me.gunOut ? "Wegstecken" : "Ziehen");
+        else enable("shape", me.shift <= 0, me.shift > 0 ? Math.ceil(me.shift) + "s" : "Gestalt");
         $("location").firstElementChild.textContent = roomAt(me);
         $("location").lastElementChild.textContent = mm && mm.kind !== "murder"
           ? modeStatus()
@@ -3838,6 +3941,7 @@
       function dropGun(p) {
         if (!p.gun) return;
         p.gun = false;
+        p.gunOut = false;
         mm.guns.push({ x: p.x, y: p.y });
         let text = (p.det ? "Der Detektiv" : p.name) + " ist gestorben und hat die Waffe fallen lassen!";
         notify(text, 4);
@@ -3850,6 +3954,7 @@
       }
       function giveGun(p, msg) {
         p.gun = true;
+        p.gunOut = false;
         p.scrap = 0;
         if (p === me) {
           splash("🔫 WAFFE BEREIT", msg, "#ffd36b", 1.8);
@@ -3880,8 +3985,27 @@
           buzz([100, 60, 220]);
         }
       }
+      // Waffe versteckt tragen – erst ziehen, dann schießen
+      function setGunOut(p, on) {
+        if (!p.gun) on = false;
+        if (!!p.gunOut === on) return;
+        p.gunOut = on;
+        p.drawT = time;
+        if (p === me) {
+          beep(on ? 520 : 380, 0.06);
+          if (net.role === "guest") toHost({ k: "gun", on: on ? 1 : 0 });
+          refresh();
+        }
+      }
+      function botGun(p) {
+        if (p.gunOut && time > (p.holsterT || 0)) setGunOut(p, false);
+      }
+      function toggleGun() {
+        if (phase !== "play" || !me.alive || !me.gun || me.imp) return;
+        setGunOut(me, !me.gunOut);
+      }
       function shoot(p, t) {
-        if (!mm || !p.gun || !p.alive || !t || !t.alive) return;
+        if (!mm || !p.gun || !p.gunOut || !p.alive || !t || !t.alive) return;
         mm.tr.push({ x1: p.x, y1: p.y - 18, x2: t.x, y2: t.y - 18, t: time });
         toAll({ k: "shot", a: [Math.round(p.x), Math.round(p.y - 18), Math.round(t.x), Math.round(t.y - 18)] });
         beep(1200, 0.06);
@@ -3904,7 +4028,23 @@
         mm.tr = mm.tr.filter((q) => time - q.t < 0.35);
         if (mm.kind !== "murder") return modeTick(dt);
         for (let p of players) {
-          if (!p.alive || p.imp) continue;
+          if (!p.alive) continue;
+          if (p.imp) {
+            for (let i = mm.scrap.length - 1; i >= 0; i--)
+              if (dist(p, mm.scrap[i]) < 30) {
+                let old = mm.scrap.splice(i, 1)[0];
+                spawnScrap(old.spot);
+                p.scrap = (p.scrap || 0) + 1;
+                p.cool = Math.max(0, p.cool - 2);
+                if (p.remote) toOne(p, { k: "me", cool: p.cool });
+                if (p === me) {
+                  beep(620, 0.05);
+                  refresh();
+                }
+              }
+            continue;
+          }
+          if (p.gun && isBot(p)) botGun(p);
           for (let i = mm.scrap.length - 1; i >= 0; i--)
             if (!p.gun && dist(p, mm.scrap[i]) < 30) {
               let old = mm.scrap.splice(i, 1)[0];
@@ -3927,8 +4067,10 @@
               .filter((o) => o !== p && o.alive && dist(p, o) < 230 && visible(p, o, 230))
               .find((o) => (p.sus[o.id] || 0) >= (p.crewSkill < 0.4 ? 4.5 : 8));
             if (t) {
+              if (!p.gunOut) setGunOut(p, true);
+              p.holsterT = time + 4 + Math.random() * 4;
               p.aim += dt;
-              if (p.aim > 0.9 - 0.4 * p.crewSkill) {
+              if (p.aim > 0.9 - 0.4 * p.crewSkill && time - p.drawT >= 0.5) {
                 p.aim = 0;
                 shoot(p, t);
                 if (!running()) return;
@@ -5379,7 +5521,7 @@
               if (!p.hidden || p === me) drawMonster(ctx, p);
             } else astronaut(ctx, p, !p.alive);
             if (mm && mm.kind !== "murder") drawModeOver(p);
-            if (mm && p.gun && p.alive && !p.monster) drawGun(ctx, p.x + (p.dir < 0 ? -17 : 17), p.y - 6, p.dir < 0 ? -1 : 1);
+            if (mm && p.gun && (p.gunOut || mm.kind !== "murder") && p.alive && !p.monster) drawGun(ctx, p.x + (p.dir < 0 ? -17 : 17), p.y - 6, p.dir < 0 ? -1 : 1);
           }
         }
         if (mm)
@@ -5451,6 +5593,7 @@
         }
         let t = nearbyTask();
         if (t) task(t);
+        else if (nearCams()) showCams();
       }
       function report() {
         if (phase !== "play" || !me.alive || mm) return;
@@ -5474,6 +5617,8 @@
         if (mm && mm.kind !== "murder") return modeAbility();
         if (mm && !me.imp) {
           if (phase !== "play" || !me.alive || !me.gun) return;
+          if (!me.gunOut) return setGunOut(me, true);
+          if (time - me.drawT < 0.4) return;
           let t = gunTarget(me);
           if (!t) return;
           if (net.role === "guest") {
@@ -5540,6 +5685,7 @@
         };
       }
       function shapeMenu() {
+        if (mm?.kind === "murder" && !me.imp) return toggleGun();
         if (phase !== "play" || !me.imp || !me.alive || !shapeOn() || me.shift > 0) return;
         phase = "pause";
         modal(
@@ -5569,7 +5715,7 @@
       function showMap() {
         if (phase !== "play") return;
         phase = "map";
-        let imp = me.imp;
+        let imp = me.imp && !mm;
         modal(
           `<div class="maphead"><h2>${imp ? "Karte · Sabotage" : "Stationskarte"}</h2><small class="muted">${imp ? "Tippe ⚡ ▧ ☢ für Sabotage, 🚪 um die Türen eines Raums für " + DOOR_TIME + " s zu schließen" : "Gelb: deine Aufgaben · Weiß: du · Rot: Störung"}</small><button id="mclose">Schließen</button></div><div class="mapbox" id="mapbox"><div class="mapwrap" id="mapwrap"><canvas class="mapcanvas" id="mcanvas" width="980" height="600"></canvas><div id="mapbtns"></div></div></div>`,
           true,
@@ -7377,7 +7523,7 @@
         modal(
           `<div class="eyebrow">ONLINE-RAUM</div><h2>Raum-Code: <span style="letter-spacing:6px;color:#76e9de">${html(net.code)}</span></h2><p class="muted">Freunde tippen im Hauptmenü auf „Mit Freunden online“ und geben diesen Code ein.</p><div id="olist" class="taskarea" style="display:flex;flex-wrap:wrap;gap:6px 14px"></div>${
             host
-              ? `<div class="grid"><label class="field">Modus<select id="lmode"><option value="classic">Klassisch · Impostor</option><option value="murder">Mörder · Detektiv</option><option value="infect">Infektion</option><option value="teams">Rot gegen Blau</option><option value="horror">Horror · Monster</option></select></label><label class="field" id="lmonwrap" hidden>Monster<select id="lmonster"><option value="bot">Bot</option><option value="player">Zufälliger Spieler</option></select></label><label class="field">Spieler gesamt<select id="lsize">${[4, 5, 6, 7, 8, 9, 10].map((n) => `<option value="${n}">${n} Spieler</option>`).join("")}</select></label><label class="field">Impostors<select id="lcount"><option value="1">1</option><option value="2">2</option></select></label><label class="field">Aufgaben<select id="ltasks"><option value="3">3 · Kurz</option><option value="5">5 · Normal</option><option value="8">8 · Lang</option></select></label><label class="field">Bots<select id="llevel"><option value="0">Leicht</option><option value="1">Normal</option><option value="2">Schwer</option></select></label><label class="field">Besprechungszeit<select id="ltalk"><option value="45">45 Sekunden</option><option value="60">60 Sekunden</option><option value="90">90 Sekunden</option></select></label></div><label class="toggle"><input id="lshape" type="checkbox" ${cfg.shape ? "checked" : ""}> Gestaltwandler erlauben</label><p id="lmodehint" class="muted" hidden style="margin:6px 0 0"></p>`
+              ? `<div class="grid"><label class="field">Modus<select id="lmode"><option value="classic">Klassisch · Impostor</option><option value="murder">Mörder · Detektiv</option><option value="teams">Rot gegen Blau</option><option value="horror">Horror · Monster</option></select></label><label class="field" id="lmonwrap" hidden>Monster<select id="lmonster"><option value="bot">Bot</option><option value="player">Zufälliger Spieler</option></select></label><label class="field">Spieler gesamt<select id="lsize">${[4, 5, 6, 7, 8, 9, 10].map((n) => `<option value="${n}">${n} Spieler</option>`).join("")}</select></label><label class="field">Impostors<select id="lcount"><option value="1">1</option><option value="2">2</option></select></label><label class="field">Aufgaben<select id="ltasks"><option value="3">3 · Kurz</option><option value="5">5 · Normal</option><option value="8">8 · Lang</option></select></label><label class="field">Bots<select id="llevel"><option value="0">Leicht</option><option value="1">Normal</option><option value="2">Schwer</option></select></label><label class="field">Besprechungszeit<select id="ltalk"><option value="45">45 Sekunden</option><option value="60">60 Sekunden</option><option value="90">90 Sekunden</option></select></label></div><label class="toggle"><input id="lshape" type="checkbox" ${cfg.shape ? "checked" : ""}> Gestaltwandler erlauben</label><p id="lmodehint" class="muted" hidden style="margin:6px 0 0"></p>`
               : `<p class="muted">Warte, bis der Host die Runde startet …</p>`
           }<div class="endrow"><button id="oleave">Raum verlassen</button><button id="oinvite">Einladen 🔗</button>${host ? '<button class="primary" id="ostart">STARTEN ▶</button>' : ""}</div>`,
         );
@@ -7490,6 +7636,8 @@
           }
         } else if (["infect", "cure", "freeze", "eat", "mshoot", "rep"].includes(d.k)) {
           if (mm && mm.kind !== "murder") modeInput(p, d);
+        } else if (d.k === "gun") {
+          if (mm?.kind === "murder" && p.gun && p.alive) setGunOut(p, !!d.on);
         } else if (d.k === "shoot") {
           let t = players[d.id];
           if (mm && t && p.gun && p.alive && t.alive && dist(p, t) < 300) shoot(p, t);
@@ -7509,7 +7657,7 @@
             meeting("Notfallbesprechung von " + p.name, null, p);
           }
         } else if (d.k === "sab") {
-          if (p.imp && !sabotage && sabCooldown <= 0 && repairPoints[d.type]) startSabotage(d.type);
+          if (p.imp && !mm && !sabotage && sabCooldown <= 0 && repairPoints[d.type]) startSabotage(d.type);
         } else if (d.k === "door") {
           if (p.imp && rooms[d.room]) closeDoors(d.room, true);
         } else if (d.k === "fix") {
@@ -7575,7 +7723,7 @@
                   l: Math.ceil(mm.left),
                   s: mm.scrap.map((q) => [Math.round(q.x), Math.round(q.y)]),
                   g: mm.guns.map((q) => [Math.round(q.x), Math.round(q.y)]),
-                  w: players.map((p) => (p.gun ? 1 : 0)),
+                  w: players.map((p) => (p.gun ? (p.gunOut ? 2 : 1) : 0)),
                 }
               : 0,
           },
@@ -7670,8 +7818,13 @@
           mm.guns = d.mm.g.map(([x, y]) => ({ x, y }));
           d.mm.w.forEach((g, i) => {
             if (!players[i]) return;
-            if (players[i] === me && !!g !== me.gun) net.dirty = true;
-            players[i].gun = !!g;
+            let pl = players[i];
+            if (pl === me && !!g !== me.gun) net.dirty = true;
+            pl.gun = !!g;
+            if (pl !== me || !g) {
+              if (pl === me && me.gunOut) net.dirty = true;
+              pl.gunOut = g === 2;
+            }
           });
         }
         if (d.pr && (d.pr[0] !== net.pr.done || d.pr[1] !== net.pr.all)) {
