@@ -2332,6 +2332,7 @@
         camera = { x: 0, y: 0 },
         last = 0,
         scale = 1,
+        baseScale = 1,
         cw = 900,
         ch = 500,
         audio = null,
@@ -3299,7 +3300,7 @@
         cv.height = Math.round(r.height * d);
         cw = cv.width;
         ch = cv.height;
-        scale = ch / 450;
+        scale = baseScale = ch / 450;
       }
       drawSpace();
       // Game simulation, roles, observations and navigation.
@@ -3941,7 +3942,7 @@
           if (modeObserve(b)) return;
         } else if (b.observe <= 0 && b.alive) {
           b.observe = 0.65 + Math.random() * 0.5;
-          if (b.imp) {
+          if (b.imp && !mm) {
             let k = roomOf(b)?.i,
               victims = k === undefined ? [] : players.filter((p) => p.alive && !p.imp && roomOf(p)?.i === k);
             // Opfer einsperren: allein im Raum mit dem Impostor
@@ -4000,7 +4001,7 @@
             if (target) {
               let witnesses = players.filter((p) => p.alive && !p.imp && p !== target && visible(p, target, 130 + 90 * b.impSkill));
               if (mm && witnesses.some((w) => w.det) && Math.random() < 0.5 + 0.4 * b.impSkill) witnesses.push(null, null);
-              if (mm && witnesses.some((w) => w.gunOut) && Math.random() < 0.6 + 0.4 * b.impSkill) witnesses.push(null, null);
+              if (mm && witnesses.some((w) => w?.gunOut) && Math.random() < 0.6 + 0.4 * b.impSkill) witnesses.push(null, null);
               if (!witnesses.length || Math.random() < (mm?.kind === "murder" ? (witnesses.some((w) => !w) ? 0.06 : 0.25) : LV().witnessKill * (2 - 1.8 * b.impSkill))) {
                 eliminate(target, b);
                 return;
@@ -6098,8 +6099,9 @@
           return navcells.map(center).sort((a, b) => dist(a, want) - dist(b, want))[0];
         };
         return [
-          { name: "Sicherheit", ...snap(23.5, 30) },
+          { name: "Kantine", ...snap(35, 34.5) },
           { name: "Lager", ...snap(14, 50) },
+          { name: "Forschung", ...snap(70.5, 13) },
         ].map((c, i) => ({ ...c, id: i, free: 0 }));
       }
       function modeStart(kind, N) {
@@ -6178,9 +6180,10 @@
           it = me.item && ITEMS[me.item];
         $("rolehud").textContent = "TEAM " + TEAM_NAME[me.team].toUpperCase() + " · " + (cop ? "GENDARM" : me.cage >= 0 ? "IM KÄFIG" : "RÄUBER");
         $("bar").style.width = (caught() / Math.max(1, rb)) * 100 + "%";
-        $("progresstext").textContent = `Runde ${mm.half}/2 · gefangen ${caught()} / ${rb}`;
+        $("progresstext").textContent = `Runde ${mm.half}/2 · gefangen ${caught()} / ${rb} · ${clock()}`;
         $("tasklist").innerHTML =
           `<b style="color:${TEAM_COL[me.team]}">Team ${TEAM_NAME[me.team]} · ${cop ? "Gendarm" : "Räuber"}</b><br>` +
+          `<b class="copclock">${clock()}</b> ${cop ? "Zeit zum Fangen" : "durchhalten – dann ist die Runde vorbei"}<br>` +
           (cop ? "● „Fangen“ in der Nähe eines Räubers<br>● Käfige bewachen" : me.cage >= 0 ? "● Warte, bis dich dein Team befreit" : "● Weglaufen &amp; verstecken<br>● 2 s am Käfig = alle befreien") +
           `<br>● Item: ${it ? it.ico + " " + it.name : "–"}` +
           `<br><small>Rot als Gendarm: ${resText(mm.res[0])}<br>Blau als Gendarm: ${resText(mm.res[1])}</small>`;
@@ -6195,17 +6198,20 @@
         if (mm.kind === "escape") return escStatus();
         let cop = isCop(me);
         if (mm.wait > 0) return (cop ? "Zählen … " : "Gendarmen in ") + Math.ceil(mm.wait) + " s";
-        return `${clock()} · ${cop ? "fangen" : me.cage >= 0 ? "im Käfig" : "fliehen"} · ${caught()}/${robbers().length}` + (me.frozen > 0 ? " · ❄ EINGEFROREN" : "");
+        return `${clock()} ${cop ? "fangen" : "durchhalten"} · ${me.cage >= 0 ? "im Käfig · " : ""}${caught()}/${robbers().length}` + (me.frozen > 0 ? " · ❄ EINGEFROREN" : "");
       }
       // ----- Ziele
       const catchTarget = (p) =>
         mm.wait <= 0 && isCop(p) && !(p.frozen > 0)
-          ? players.filter((o) => !isCop(o) && o.cage < 0 && !(o.safeT > time) && !(o.invisT > time) && near(p, o, 48)).sort((a, b) => dist(p, a) - dist(p, b))[0]
+          ? players.filter((o) => !isCop(o) && o.cage < 0 && !(o.safeT > time) && !(o.invisT > time) && near(p, o, 58)).sort((a, b) => dist(p, a) - dist(p, b))[0]
           : null;
       const stunTarget = (p) =>
         players.filter((o) => o.team !== p.team && o.cage < 0 && !(o.frozen > 0) && !(o.invisT > time) && dist(p, o) < 230 && visible(p, o, 230)).sort((a, b) => dist(p, a) - dist(p, b))[0];
       function copsHud() {
-        let it = me.item && ITEMS[me.item];
+        let it = me.item && ITEMS[me.item],
+          ck = $("tasklist").querySelector(".copclock");
+        if (ck) ck.textContent = clock();
+        $("progresstext").textContent = `Runde ${mm.half}/2 · gefangen ${caught()} / ${robbers().length} · ${clock()}`;
         enable("ability", !!catchTarget(me), mm.wait > 0 ? Math.ceil(mm.wait) + "s" : "Fangen");
         let ok = !!it && !(me.frozen > 0) && (me.item !== "stun" || !!stunTarget(me)) && (me.item !== "key" || (!isCop(me) && me.cage < 0 && mm.cages.some((c) => cagePeople(c).length)));
         enable("vent", ok, it ? it.name : "Kein Item");
@@ -6691,7 +6697,7 @@
           m.x = far.x;
           m.y = far.y;
         }
-        for (let k = 0; k < 9; k++) spawnScrap();
+        for (let k = 0; k < 5; k++) spawnScrap();
       }
       function horCard() {
         let mon = me.monster;
@@ -6760,8 +6766,9 @@
       }
       // Wurfziel: in Blickrichtung, bis zur nächsten Wand
       function throwSpot(p) {
-        let fx = p.fx ?? p.dir ?? 1,
-          fy = p.fy ?? 0,
+        let own = p === me && p.angle !== undefined,
+          fx = own ? Math.cos(p.angle) : p.fx ?? p.dir ?? 1,
+          fy = own ? Math.sin(p.angle) : p.fy ?? 0,
           l = Math.hypot(fx, fy) || 1,
           x = p.x,
           y = p.y;
@@ -6845,7 +6852,7 @@
         bodies.push({ id: t.id, name: t.name, color: t.color, x: t.x, y: t.y, t: time, room: roomAt(t), reported: false });
         flash = { x: t.x, y: t.y, t: time, color: "#b0101c" };
         toAll({ k: "flash", x: Math.round(t.x), y: Math.round(t.y) });
-        m.cool = isBot(m) ? [12, 10, 8][cfg.level] || 10 : 10;
+        m.cool = isBot(m) ? [12, 10, 8][cfg.level] || 10 : 3;
         if (m.remote) toOne(m, { k: "me", cool: m.cool });
         if (t.gun && t.ammo > 0) {
           // Betäuber geht an den nächsten Überlebenden
@@ -6906,13 +6913,17 @@
         return p.sneak ? 0.5 : 1;
       }
       function horRange() {
-        return me.monster ? 210 : 200;
+        return me.monster ? 330 : 200;
       }
       function horTick(dt) {
         let m = monster();
         horTrack();
         mm.noise = mm.noise.filter((n) => time - n.t < 3);
         mm.fly = mm.fly.filter((f) => time - f.t < 0.5);
+        while (mm.later?.length && mm.later[0] < time) {
+          mm.later.shift();
+          if (mm.scrap.filter((q) => !q.thrown).length < 5) spawnScrap();
+        }
         // Monster aus dem Versteck
         if (m && m.hidden && time > m.hideUntil) {
           let crew = players.filter((p) => p.alive && !p.monster);
@@ -6955,7 +6966,7 @@
             for (let i = mm.scrap.length - 1; i >= 0; i--)
               if (dist(p, mm.scrap[i]) < 30) {
                 let old = mm.scrap.splice(i, 1)[0];
-                if (!old.thrown) spawnScrap(old.spot);
+                if (!old.thrown) mm.later = [...(mm.later || []), time + 25];
                 p.carry = (p.carry || 0) + 1;
                 if (p === me) {
                   beep(620 + p.carry * 40, 0.05);
@@ -6979,10 +6990,6 @@
             refresh();
             checkWin();
           }
-        }
-        if (me.alive && !me.monster && m && !m.hidden && dist(me, m) < 340 && time > mm.hb) {
-          beep(52, 0.14);
-          mm.hb = time + (dist(me, m) < 170 ? 0.42 : 0.8);
         }
       }
       function horWin() {
@@ -7089,6 +7096,7 @@
           return false;
         }
         if (!b.alive || !m || m.hidden || !m.alive) return false;
+        if (b.goal?.type === "flee" && b.route.length && dist(b, m) < 320) return false;
         if (visible(b, m, 250 * LV().see)) {
           let d = dist(b, m),
             hunted = m.goal?.type === "chase" && m.goal.id === b.id;
@@ -7106,7 +7114,10 @@
             b.fy = Math.sin(ang);
             horThrow(b, throwSpot(b));
           }
-          if (hunted && d < 110) {
+          // kommt das Monster näher? (auch für Spieler-Monster)
+          let closer = b.monD !== undefined && d < b.monD - 4;
+          b.monD = d;
+          if (d < 170 || ((hunted || closer) && d < 260)) {
             // zu nah: wegrennen
             b.sneak = false;
             let far = rooms.map(rc).sort((x, y) => dist(y, m) - dist(x, m))[Math.floor(Math.random() * 3)];
@@ -7200,8 +7211,8 @@
           rect(ctx, q.x - 26, q.y + 22, 52 * q.prog, 6, "#ffb43c");
           if (Math.random() < 0.15) rect(ctx, q.x + (Math.random() - 0.5) * 30, q.y + (Math.random() - 0.5) * 30, 3, 3, "#ffe27a");
         }
-        // fliegender Schrott
-        for (let f of mm.fly) {
+        // fliegender Schrott (das Monster hört nur den Aufprall)
+        if (!me.monster) for (let f of mm.fly) {
           let k = Math.min(1, (time - f.t) / 0.45),
             x = f.x1 + (f.x2 - f.x1) * k,
             y = f.y1 + (f.y2 - f.y1) * k - Math.sin(k * Math.PI) * 50;
@@ -7210,6 +7221,7 @@
       }
       function horOverlay(ox, oy) {
         let m = monster();
+        horSounds();
         // Geräusch-Ringe: das Monster sieht alle, die Crew nur die eigenen und Würfe
         for (let n of mm.noise) {
           if (!me.monster && n.id !== me.id && n.id !== -1) continue;
@@ -7234,10 +7246,6 @@
             g.addColorStop(1, `rgba(150,0,15,${a})`);
             ctx.fillStyle = g;
             ctx.fillRect(0, 0, cw, ch);
-            if (net.role === "guest" && time > mm.hb) {
-              beep(52, 0.14);
-              mm.hb = time + (d < 170 ? 0.42 : 0.8);
-            }
           }
         }
         // Lautstärke-Anzeige (Crew)
@@ -7254,6 +7262,102 @@
           ctx.fillStyle = "#cfe";
           ctx.fillText(loud > 0.5 ? "🔊 LAUT" : me.sneak ? "👣 SCHLEICHEN" : "🔇 LEISE", cw / 2, y - 5);
           ctx.restore();
+        }
+      }
+      // Monster-Sicht: keine Figuren, nur rote Kreise – wer sich bewegt (weit), wer stillsteht nur ganz nah
+      function horBlip(p) {
+        let d = dist(me, p),
+          moving = !horStill(p);
+        if (!(moving ? d < 520 : d < 46)) return;
+        ctx.save();
+        ctx.globalAlpha = moving ? 0.55 + 0.25 * Math.sin(time * 9 + p.id) : 0.45;
+        circle(ctx, p.x, p.y - 14, 15, "#ff2a3acc", "#ff9aa3");
+        ctx.restore();
+      }
+      // ----- Klänge: Herzschlag & Schritte (Web Audio, ohne Dateien)
+      let horNoiseBuf = null,
+        horBeatT = 0;
+      function horThump(f, g, at = 0, d = 0.2) {
+        if (!audio) return;
+        try {
+          let t0 = audio.currentTime + at;
+          for (let [type, mul, gg] of [["sine", 1, 1], ["triangle", 2, 0.35]]) {
+            let o = audio.createOscillator(),
+              v = audio.createGain();
+            o.type = type;
+            o.frequency.setValueAtTime(f * mul * 1.7, t0);
+            o.frequency.exponentialRampToValueAtTime(f * mul, t0 + 0.06);
+            v.gain.setValueAtTime(0.0001, t0);
+            v.gain.exponentialRampToValueAtTime(g * gg, t0 + 0.012);
+            v.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+            o.connect(v);
+            v.connect(sfxGain);
+            o.start(t0);
+            o.stop(t0 + d + 0.02);
+          }
+        } catch {}
+      }
+      function horStep(g, f = 900) {
+        if (!audio || g < 0.02) return;
+        try {
+          if (!horNoiseBuf) {
+            horNoiseBuf = audio.createBuffer(1, Math.floor(audio.sampleRate * 0.08), audio.sampleRate);
+            let a = horNoiseBuf.getChannelData(0);
+            for (let i = 0; i < a.length; i++) a[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / a.length, 3);
+          }
+          let src = audio.createBufferSource(),
+            bp = audio.createBiquadFilter(),
+            v = audio.createGain();
+          src.buffer = horNoiseBuf;
+          src.playbackRate.value = 0.85 + Math.random() * 0.3;
+          bp.type = "bandpass";
+          bp.frequency.value = f;
+          bp.Q.value = 1.2;
+          v.gain.value = g;
+          src.connect(bp);
+          bp.connect(v);
+          v.connect(sfxGain);
+          src.start();
+        } catch {}
+      }
+      function horSounds() {
+        if (!audio || phase !== "play") return;
+        let now = performance.now() / 1000,
+          m = monster();
+        // Herzklopfen, wenn das Monster nah ist (lauter und schneller, je näher)
+        if (me.alive && !me.monster && m && m.alive && !m.hidden) {
+          let d = dist(me, m);
+          if (d < 400 && now > horBeatT) {
+            let k = 1 - d / 400;
+            horBeatT = now + 1.05 - 0.6 * k;
+            horThump(70, 0.7 + 1.6 * k, 0, 0.22);
+            horThump(58, 0.5 + 1.2 * k, 0.17, 0.24);
+          }
+        }
+        // Schritte: eigene leise, Monster schwer und dumpf; das Monster hört rennende Crew
+        for (let p of players) {
+          if (!p.alive || p.hidden) continue;
+          let lp = p.sndP;
+          if (!lp || now - lp.t > 0.5) {
+            p.sndP = { x: p.x, y: p.y, t: now };
+            continue;
+          }
+          if (now - lp.t < 0.1) continue;
+          let v = Math.hypot(p.x - lp.x, p.y - lp.y) / (now - lp.t);
+          p.sndP = { x: p.x, y: p.y, t: now };
+          if (v < 25 || now < (p.stepT || 0)) continue;
+          let run = v > 0.68 * WALK,
+            d = dist(me, p);
+          p.stepT = now + (p.monster ? 0.46 : run ? 0.3 : 0.5);
+          if (p === me) horStep(me.monster ? 0.9 : run ? 0.55 : 0.18, me.monster ? 260 : 1100);
+          else if (p.monster) {
+            if (d < 480) {
+              horStep(1.6 * (1 - d / 480), 230);
+              horThump(46, 0.5 * (1 - d / 480), 0, 0.12);
+            }
+          } else if (me.monster) {
+            if (run && d < 520) horStep(1.2 * (1 - d / 520), 1000);
+          } else if (d < 260) horStep(0.5 * (1 - d / 260) * (run ? 1 : 0.4), 1100);
         }
       }
       function horArrows(ox, oy) {
@@ -7539,6 +7643,7 @@
       }
       function draw() {
         if (!me || $("game").hidden) return;
+        scale = baseScale * (mm?.kind === "horror" && me.monster && me.alive ? 0.68 : 1);
         let viewW = cw / scale,
           viewH = ch / scale;
         camera.x = clamp(me.x, viewW / 2, W - viewW / 2);
@@ -7567,9 +7672,10 @@
         let ed = escDark(),
           dark = (sabotage?.type === "light" && !me.imp) || mm?.kind === "horror" || ed,
           range = ed ? 62 : mm?.kind === "horror" ? horRange() : dark ? 125 : 310;
-        for (let body of bodies) if ((!body.reported || mm) && (visible(me, body, range) || !me.alive)) drawBody(ctx, body);
+        let monView = mm?.kind === "horror" && me.monster && me.alive;
+        if (!monView) for (let body of bodies) if ((!body.reported || mm) && (visible(me, body, range) || !me.alive)) drawBody(ctx, body);
         if (mm) {
-          for (let q of mm.scrap) if (dist(me, q) < range + 40) drawScrap(ctx, q);
+          if (!monView) for (let q of mm.scrap) if (dist(me, q) < range + 40) drawScrap(ctx, q);
           if (mm.kind === "teams") drawModeWorld();
           if (mm.kind === "horror") drawHorrorWorld();
           if (mm.kind === "escape") {
@@ -7579,7 +7685,10 @@
           for (let q of mm.guns) if (visible(me, q, range) || !me.alive) drawGun(ctx, q.x, q.y + 6, 1.3, true);
         }
         for (let p of [...players].sort((a, b) => a.y - b.y)) {
-          if (mm?.kind === "horror" && me.monster && me.alive && p !== me && p.alive && horStill(p) && dist(me, p) > 45) continue;
+          if (monView && p !== me) {
+            if (p.alive && !p.monster) horBlip(p);
+            continue;
+          }
           if (mm?.kind === "teams" && p.team !== me.team && p.invisT > time) continue;
           if (mm?.kind === "escape" && p.team !== me.team) continue;
           let glow = mm?.kind === "murder" && p.imp && p.alive && mm.reveal > time;
@@ -9781,7 +9890,7 @@
         } else if (d.k === "sab") {
           if (p.imp && !mm && !sabotage && sabCooldown <= 0 && repairPoints[d.type]) startSabotage(d.type);
         } else if (d.k === "door") {
-          if (p.imp && rooms[d.room]) closeDoors(d.room, true);
+          if (p.imp && !mm && rooms[d.room]) closeDoors(d.room, true);
         } else if (d.k === "fix") {
           let q = sabotage && sabotage.type === d.type ? sabotage.points[d.i] : null;
           if (q && !q.done) fixPoint(q);
@@ -10298,12 +10407,21 @@
           setTimeout(() => onlineMenu(), 50);
         }
       }
-      $("use").onclick = use;
-      $("report").onclick = report;
-      $("ability").onclick = ability;
-      $("sabotage").onclick = sabotageMenu;
-      $("vent").onclick = ventMenu;
-      $("shape").onclick = shapeMenu;
+      // Aktionsknöpfe lösen schon beim Berühren aus – so klappt es auch, während der andere Daumen den Joystick hält
+      // (Handys schicken bei zwei Fingern oft kein „click“).
+      for (let [id, fn] of [["use", () => use()], ["report", () => report()], ["ability", () => ability()], ["sabotage", () => sabotageMenu()], ["vent", () => ventMenu()], ["shape", () => shapeMenu()]]) {
+        let b = $(id),
+          at = 0;
+        b.onpointerdown = (e) => {
+          if (e.pointerType === "mouse" || b.disabled) return;
+          e.preventDefault();
+          at = performance.now();
+          fn();
+        };
+        b.onclick = () => {
+          if (!b.disabled && performance.now() - at > 800) fn();
+        };
+      }
       $("mapbutton").onclick = showMap;
       window.addEventListener("keydown", (e) => {
         if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
