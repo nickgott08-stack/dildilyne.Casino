@@ -1982,7 +1982,7 @@
         color: #8aa;
       }
       .escdesk .dside {
-        width: 236px;
+        width: 46%;
         display: flex;
         flex-direction: column;
         gap: 5px;
@@ -2002,6 +2002,90 @@
       }
       .dlog .mine {
         opacity: 0.75;
+      }
+      .dlog > div {
+        border-left: 3px solid var(--c, #345);
+        padding: 1px 0 1px 6px;
+        margin: 3px 0;
+      }
+      .escdesk .dlog {
+        flex: 1 1 auto;
+        height: auto;
+        min-height: 70px;
+        font-size: 15px;
+      }
+      #flog {
+        height: 30vh;
+        font-size: 15px;
+      }
+      @media (max-height: 440px) {
+        #flog {
+          height: 20vh;
+        }
+      }
+      .escdesk .dq.q4 {
+        grid-template-columns: repeat(4, 1fr) !important;
+      }
+      .escdesk .dq.q5 {
+        grid-template-columns: repeat(10, 1fr) !important;
+      }
+      .escdesk .dq.q6 {
+        grid-template-columns: repeat(6, 1fr) !important;
+      }
+      .escdesk .dq {
+        margin: 1px 0;
+        gap: 3px;
+      }
+      .escdesk .dq button {
+        margin-bottom: 0;
+      }
+      .dqt {
+        display: flex;
+        gap: 3px;
+        flex-wrap: wrap;
+      }
+      .escdesk .dqt button {
+        flex: 1;
+        padding: 3px 4px;
+        font-size: 11px;
+        text-transform: none;
+        white-space: nowrap;
+      }
+      .dbook h3 {
+        margin: 0 0 6px;
+        color: #ffe49b;
+        font-size: 15px;
+      }
+      .eintro .erow {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        background: #0b1820;
+        border: 1px solid #2c4556;
+        border-radius: 8px;
+        padding: 7px 10px;
+        margin: 6px 0;
+      }
+      .eintro .erow b {
+        color: #ffe49b;
+      }
+      .eintro .ebar {
+        height: 8px;
+        background: #13232d;
+        border-radius: 4px;
+        overflow: hidden;
+        margin: 10px 0 4px;
+      }
+      .eintro .ebar i {
+        display: block;
+        height: 100%;
+        width: 100%;
+        background: #76e9de;
+      }
+      .elamp.big {
+        width: 26px;
+        height: 26px;
+        vertical-align: middle;
       }
       .dlog .sys {
         color: #ffe49b;
@@ -2208,7 +2292,7 @@
       }
       @media (max-height: 440px) {
         .escdesk .dside {
-          width: 210px;
+          width: 44%;
         }
         .dlog {
           height: 56px;
@@ -3601,7 +3685,7 @@
         $("bar").style.width = `${(p.done / p.all) * 100 || 0}%`;
         $("progresstext").textContent = `${p.done} / ${p.all} Aufgaben`;
         $("rolehud").textContent =
-          (me.alive ? (mm ? (me.imp ? "MÖRDER" : me.det ? "SECURITY" : "CREW") : me.imp ? "IMPOSTOR" : "CREW") : "BEOBACHTER") + " · " + players.filter((p) => p.alive).length + " AKTIV";
+          (me.alive ? (mm ? (me.imp ? "MÖRDER" : me.det ? "SECURITY" : "CREW") : me.imp ? "IMPOSTOR" : "CREW") : "BEOBACHTER");
         $("report").querySelector("strong").textContent = "!";
         if (mm && mm.kind !== "murder") return modeRefresh();
         if (mm) {
@@ -4874,6 +4958,24 @@
           parts: { ico: "⚙", name: "Generator" },
           lever: { ico: "🚀", name: "Rettungskapsel" },
         },
+        ESC_ST = {
+          wires: ["Typenschild", "Kabelkasten"],
+          symbols: ["Anzeige", "Schloss"],
+          radio: ["Signallampe", "Funkgerät"],
+          code: ["Signalturm", "Tastenfeld"],
+        },
+        ESC_TWO = ["wires", "symbols", "radio", "code"],
+        ESC_FEM = ["Anzeige", "Signallampe"],
+        ESC_INTRO = 9, // Erklärung vor jeder Aufgabe (für beide Teams gleich lang)
+        ESC_HOW = {
+          wires: ["kennt die Regeln, welches Kabel durchgeschnitten wird.", "liest die Box-Nummer ab.", "sagt die Kabelfarben an und schneidet das richtige Kabel."],
+          symbols: ["hat eine Tabelle mit Zeichen in Spalten A–E.", "liest den Buchstaben ab – das ist die Spalte.", "beschreibt die 4 Zeichen und drückt sie in der richtigen Reihenfolge."],
+          radio: ["weiß, um wie viele Buchstaben das Wort verschoben ist.", "sagt die Farbe der Lampe und ob sie blinkt.", "liest das Geheimwort vor und tippt das echte Wort ein."],
+          code: ["übersetzt die Farben in Ziffern.", "sagt die 4 Lampenfarben von links nach rechts.", "tippt den Code ein."],
+          dark: ["sieht auf der Nachtsicht-Kamera den echten Schalter.", "bleibt dort stehen – nur dann geht die Kamera.", "lässt sich im Dunkeln zum Schalter lotsen."],
+          parts: ["sieht auf der Karte, wo die 3 Bauteile liegen, und kennt die Reihenfolge.", "sammelt Bauteile ein (Leitstelle fragen, wo).", "sammelt auch und setzt alle 3 richtig ein."],
+          lever: ["zählt runter: 3‑2‑1 ⚡", "zieht Hebel 1 …", "… und Hebel 2 – gleichzeitig!"],
+        },
         ESC_OPQ = ["⬅ Links", "➡ Rechts", "⬆ Hoch", "⬇ Runter", "✋ Stopp", "⚡ JETZT!", "⏳ Warte", "✅ Richtig", "❌ Falsch", "🔁 Nochmal", "❓ Beschreib", "👍 Super"],
         ESC_FQ = ["🆘 Hilfe!", "📍 Bin da", "❓ Was jetzt?", "✅ Geschafft", "👍 Verstanden", "🔁 Nochmal?", "⏳ Moment", "🌑 Seh nichts"];
       let escUI = {},
@@ -4889,6 +4991,20 @@
       const escField = (t) => players.filter((p) => p.team === t && !p.op);
       // wer wirklich spielt (Host: ohne verlassene Spieler; Gäste kennen das nicht)
       const escLive = (t) => escField(t).filter((p) => net.role === "guest" || !net.inGame || p === me || p.remote);
+      const escZu = (n) => (ESC_FEM.includes(n) ? "zur " : "zum ") + n,
+        escVon = (n) => (ESC_FEM.includes(n) ? "von der " : "vom ") + n;
+      const escCur = (T) => T.pz.findIndex((q, i) => escActive(T, i));
+      // Notstrom: Die Nachtsicht der Leitstelle geht nur, solange jemand am Relais steht (wenn 2+ draußen sind)
+      const escRelay = (q, t = me.team) => q.type !== "dark" || escField(t).length < 2 || escField(t).some((p) => p.alive && dist(p, q.d.relay) < 70);
+      const escGlyph = (q, n) => (ESC_TWO.includes(q.type) && !n ? "👁" : ESC_T[q.type].ico);
+      function escWhere(q, two) {
+        let A = escRoom(q.at[0]),
+          B = q.at[1] ? escRoom(q.at[1]) : "";
+        if (q.type === "dark") return [two ? `📡 Relais · ${roomAt(q.d.relay)}` : "📡 Relais · nicht nötig (du bist allein draußen)", `🔦 Dunkler Raum · ${A}`];
+        if (q.type === "parts") return ["⚙ Bauteile · im Schiff verteilt", `⚙ Generator · ${A}`];
+        if (q.type === "lever") return [`🚀 Hebel 1 · ${A}`, `🚀 Hebel 2 · ${B}`];
+        return [`👁 ${ESC_ST[q.type][0]} · ${A}`, `✋ ${ESC_ST[q.type][1]} · ${B}`];
+      }
       function escSpot(r, used = [], minD = 90) {
         let all = navcells.map(center).filter((q) => roomOf(q) === r),
           good = shuffle(all.filter((q) => free(q.x, q.y, 26)));
@@ -4951,6 +5067,7 @@
         });
         mm = { kind: "escape", left: ESC_TIME, scrap: [], guns: [], tr: [], esc: escMake(size) };
         if (botRole && size[1]) mm.esc.teams[1].sim = 1;
+        mm.esc.teams.forEach((T) => (T.iu = time + ESC_INTRO));
         players.forEach((p) => (p.eb = null));
         escInitUI();
       }
@@ -4961,24 +5078,24 @@
             let k = bag.findIndex(ok);
             return k >= 0 ? bag.splice(k, 1)[0] : rnd(pool.filter((r) => r.name !== "Kantine"));
           };
-        let t1 = shuffle(["wires", "symbols", "radio"]).slice(0, 2),
-          t2 = shuffle(["code", "dark", "parts"]).slice(0, 2),
+        // eine Aufgabe nach der anderen – jede hat zwei Orte (ablesen + bedienen) in verschiedenen Räumen
+        let types = shuffle(["wires", "symbols", "radio", "code", "dark", "parts"]).slice(0, 4),
           lay = [],
-          darkR = t2.includes("dark") ? take() : null;
-        for (let ty of t1) lay.push({ type: ty, stage: 1, rooms: [take()] });
-        for (let ty of t2) {
-          if (ty === "dark") lay.push({ type: ty, stage: 2, rooms: [darkR] });
-          else if (ty === "code") {
-            let a = take();
-            lay.push({ type: ty, stage: 2, rooms: [a, take((r) => dist(rc(r), rc(a)) > 22 * T)] });
-          } else {
+          darkR = types.includes("dark") ? take() : null,
+          far = (a) => take((r) => dist(rc(r), rc(a)) > 22 * T);
+        types.forEach((ty, n) => {
+          if (ty === "dark") lay.push({ type: ty, stage: n + 1, rooms: [darkR, far(darkR)] });
+          else if (ty === "parts") {
             let g = take();
-            lay.push({ type: ty, stage: 2, rooms: [g], parts: shuffle(pool.filter((r) => r !== g && r !== darkR)).slice(0, 3) });
+            lay.push({ type: ty, stage: n + 1, rooms: [g], parts: shuffle(pool.filter((r) => r !== g && r !== darkR)).slice(0, 3) });
+          } else {
+            let a = take();
+            lay.push({ type: ty, stage: n + 1, rooms: [a, far(a)] });
           }
-        }
+        });
         let lv = shuffle(pool.filter((r) => r !== darkR && r.name !== "Kantine")),
           a = lv[0];
-        lay.push({ type: "lever", stage: 3, rooms: [a, lv.find((r) => dist(rc(r), rc(a)) > 26 * T) || lv[1]] });
+        lay.push({ type: "lever", stage: types.length + 1, rooms: [a, lv.find((r) => dist(rc(r), rc(a)) > 26 * T) || lv[1]] });
         let rules = {
           wc: shuffle(ESC_WIRE).slice(0, 3),
           sym: Array.from({ length: 5 }, () => shuffle(ESC_GLYPHS).slice(0, 7)),
@@ -5000,7 +5117,7 @@
             sw = [];
           q.at.push({ x: c.x, y: c.y, r: r.i });
           for (let k = 0; k < 4; k++) sw.push(escSpot(r, [c, ...sw], 80));
-          q.d = { sw, real: Math.floor(Math.random() * 4) };
+          q.d = { sw, real: Math.floor(Math.random() * 4), relay: escSpot(L.rooms[1]) };
           return q;
         }
         q.at = L.rooms.map((r) => {
@@ -5074,27 +5191,29 @@
         let R = mm.esc.rules,
           c = R.wc;
         if (q.type === "wires")
-          return `<p><b>Kabelkasten</b> (${escRoom(q.at[0])}). Zähle die Kabel von <b>oben nach unten</b>. Nimm die <b>erste Regel, die passt</b>! Frag nach der Box-Nr.!</p>
+          return `<p>👁 Das <b>Typenschild</b> (${escRoom(q.at[0])}) zeigt die <b>Box-Nr.</b> · ✋ Am <b>Kabelkasten</b> (${escRoom(q.at[1])}) sind die Kabel. Zähle die Kabel von <b>oben nach unten</b> und nimm die <b>erste Regel, die passt</b>!</p>
           <h4>4 Kabel</h4><ol><li>Kein ${escCW(c[0], "es")} Kabel → schneide das <b>2.</b> Kabel.</li><li>Sonst: Das letzte Kabel ist ${escCW(c[1])} → schneide das <b>letzte</b> Kabel.</li><li>Sonst: Mehr als ein ${escCW(c[2], "es")} Kabel → schneide das <b>letzte ${escCW(c[2], "e")}</b> Kabel.</li><li>Sonst → schneide das <b>1.</b> Kabel.</li></ol>
           <h4>5 Kabel</h4><ol><li>Letzte Ziffer der Box-Nr. ist <b>ungerade</b> und es gibt kein ${escCW(c[0], "es")} Kabel → schneide das <b>3.</b> Kabel.</li><li>Sonst: Genau ein ${escCW(c[1], "es")} Kabel → schneide das <b>1.</b> Kabel.</li><li>Sonst: Mehr ${escCW(c[2], "e")} als ${escCW(c[0], "e")} Kabel → schneide das <b>4.</b> Kabel.</li><li>Sonst → schneide das <b>letzte</b> Kabel.</li></ol>
           <h4>6 Kabel</h4><ol><li>Kein ${escCW(c[1], "es")} Kabel und die letzte Ziffer der Box-Nr. ist <b>gerade</b> → schneide das <b>4.</b> Kabel.</li><li>Sonst: Das erste Kabel ist ${escCW(c[0])} → schneide das <b>letzte</b> Kabel.</li><li>Sonst: Genau zwei ${escCW(c[2], "e")} Kabel → schneide das <b>erste ${escCW(c[2], "e")}</b> Kabel.</li><li>Sonst → schneide das <b>2.</b> Kabel.</li></ol><p class="muted">Falsches Kabel = 10 s gesperrt.</p>`;
         if (q.type === "symbols")
-          return `<p><b>Symbol-Schloss</b> (${escRoom(q.at[0])}). Am Schloss sind 4 Symbole. Nur <b>eine</b> Spalte enthält alle 4. Gedrückt wird in der Reihenfolge, in der sie in dieser Spalte stehen – von <b>oben nach unten</b>.</p><table class="esymtab"><tr>${"ABCDE"
+          return `<p>👁 Die <b>Anzeige</b> (${escRoom(q.at[0])}) zeigt einen <b>Buchstaben</b> – das ist die Spalte. ✋ Am <b>Schloss</b> (${escRoom(q.at[1])}) sind 4 Zeichen. Gedrückt wird in der Reihenfolge, in der sie in dieser Spalte stehen – von <b>oben nach unten</b>.</p><table class="esymtab"><tr>${"ABCDE"
             .split("")
             .map((l) => `<th>${l}</th>`)
             .join("")}</tr>${[0, 1, 2, 3, 4, 5, 6].map((r) => `<tr>${R.sym.map((col) => `<td>${col[r]}</td>`).join("")}</tr>`).join("")}</table><p class="muted">Falsche Taste = 5 s gesperrt.</p>`;
         if (q.type === "radio")
-          return `<p><b>Funkspruch</b> (${escRoom(q.at[0])}). Das Funkgerät zeigt ein verschlüsseltes Wort und eine Lampe. Die Farbe der Lampe sagt, um wie viele Buchstaben verschoben wird:</p><table class="etab"><tr>${ESC_LAMP.slice(0, 4)
+          return `<p>👁 Die <b>Signallampe</b> (${escRoom(q.at[0])}) hat eine Farbe und leuchtet ruhig oder blinkt. ✋ Das <b>Funkgerät</b> (${escRoom(q.at[1])}) zeigt ein Geheimwort. Die Farbe sagt, um wie viele Buchstaben verschoben wird:</p><table class="etab"><tr>${ESC_LAMP.slice(0, 4)
             .map((k) => `<th>${escCW(k)}</th>`)
             .join("")}</tr><tr>${ESC_LAMP.slice(0, 4)
             .map((k) => `<td><b>${R.rad[k]}</b></td>`)
             .join("")}</tr></table><p>Lampe leuchtet <b>ruhig</b> → jeden Buchstaben um die Zahl <b>zurück</b> (bei 3: D → A).<br>Lampe <b>blinkt</b> → jeden Buchstaben um die Zahl <b>vor</b> (bei 3: A → D).<br>Nach Z kommt wieder A.</p><div class="ealpha">${[..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].map((l, i) => `<span>${l}<small>${i + 1}</small></span>`).join("")}</div><p class="muted">Falsches Wort = 5 s gesperrt.</p>`;
         if (q.type === "code")
-          return `<p><b>Signalcode.</b> Der <b>Signalturm</b> (${escRoom(q.at[0])}) zeigt 4 farbige Lampen. Lies sie von <b>links (1) nach rechts (4)</b> und übersetze jede mit der Tabelle in eine Ziffer. Eingegeben wird der Code am <b>Tastenfeld</b> (${escRoom(q.at[1])}).</p><table class="etab"><tr><th>Lampe</th><th>1</th><th>2</th><th>3</th><th>4</th></tr>${ESC_LAMP.map(
+          return `<p>👁 Der <b>Signalturm</b> (${escRoom(q.at[0])}) zeigt 4 farbige Lampen. Lies sie von <b>links (1) nach rechts (4)</b> und übersetze jede mit der Tabelle in eine Ziffer. ✋ Eingegeben wird der Code am <b>Tastenfeld</b> (${escRoom(q.at[1])}).</p><table class="etab"><tr><th>Lampe</th><th>1</th><th>2</th><th>3</th><th>4</th></tr>${ESC_LAMP.map(
             (k) => `<tr><th>${escCW(k)}</th>${R.tab[k].map((n) => `<td><b>${n}</b></td>`).join("")}</tr>`,
           ).join("")}</table><p class="muted">Achtung: Dieselbe Farbe gibt an jeder Stelle eine andere Ziffer! Falscher Code = 5 s gesperrt.</p>`;
         if (q.type === "dark")
-          return `<p><b>Notstrom.</b> In <b>${escRoom(q.at[0])}</b> ist der Strom aus – dein Team sieht dort fast nichts. Auf der Kamera siehst du alles: Der <b style="color:#5fe07a">echte Schalter leuchtet grün</b>, die grauen sind Fallen (Stromschlag!). Lotse dein Team zum grünen Schalter.</p><p class="muted">Tipp: Im Kamera-Tab „👁 Name“ antippen, dann folgt die Kamera dem Spieler.</p>`;
+          return `<p>🔦 In <b>${escRoom(q.at[0])}</b> ist der Strom aus – dein Team sieht dort fast nichts. ${
+            escField(me.team).length >= 2 ? `📡 Deine Nachtsicht-Kamera geht nur, solange jemand am <b>Relais</b> in <b>${roomAt(q.d.relay)}</b> steht. ` : ""
+          }Dann siehst du den <b style="color:#5fe07a">echten Schalter grün</b> (Karte und Kamera), die grauen sind Fallen (Stromschlag!). Lotse dein Team mit ⬅ ➡ ⬆ ⬇ oder 📍 zum grünen Schalter.</p><p class="muted">Tipp: Im Kamera-Tab „👁 Name“ antippen, dann folgt die Kamera dem Spieler.</p>`;
         if (q.type === "parts")
           return `<p><b>Generator</b> (${escRoom(q.at[0])}). 3 Bauteile liegen versteckt im Schiff – auf der <b>Karte</b> siehst du, wo. Dein Team sieht sie erst, wenn es ganz nah ist. Im Generator müssen sie richtig sitzen (Links · Mitte · Rechts):</p><ul class="eclues">${q.d.clues
             .map((t) => `<li>${escClueHtml(t)}</li>`)
@@ -5141,6 +5260,7 @@
         if (T.done[i]) return;
         T.done[i] = 1;
         T.at[i] = time;
+        T.iu = time + ESC_INTRO;
         let q = T.pz[i],
           n = T.done.filter(Boolean).length;
         if (q.type === "lever") {
@@ -5177,11 +5297,12 @@
       }
       function escRoute(from, txt, to) {
         if (!txt) return;
-        let list = from.op ? escField(from.team).filter((p) => to < 0 || p.id === to) : players.filter((p) => p.team === from.team && p.op);
+        // alle im Team hören mit (Bots hören nur, was die Leitstelle sagt bzw. was an die Leitstelle geht)
+        let list = players.filter((p) => p.team === from.team && p !== from && (!from.op || to < 0 || p.id === to));
         for (let r of list) {
           if (r === me) escShowMsg(from, txt, to);
           else if (r.remote) toOne(r, { k: "emsg", f: from.id, t: txt, to });
-          else if (!net.inGame) escBotHear(r, txt);
+          else if (!net.inGame && (from.op || r.op)) escBotHear(r, txt);
         }
       }
       function escPingTeam(t, x, y) {
@@ -5243,9 +5364,12 @@
         });
         let st = escStage(T);
         if (st !== escUI.stage) {
-          if (escUI.stage && st < 9) notify(st === 3 ? "🚀 Letzte Stufe: Startet die Rettungskapsel!" : `🔓 Stufe ${st} freigeschaltet – neue Rätsel!`, 4);
           escUI.stage = st;
           ch = true;
+          if (st < 9) {
+            escUI.introPend = 1;
+            if (["play", "map", "task"].includes(phase) && !escUI.introEnd) escIntro();
+          }
         }
         let o = mm.esc.teams[1 - me.team],
           on = o.done.filter(Boolean).length,
@@ -5256,6 +5380,42 @@
           ch = true;
         }
         if (ch) refresh();
+      }
+      // Kurze Erklärung vor jeder Aufgabe – für alle gleich lang, niemand kann sich bewegen
+      function escIntro() {
+        let T = escTeam(),
+          i = escCur(T);
+        escUI.introPend = 0;
+        if (i < 0) return;
+        let q = T.pz[i],
+          two = escField(me.team).length >= 2,
+          H = q.type === "dark" && !two ? [ESC_HOW.dark[0], "–", ESC_HOW.dark[2]] : ESC_HOW[q.type],
+          w = escWhere(q, two),
+          ref = mm;
+        escUI.open = null;
+        phase = "map";
+        escUI.introEnd = time + ESC_INTRO;
+        modal(
+          `<div class="eintro"><div class="eyebrow" style="color:${TEAM_COL[me.team]}">AUFGABE ${i + 1} / ${T.pz.length} · TEAM ${TEAM_NAME[me.team].toUpperCase()}</div><h2>${ESC_T[q.type].ico} ${ESC_T[q.type].name}</h2><div class="erow ${me.op ? "me" : ""}"><b>📡 Leitstelle</b><span>${H[0]}</span></div><div class="erow"><b>${html(w[0])}</b><span>${H[1]}</span></div><div class="erow"><b>${html(w[1])}</b><span>${H[2]}</span></div>${
+            me.op ? "<p class='muted'>Im Handbuch siehst du nur die Seite für diese Aufgabe.</p>" : two ? "<p class='muted'>Sprecht euch ab: Wer geht wohin?</p>" : "<p class='muted'>Du bist allein draußen – mach beides nacheinander.</p>"
+          }<div class="ebar"><i id="eibar"></i></div><small id="eitime" class="muted"></small></div>`,
+        );
+        (function lp() {
+          if (!escUI.introEnd || mm !== ref) return;
+          let left = escUI.introEnd - time;
+          if ($("eibar")) {
+            $("eibar").style.width = clamp(left / ESC_INTRO, 0, 1) * 100 + "%";
+            $("eitime").textContent = left > 0 ? `Los geht's in ${Math.ceil(left)} s …` : "";
+          }
+          if (left > 0 && $("eibar")) return setTimeout(lp, 150);
+          escUI.introEnd = 0;
+          if ($("eibar")) {
+            close();
+            if (phase === "map") phase = "play";
+          }
+          escUI.tab = "book";
+          refresh();
+        })();
       }
       function escWin() {
         if (mm.escWin === undefined) return;
@@ -5287,7 +5447,7 @@
         escLogRender();
         beep(from.op ? 980 : 760, 0.05);
         if (!me.op) {
-          notify("📻 Leitstelle: " + txt, 4);
+          notify("📻 " + (from.op ? "Leitstelle" : from.name) + ": " + txt, 4);
           buzz(30);
           refresh();
         }
@@ -5325,7 +5485,7 @@
               if (m.sys) return `<div class="sys">ℹ ${html(m.t)}</div>`;
               let p = players[m.f],
                 who = m.mine ? "Du" + (me.op && m.to >= 0 && players[m.to] ? " → " + html(players[m.to].name) : "") : p?.op ? "Leitstelle" + (m.to >= 0 ? " (an dich)" : "") : html(p?.name || "?");
-              return `<div class="${m.mine ? "mine" : ""}"><b style="color:${p?.color || "#cde"}">${who}:</b> ${html(m.t)}</div>`;
+              return `<div class="${m.mine ? "mine" : ""}" style="--c:${p?.color || "#cde"}"><b style="color:${p?.color || "#cde"}">${who}:</b> ${html(m.t)}</div>`;
             })
             .join("") || `<small class="muted">${me.op ? "Noch kein Funk. Dein Team schreibt dir hier." : "Noch kein Funk. Die Leitstelle meldet sich hier."}</small>`;
         el.scrollTop = el.scrollHeight;
@@ -5338,6 +5498,13 @@
           bd = 1e9;
         T.pz.forEach((q, i) => {
           if (!escActive(T, i)) return;
+          if (q.type === "dark" && escField(me.team).length >= 2) {
+            let d = dist(me, q.d.relay);
+            if (d < 54 && d < bd) {
+              bd = d;
+              best = { i, q, relay: 1 };
+            }
+          }
           if (q.type === "dark")
             return q.d.sw.forEach((s, k) => {
               let d = dist(me, s);
@@ -5356,8 +5523,9 @@
         });
         return best;
       }
-      const escLabel = (n) => (n.sw ? "Schalter" : n.q.type === "code" ? (n.k ? "Tastenfeld" : "Signalturm") : n.q.type === "lever" ? "Hebel ziehen" : n.q.type === "radio" ? "Funkgerät" : n.q.type === "symbols" ? "Schloss" : ESC_T[n.q.type].name);
+      const escLabel = (n) => (n.relay ? "Relais" : n.sw ? "Schalter" : n.q.type === "lever" ? "Hebel ziehen" : ESC_TWO.includes(n.q.type) ? ESC_ST[n.q.type][n.k] : ESC_T[n.q.type].name);
       function escHud() {
+        if (escUI.introPend && !escUI.introEnd) return escIntro();
         if (me.op) {
           if (!$("escdesk") && $("overlay").hidden && phase === "play") escDesk();
           return;
@@ -5371,6 +5539,7 @@
         if (me.op) return escDesk();
         let n = escNear();
         if (!n) return;
+        if (n.relay) return notify("📡 Relais an! Bleib hier stehen – solange hat die Leitstelle Nachtsicht.", 3.5);
         let lock = escUI.lock[n.i] || 0;
         if (lock > time) return notify(`🔒 Gesperrt – noch ${Math.ceil(lock - time)} s`, 1.5);
         if (n.sw) {
@@ -5417,19 +5586,25 @@
           d = q.d,
           i = n.i,
           R = mm.esc.rules,
-          title = n.q.type === "code" ? (n.k ? "Tastenfeld" : "Signalturm") : ESC_T[q.type].name,
+          title = ESC_TWO.includes(q.type) ? ESC_ST[q.type][n.k] : ESC_T[q.type].name,
           body = "";
         phase = "task";
         escUI.open = n;
         escUI.sel = -1;
         const keypad = (keys, cls) => `<div class="${cls}">${keys.map((k) => `<button data-key="${k}">${k}</button>`).join("")}</div>`;
-        if (q.type === "wires")
-          body = `<p class="muted">Box-Nr. <b class="emono">${d.serial}</b> · Tippe auf das Kabel, das du durchschneiden willst.</p><div class="ewires">${d.cols
+        const other = (txt) => `<p class="muted">${txt}</p>`;
+        if (q.type === "wires" && !n.k) body = `<p class="muted">Auf dem Typenschild steht die Box-Nr.:</p><div class="eword">${d.serial}</div>` + other(`Sag sie der Leitstelle. Geschnitten wird am <b>Kabelkasten</b> in <b>${escRoom(q.at[1])}</b>.`);
+        else if (q.type === "symbols" && !n.k) body = `<p class="muted">Die Anzeige zeigt:</p><div class="eword">${"ABCDE"[d.col]}</div>` + other(`Sag den Buchstaben der Leitstelle. Das <b>Schloss</b> ist in <b>${escRoom(q.at[1])}</b>.`);
+        else if (q.type === "radio" && !n.k)
+          body = `<p class="muted">Die Signallampe:</p><div class="eword"><span class="elamp big ${d.blink ? "blink" : ""}" style="background:${ESC_C[d.lamp][1]};color:${ESC_C[d.lamp][1]}"></span> ${ESC_C[d.lamp][0]} · ${d.blink ? "blinkt" : "leuchtet ruhig"}</div>` +
+            other(`Sag Farbe und „blinkt“ oder „ruhig“ der Leitstelle. Das <b>Funkgerät</b> ist in <b>${escRoom(q.at[1])}</b>.`);
+        else if (q.type === "wires")
+          body = `<p class="muted">Die Box-Nr. steht auf dem Typenschild in <b>${escRoom(q.at[0])}</b>. Sag die Kabelfarben an und tippe auf das Kabel, das die Leitstelle nennt.</p><div class="ewires">${d.cols
             .map((c, k) => `<button class="ewire" data-k="${k}"><span>${k + 1}</span><i style="background:${ESC_C[c][1]}"></i></button>`)
             .join("")}</div>`;
-        else if (q.type === "symbols") body = `<p class="muted">Drücke die 4 Symbole in der richtigen Reihenfolge. Die Leitstelle kennt sie.</p><div class="esym">${d.sym.map((g, k) => `<button data-k="${k}">${g}</button>`).join("")}</div><div class="einput" id="eprog">· · · ·</div>`;
+        else if (q.type === "symbols") body = `<p class="muted">Drücke die 4 Zeichen in der richtigen Reihenfolge. Den Buchstaben dazu zeigt die Anzeige in <b>${escRoom(q.at[0])}</b>.</p><div class="esym">${d.sym.map((g, k) => `<button data-k="${k}">${g}</button>`).join("")}</div><div class="einput" id="eprog">· · · ·</div>`;
         else if (q.type === "radio")
-          body = `<p class="muted">Lampe: <span class="elamp ${d.blink ? "blink" : ""}" style="background:${ESC_C[d.lamp][1]};color:${ESC_C[d.lamp][1]}"></span> ${d.blink ? "<b>blinkt</b>" : "leuchtet ruhig"}</p><div class="eword">${d.enc}</div><div class="einput" id="ein"></div>${keypad([..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"], "ekeys")}${keypad(["⌫", "OK"], "epad ekeys2")}`;
+          body = `<p class="muted">Geheimwort – die Lampe dazu ist in <b>${escRoom(q.at[0])}</b>:</p><div class="eword">${d.enc}</div><div class="einput" id="ein"></div>${keypad([..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"], "ekeys")}${keypad(["⌫", "OK"], "epad ekeys2")}`;
         else if (q.type === "code" && !n.k)
           body = `<p class="muted">Gib die Farben an die Leitstelle weiter – der Code wird am Tastenfeld in <b>${escRoom(q.at[1])}</b> eingegeben.</p><div class="elamps">${d.lamps
             .map((c, k) => `<div><i style="background:${ESC_C[c][1]};color:${ESC_C[c][1]}"></i>${k + 1}</div>`)
@@ -5527,13 +5702,41 @@
           .map((t) => `<button data-m="${t}">${t}</button>`)
           .join("")}</div><div class="dq q6">${[...ESC_WIRE, "gruen"].map((c) => `<button data-m="${ESC_C[c][0]}" class="ecb" style="--c:${ESC_C[c][1]}">${ESC_C[c][0]}</button>`).join("")}</div>`;
       }
+      // Leitstelle: Schnell-Knöpfe in Gruppen, damit der Funk-Verlauf Platz hat
+      function escQuickDesk() {
+        let el = $("dqa");
+        if (!el) return;
+        let groups = [
+            ["💬 Sätze", ["⚡ JETZT!", "⏳ Warte", "✅ Richtig", "❌ Falsch", "🔁 Nochmal", "❓ Beschreib", "👍 Super", "📍 Schau Pfeil"]],
+            ["🧭 Lotsen", ["⬅ Links", "➡ Rechts", "⬆ Hoch", "⬇ Runter", "✋ Stopp"]],
+            ["🔢 Zahlen", [..."1234567890"]],
+            ["🎨 Farben", [...ESC_WIRE, "gruen"]],
+          ],
+          g = escUI.qg || 0,
+          list = groups[g][1];
+        el.innerHTML = `<div class="dqt">${groups.map((x, i) => `<button data-qg="${i}" class="${i === g ? "on" : ""}">${x[0]}</button>`).join("")}<button data-cd="1">3‑2‑1 ⚡</button></div><div class="dq dqg" style="grid-template-columns:repeat(${g === 2 ? 10 : g === 3 ? 6 : g === 1 ? 5 : 4},1fr)">${
+          g === 3 ? list.map((c) => `<button data-m="${ESC_C[c][0]}" class="ecb" style="--c:${ESC_C[c][1]}">${ESC_C[c][0]}</button>`).join("") : list.map((t) => `<button data-m="${html(t)}">${t}</button>`).join("")
+        }</div>`;
+        el.querySelectorAll("[data-qg]").forEach(
+          (b) =>
+            (b.onclick = () => {
+              escUI.qg = +b.dataset.qg;
+              escQuickDesk();
+            }),
+        );
+        el.querySelectorAll("[data-m]").forEach((b) => (b.onclick = () => escSay(b.dataset.m, escUI.to)));
+        el.querySelector("[data-cd]").onclick = () => {
+          let to = escUI.to;
+          ["3", "2", "1", "⚡ JETZT!"].forEach((t, k) => setTimeout(() => $("escdesk") && escSay(t, to), k * 1000));
+        };
+      }
       function escFunk() {
         if (phase !== "play" || me.op || !mm?.esc) return;
         if (escTeam().solo) return escDesk();
         let op = players.find((p) => p.team === me.team && p.op);
         phase = "map";
         modal(
-          `<div class="eyebrow">📻 FUNK AN DIE LEITSTELLE${op ? " · " + html(op.name) : ""}</div><div id="flog" class="dlog"></div>${escQuick(ESC_FQ)}<div class="dtext"><input id="fmsg" maxlength="60" placeholder="Was siehst du? …" autocomplete="off"><button id="fsend">➤</button></div><div class="endrow"><button id="fclose" class="primary">Zurück ins Spiel</button></div>`,
+          `<div class="eyebrow">📻 FUNK · TEAM ${TEAM_NAME[me.team].toUpperCase()}${op ? " · Leitstelle: " + html(op.name) : ""}</div><div id="flog" class="dlog"></div>${escQuick(ESC_FQ)}<div class="dtext"><input id="fmsg" maxlength="60" placeholder="Was siehst du? …" autocomplete="off"><button id="fsend">➤</button></div><div class="endrow"><button id="fclose" class="primary">Zurück ins Spiel</button></div>`,
         );
         escLogRender();
         document.querySelectorAll("[data-m]").forEach((b) => (b.onclick = () => escSay(b.dataset.m)));
@@ -5557,7 +5760,7 @@
         escUI.paint++;
         let side = solo
           ? ""
-          : `<div class="dside"><div id="dlog" class="dlog"></div><div class="dto" id="dto"></div>${escQuick(ESC_OPQ, '<button data-cd="1">3‑2‑1 ⚡</button>')}<div class="dtext"><input id="dmsg" maxlength="60" placeholder="Nachricht …" autocomplete="off"><button id="dsend">➤</button></div></div>`;
+          : `<div class="dside"><div id="dlog" class="dlog"></div><div id="dqa"></div><div class="dtext"><input id="dmsg" maxlength="60" placeholder="Nachricht …" autocomplete="off"><button id="dsend">➤</button></div></div>`;
         modal(
           `<div id="escdesk" class="escdesk"><div class="dtop"><b style="color:${TEAM_COL[me.team]}">📡 LEITSTELLE · TEAM ${TEAM_NAME[me.team].toUpperCase()}</b><span id="dstat"></span>${
             solo ? '<button id="dback" class="primary">Zurück ▶</button>' : '<button id="dset">⚙</button>'
@@ -5586,11 +5789,7 @@
             phase = "play";
             settings(true);
           };
-          document.querySelectorAll(".dside [data-m]").forEach((b) => (b.onclick = () => escSay(b.dataset.m, escUI.to)));
-          document.querySelector("[data-cd]").onclick = () => {
-            let to = escUI.to;
-            ["3", "2", "1", "⚡ JETZT!"].forEach((t, k) => setTimeout(() => $("escdesk") && escSay(t, to), k * 1000));
-          };
+          escQuickDesk();
           const send = () => {
             escSay($("dmsg").value, escUI.to);
             $("dmsg").value = "";
@@ -5631,17 +5830,9 @@
         document.querySelectorAll(".dtabs [data-tab]").forEach((b) => b.classList.toggle("on", b.dataset.tab === escUI.tab));
         $("dping").classList.toggle("on", escUI.pingMode);
         if (escUI.tab === "book") {
-          escUI.book = clamp(escUI.book, 0, T.pz.length - 1);
-          pane.innerHTML = `<div class="dbtabs">${T.pz
-            .map((q, i) => `<button data-b="${i}" class="${i === escUI.book ? "on" : ""} ${T.done[i] ? "ok" : ""}">${T.done[i] ? "✓" : ESC_T[q.type].ico} ${ESC_T[q.type].name}</button>`)
-            .join("")}</div><div class="dbook">${escBook(T.pz[escUI.book], T)}</div>`;
-          pane.querySelectorAll("[data-b]").forEach(
-            (b) =>
-              (b.onclick = () => {
-                escUI.book = +b.dataset.b;
-                escPane();
-              }),
-          );
+          let i = escCur(T),
+            q = T.pz[i];
+          pane.innerHTML = `<div class="dbook">${q ? `<h3>Aufgabe ${i + 1}/${T.pz.length} · ${ESC_T[q.type].ico} ${ESC_T[q.type].name}</h3>${escBook(q, T)}` : "<p>Alles gelöst!</p>"}</div>`;
           return;
         }
         let f = escField(me.team);
@@ -5698,7 +5889,7 @@
           let T = escTeam(),
             o = mm.esc.teams[1 - me.team],
             n = T.done.filter(Boolean).length;
-          st.textContent = `⏱ ${escClock(Math.max(0, mm.left))} · Stufe ${Math.min(3, escStage(T))}/3 · ${TEAM_NAME[me.team]} ${n}/${T.pz.length}` + (escHasTeam(1 - me.team) ? ` · ${TEAM_NAME[1 - me.team]} ${o.done.filter(Boolean).length}/${o.pz.length}` : "");
+          st.textContent = `⏱ ${escClock(Math.max(0, mm.left))} · ${TEAM_NAME[me.team]} ${n}/${T.pz.length}` + (escHasTeam(1 - me.team) ? ` · ${TEAM_NAME[1 - me.team]} ${o.done.filter(Boolean).length}/${o.pz.length}` : "");
         }
         let cv = $("dcv");
         if (!cv) return;
@@ -5744,13 +5935,24 @@
         }
         c.setTransform(1, 0, 0, 1, 0, 0);
         let di = T.pz.findIndex((q) => q.type === "dark");
-        if (di >= 0 && !T.done[di] && roomOf(ctr)?.i === T.pz[di].at[0].r) {
-          c.fillStyle = "#19ff6a1c";
-          c.fillRect(0, 0, cv.width, cv.height);
-          c.fillStyle = "#7dff9a";
-          c.font = `700 ${11 * dpr}px monospace`;
-          c.textAlign = "right";
-          c.fillText("NACHTSICHT", cv.width - 8 * dpr, 16 * dpr);
+        if (di >= 0 && escActive(T, di) && roomOf(ctr)?.i === T.pz[di].at[0].r) {
+          if (escRelay(T.pz[di])) {
+            c.fillStyle = "#19ff6a1c";
+            c.fillRect(0, 0, cv.width, cv.height);
+            c.fillStyle = "#7dff9a";
+            c.font = `700 ${11 * dpr}px monospace`;
+            c.textAlign = "right";
+            c.fillText("NACHTSICHT", cv.width - 8 * dpr, 16 * dpr);
+          } else {
+            c.fillStyle = "#020406f2";
+            c.fillRect(0, 0, cv.width, cv.height);
+            c.fillStyle = "#ffe49b";
+            c.font = `700 ${12 * dpr}px system-ui`;
+            c.textAlign = "center";
+            c.fillText("📡 KEIN SIGNAL", cv.width / 2, cv.height / 2 - 8 * dpr);
+            c.font = `${11 * dpr}px system-ui`;
+            c.fillText(`Jemand muss ans Relais in ${roomAt(T.pz[di].d.relay)}`, cv.width / 2, cv.height / 2 + 10 * dpr);
+          }
         }
         c.fillStyle = "#ffffff10";
         for (let y = 0; y < cv.height; y += 4 * dpr) c.fillRect(0, y, cv.width, dpr);
@@ -5774,19 +5976,27 @@
         }
         TM.pz.forEach((q, i) => {
           let act = escActive(TM, i),
-            col = TM.done[i] ? "#5fe07a" : act ? "#ffe49b" : "#56646d";
-          if (q.type === "dark" && !TM.done[i]) {
-            let r = rooms[q.at[0].r];
+            col = "#ffe49b";
+          if (!act) return;
+          if (q.type === "dark") {
+            let r = rooms[q.at[0].r],
+              on = escRelay(q);
             c.fillStyle = "#000000a0";
             c.fillRect(r.x * T * k, r.y * T * k, r.w * T * k, r.h * T * k);
-            if (act) circle(c, q.d.sw[q.d.real].x * k, q.d.sw[q.d.real].y * k, 4 * dpr, "#5fe07a", "#07111d");
+            if (on) circle(c, q.d.sw[q.d.real].x * k, q.d.sw[q.d.real].y * k, 4 * dpr, "#5fe07a", "#07111d");
+            if (escField(me.team).length >= 2) {
+              circle(c, q.d.relay.x * k, q.d.relay.y * k, 9 * dpr, on ? "#5fe07a" : "#ffe49b", "#07111d");
+              c.font = `${10 * dpr}px system-ui`;
+              c.fillStyle = "#07111d";
+              c.fillText("📡", q.d.relay.x * k, q.d.relay.y * k + 3.5 * dpr);
+            }
           }
           q.at.forEach((a, n) => {
             let lit = q.type === "lever" && TM.lv[n];
             circle(c, a.x * k, a.y * k, 9 * dpr, lit ? "#ff9b3c" : col, "#07111d");
             c.font = `${10 * dpr}px system-ui`;
             c.fillStyle = "#07111d";
-            c.fillText(TM.done[i] ? "✓" : q.type === "code" ? (n ? "#" : "◎") : ESC_T[q.type].ico, a.x * k, a.y * k + 3.5 * dpr);
+            c.fillText(escGlyph(q, n), a.x * k, a.y * k + 3.5 * dpr);
           });
           if (q.type === "parts" && act)
             TM.pp.forEach((v, n) => {
@@ -5825,14 +6035,21 @@
         T.pz.forEach((q, i) => {
           let act = escActive(T, i),
             done = T.done[i];
-          if (!act && !done && !op) return;
+          if (!act && !done) return;
           if (q.type === "dark") {
+            if (act && escField(me.team).length >= 2) {
+              let r = q.d.relay,
+                on = escRelay(q);
+              rr(c, r.x - 15, r.y - 34, 30, 26, 5, on ? "#163626" : "#1d3646", on ? "#5fe07a" : "#ffe49b");
+              text(c, "📡", r.x, r.y - 16, "#fff", 13);
+            }
+            let see = op && escRelay(q);
             q.d.sw.forEach((s, k) => {
               let real = k === q.d.real;
               if (!op && !done && dist(me, s) > 58) return;
               if (done && !real) return;
               rr(c, s.x - 8, s.y - 24, 16, 20, 3, "#2b3238", "#0b0f12");
-              let on = done || (op && real);
+              let on = done || (see && real);
               circle(c, s.x, s.y - 18, 3.5, on ? "#5fe07a" : escUI.bad[i + ":" + k] ? "#ffe27a" : "#6d7880");
               if (on && op && !done) {
                 c.save();
@@ -5850,7 +6067,7 @@
             if (q.type === "lever") {
               line(c, a.x, a.y - 14, a.x + (lit || done ? 9 : -9), a.y - 28, "#c9d2d8", 3);
               circle(c, a.x + (lit || done ? 9 : -9), a.y - 28, 3.5, lit || done ? "#ff9b3c" : "#e8424f");
-            } else text(c, done ? "✓" : q.type === "code" ? (n ? "#" : "◎") : ESC_T[q.type].ico, a.x, a.y - 16, done ? "#5fe07a" : "#fff", 13);
+            } else text(c, done ? "✓" : escGlyph(q, n), a.x, a.y - 16, done ? "#5fe07a" : "#fff", 13);
           });
           if (q.type === "parts" && act)
             T.pp.forEach((v, n) => {
@@ -5896,14 +6113,15 @@
         if (mm?.kind !== "escape" || !mm.esc || me.op) return false;
         let T = escTeam(),
           i = T.pz.findIndex((q) => q.type === "dark");
-        return i >= 0 && !T.done[i] && roomOf(me)?.i === T.pz[i].at[0].r;
+        return i >= 0 && escActive(T, i) && roomOf(me)?.i === T.pz[i].at[0].r;
       }
       function escArrows(ox, oy) {
         if (me.op) return;
         let T = escTeam();
         T.pz.forEach((q, i) => {
           if (!escActive(T, i)) return;
-          q.at.forEach((a, n) => !(q.type === "lever" && T.lv[n]) && edgeArrow(a.x, a.y, ox, oy, "#ffe49b", ESC_T[q.type].ico));
+          q.at.forEach((a, n) => !(q.type === "lever" && T.lv[n]) && edgeArrow(a.x, a.y, ox, oy, "#ffe49b", escGlyph(q, n)));
+          if (q.type === "dark" && escField(me.team).length >= 2) edgeArrow(q.d.relay.x, q.d.relay.y, ox, oy, "#ffe49b", "📡");
         });
         let pg = escUI.ping;
         if (pg && time - pg.t < 8) edgeArrow(pg.x, pg.y, ox, oy, "#5ff2ff", "📍");
@@ -5913,14 +6131,21 @@
         T.pz.forEach((q, i) => {
           if (!escActive(T, i)) return;
           q.at.forEach((a, n) => {
-            if (q.type === "dark") marker(ctx, a, "#ffe49b", "DUNKEL");
+            if (q.type === "dark") {
+              marker(ctx, a, "#ffe49b", "DUNKEL");
+              if (escField(me.team).length >= 2) marker(ctx, { x: q.d.relay.x, y: q.d.relay.y - 44 }, escRelay(q) ? "#5fe07a" : "#ffe49b", "RELAIS");
+            }
             else if (!(q.type === "lever" && T.lv[n])) marker(ctx, { x: a.x, y: a.y - 44 }, "#ffe49b", "");
           });
         });
       }
       function escMapDots(c) {
         let T = escTeam();
-        T.pz.forEach((q, i) => escActive(T, i) && q.at.forEach((a) => circle(c, a.x, a.y, 22, "#ffe79d", "#14202c")));
+        T.pz.forEach((q, i) => {
+          if (!escActive(T, i)) return;
+          q.at.forEach((a) => circle(c, a.x, a.y, 22, "#ffe79d", "#14202c"));
+          if (q.type === "dark" && escField(me.team).length >= 2) circle(c, q.d.relay.x, q.d.relay.y, 22, "#ffe79d", "#14202c");
+        });
       }
       // ----- Bots (nur allein/offline): Bot-Leitstelle, Bot-Außenteam, Bot-Gegnerteam
       const ESC_SHAPE_NAME = ["rot ▲", "blau ■", "gelb ●"];
@@ -5931,13 +6156,13 @@
         } else (r.eb ||= { i: -1, inbox: [] }).inbox.push(txt);
       }
       // Gegnerteam aus Bots: löst seine Rätsel einfach nach Zeit
-      const ESC_SIM = { wires: [80, 170], symbols: [80, 170], radio: [100, 190], code: [120, 220], dark: [90, 190], parts: [150, 260], lever: [40, 90] };
+      const ESC_SIM = { wires: [70, 140], symbols: [70, 140], radio: [80, 150], code: [90, 170], dark: [80, 160], parts: [120, 210], lever: [30, 70] };
       function escSim(T, t) {
         T.simAt ||= {};
         T.pz.forEach((q, i) => {
           if (!escActive(T, i)) return;
           let [a, b] = ESC_SIM[q.type];
-          if (!T.simAt[i]) T.simAt[i] = time + a + Math.random() * (b - a);
+          if (!T.simAt[i]) T.simAt[i] = Math.max(time, T.iu || 0) + a + Math.random() * (b - a);
           else if (time >= T.simAt[i]) escSolve(t, i, escField(t)[0] || players.find((p) => p.team === t));
         });
       }
@@ -5945,13 +6170,12 @@
       function escHint(T, bo, q, i, k) {
         let R = mm.esc.rules,
           d = q.d;
-        if (q.type === "wires") return `Box ${d.serial}, ${d.cols.length} Kabel … laut Handbuch: Schneide das ${escWireAns(d, R.wc) + 1}. Kabel!`;
-        if (q.type === "symbols") return `Drück in dieser Reihenfolge: ${escSymAns(d, R).join(" → ")}`;
-        if (q.type === "radio") return `Lampe ${ESC_C[d.lamp][0]} ${d.blink ? "blinkt" : "leuchtet ruhig"} → ${R.rad[d.lamp]} ${d.blink ? "vor" : "zurück"}. Das Wort heißt ${d.word}.`;
-        if (q.type === "code") {
-          if (!k) return (bo.code[i] = 1), `Farben notiert! Geh zum Tastenfeld in ${escRoom(q.at[1])}.`;
-          return bo.code[i] ? `Der Code ist ${escCodeAns(d, R).split("").join(" ")}.` : `Ich brauch erst die Farben vom Signalturm in ${escRoom(q.at[0])}.`;
-        }
+        const two = (seen, ans) =>
+          !k ? ((bo.seen[i] = 1), `${seen} notiert! Jetzt ${escZu(ESC_ST[q.type][1])} in ${escRoom(q.at[1])}.`) : bo.seen[i] ? ans : `Ich brauch erst die Info ${escVon(ESC_ST[q.type][0])} in ${escRoom(q.at[0])}.`;
+        if (q.type === "wires") return two(`Box-Nr. ${d.serial}`, `${d.cols.length} Kabel … laut Handbuch: Schneide das ${escWireAns(d, R.wc) + 1}. Kabel!`);
+        if (q.type === "symbols") return two(`Spalte ${"ABCDE"[d.col]}`, `Drück in dieser Reihenfolge: ${escSymAns(d, R).join(" → ")}`);
+        if (q.type === "radio") return two(`Lampe ${ESC_C[d.lamp][0]}, ${d.blink ? "blinkt" : "ruhig"}`, `${R.rad[d.lamp]} ${d.blink ? "vor" : "zurück"} … Das Wort heißt ${d.word}.`);
+        if (q.type === "code") return two("Farben", `Der Code ist ${escCodeAns(d, R).split("").join(" ")}.`);
         if (q.type === "parts") return T.pp.includes(-1) ? "Es fehlen noch Bauteile – ich zeig sie dir (📍)." : `Reihenfolge von links nach rechts: ${d.sol.map((n) => ESC_SHAPE_NAME[n]).join(" · ")}`;
         if (q.type === "lever") return `Zieh den Hebel – dann schnell zum anderen in ${escRoom(q.at[1 - k])}! Du hast 30 Sekunden.`;
         if (q.type === "dark") return "Ich sehe den Schalter auf der Kamera – folge meinen Pfeilen!";
@@ -5962,19 +6186,23 @@
           o = players.find((p) => p.team === t && p.op && p !== me && !p.remote),
           f = escField(t).find((p) => p === me);
         if (!o || !f) return;
-        let bo = (T.bo ||= { t: 0, st: 0, said: {}, ask: 0, here: null, code: {}, pk: -1, pT: 0, dT: 0, pinged: {} });
+        let bo = (T.bo ||= { t: 0, st: 0, said: {}, ask: 0, here: null, seen: {}, pk: -1, pT: 0, dT: 0, pinged: {} });
         if (time < bo.t) return;
         bo.t = time + 0.5;
         const say = (txt) => escRoute(o, txt, -1);
         let st = escStage(T);
         if (st !== bo.st) {
           bo.st = st;
-          bo.stT = time + 2.5;
+          bo.stT = time + ESC_INTRO + 1.5;
         }
         if (bo.stT && time > bo.stT) {
           bo.stT = 0;
-          let act = T.pz.filter((q, i) => escActive(T, i));
-          if (act.length) say(`${st === 1 ? "Hallo! " : ""}Jetzt dran: ${act.map((q) => `${ESC_T[q.type].name} (${escRoom(q.at[0])})`).join(", ")}.`);
+          let q = T.pz[escCur(T)];
+          if (q)
+            say(
+              `${st === 1 ? "Hallo! " : ""}Aufgabe ${st}: ${ESC_T[q.type].name}. ` +
+                (ESC_TWO.includes(q.type) ? `Erst ${escZu(ESC_ST[q.type][0])} in ${escRoom(q.at[0])}, dann ${escZu(ESC_ST[q.type][1])} in ${escRoom(q.at[1])}.` : q.type === "lever" ? `Die Hebel sind in ${escRoom(q.at[0])} und ${escRoom(q.at[1])}.` : `Geh nach ${escRoom(q.at[0])}.`),
+            );
         }
         // Teile: immer zum nächsten zeigen
         let pi = T.pz.findIndex((q) => q.type === "parts");
@@ -6019,7 +6247,7 @@
         });
         if (!best) return;
         let { i, k, q } = best,
-          key = i + ":" + k + ":" + (escUI.lock[i] || 0) + ":" + (q.type === "parts" ? T.pp.join() : q.type === "code" ? bo.code[i] || 0 : "");
+          key = i + ":" + k + ":" + (escUI.lock[i] || 0) + ":" + (q.type === "parts" ? T.pp.join() : bo.seen[i] || 0);
         if (best.d < 75) {
           if (bo.here?.key !== key) bo.here = { key, since: time };
           if ((time - bo.here.since > 3.5 && !bo.said[key]) || (bo.ask && time > bo.ask)) {
@@ -6041,22 +6269,23 @@
       }
       function escBotDesc(b, q, k) {
         let d = q.d;
-        if (q.type === "wires") return `Kabelkasten, Box ${d.serial}: ${d.cols.map((c, n) => `${n + 1} ${ESC_C[c][0]}`).join(", ")}. Welches Kabel schneide ich?`;
-        if (q.type === "symbols") return `Schloss: ${d.sym.map((g, n) => `${n + 1}=${g}`).join("  ")}. Reihenfolge? (z. B. 3 1 4 2)`;
-        if (q.type === "radio") return `Funkgerät: Lampe ${ESC_C[d.lamp][0]}, ${d.blink ? "blinkt" : "leuchtet ruhig"}. Wort: ${d.enc}. Was heißt das?`;
-        if (q.type === "code") return k ? "Bin am Tastenfeld. Welcher Code? (4 Zahlen)" : `Signalturm: ${d.lamps.map((c) => ESC_C[c][0]).join(", ")}. Ich geh zum Tastenfeld.`;
-        if (q.type === "dark") return "Hier ist es stockdunkel! Zeig mir den Schalter (📍) oder lotse mich mit den Pfeilen.";
+        if (q.type === "wires") return k ? `Kabelkasten: ${d.cols.map((c, n) => `${n + 1} ${ESC_C[c][0]}`).join(", ")}. Welches Kabel schneide ich?` : `Typenschild: Box-Nr. ${d.serial}.`;
+        if (q.type === "symbols") return k ? `Schloss: ${d.sym.map((g, n) => `${n + 1}=${g}`).join("  ")}. Reihenfolge? (z. B. 3 1 4 2)` : `Die Anzeige zeigt den Buchstaben ${"ABCDE"[d.col]}.`;
+        if (q.type === "radio") return k ? `Funkgerät zeigt: ${d.enc}. Was heißt das?` : `Signallampe: ${ESC_C[d.lamp][0]}, ${d.blink ? "blinkt" : "leuchtet ruhig"}.`;
+        if (q.type === "code") return k ? "Bin am Tastenfeld. Welcher Code? (4 Zahlen)" : `Signalturm: ${d.lamps.map((c) => ESC_C[c][0]).join(", ")}.`;
+        if (q.type === "dark") return k ? "Hier ist es stockdunkel! Zeig mir den Schalter (📍) oder lotse mich mit den Pfeilen." : `Stehe am Relais in ${roomAt(b)} – jetzt geht deine Nachtsicht-Kamera!`;
         if (q.type === "parts") return "Ich mach den Generator. Wo sind die Bauteile? Zeig sie mir auf der Karte (📍)!";
         if (q.type === "lever") return `Bin an Hebel ${k + 1} (${escRoom(q.at[k])}). Sag „JETZT!“`;
         return "";
       }
+      const escBotSpot = (q, k) => (q.type === "dark" ? (k ? q.at[0] : q.d.relay) : q.at[k]);
       function escBotField(b) {
         let t = b.team,
           T = mm.esc.teams[t],
           s = (b.eb ||= { i: -1, inbox: [] });
         if (T.sim || b.op) return false;
-        if ((b.stunT || 0) > time) return false;
-        let mates = escField(t).filter((p) => p !== b && p !== me && !p.remote);
+        if ((b.stunT || 0) > time || (T.iu || 0) > time) return false;
+        let crew = escField(t).filter((p) => p !== me && !p.remote);
         let inbox = s.inbox.splice(0);
         // Hebel: auf „JETZT“ (fast) gleichzeitig ziehen
         let lq = T.pz[s.i];
@@ -6068,26 +6297,21 @@
           }
         }
         // Auftrag wählen
+        // Auftrag: alle an derselben Aufgabe – Bot 1 liest ab, Bot 2 bedient (allein: erst ablesen, dann bedienen)
         if (s.i < 0 || !escActive(T, s.i)) {
-          let act = T.pz.map((q, i) => i).filter((i) => escActive(T, i));
-          if (!act.length) return false;
-          let taken = mates.map((m) => m.eb?.i);
-          s.i = act.find((i) => !taken.includes(i)) ?? act[0];
-          let q = T.pz[s.i];
-          s.k = q.type === "lever" ? Math.min(1, escField(t).filter((p) => p !== me).indexOf(b)) : 0;
-          s.st = "go";
-          s.buf = "";
-          s.ping = null;
-          s.lockT = 0;
-          s.helper = taken.includes(s.i) && q.type !== "lever";
+          let i = escCur(T);
+          if (i < 0) return false;
+          let q = T.pz[i],
+            n = Math.max(0, crew.indexOf(b));
+          Object.assign(s, { i, st: "go", buf: "", ping: null, pingGo: null, lockT: 0, askT: 0, order: [], allIn: 0, two: crew.length >= 2 });
+          s.k = q.type === "lever" ? Math.min(1, n) : q.type === "parts" ? 0 : q.type === "dark" && !s.two ? 1 : n % 2;
+          s.helper = q.type === "lever" ? false : q.type === "parts" ? n > 0 : n > 1;
           if (s.helper) {
             b.wait = 1;
             return false;
           }
-          if (q.type === "parts") {
-            s.st = "ask";
-            s.askT = 0;
-          } else setGoal(b, q.at[s.k], "esc");
+          if (q.type === "parts") s.st = "ask";
+          else setGoal(b, escBotSpot(q, s.k), "esc");
         }
         let q = T.pz[s.i],
           d = q.d,
@@ -6100,7 +6324,8 @@
         }
         let txt = inbox.join(" "),
           up = txt.toUpperCase(),
-          nav = q.type === "dark" || q.type === "parts";
+          nav = (q.type === "dark" && s.k === 1) || q.type === "parts",
+          see = s.k === 0 && s.two && q.type !== "lever" && q.type !== "parts";
         if (!nav) {
           s.ping = null;
           up = up.replace(/LINKS|RECHTS|HOCH|RUNTER|STOPP/g, "");
@@ -6151,20 +6376,28 @@
         if (s.lockT > time) return false;
         // angekommen?
         if (s.st === "go") {
-          let target = q.type === "dark" ? q.at[0] : q.at[s.k];
-          if (dist(b, target) < 46 || (!b.route.length && dist(b, target) < 110) || (q.type === "dark" && roomOf(b)?.i === q.at[0].r)) {
+          let target = escBotSpot(q, s.k);
+          if (dist(b, target) < 46 || (!b.route.length && dist(b, target) < 110) || (q.type === "dark" && s.k === 1 && roomOf(b)?.i === q.at[0].r)) {
             b.route = [];
             b.goal = null;
             s.st = "ask";
             s.askT = 0;
           } else {
-            if (q.type === "code") s.buf += txt.replace(/[^0-9]/g, "");
+            if (q.type === "code" && s.k === 1) s.buf += txt.replace(/[^0-9]/g, "");
             if (!b.route.length) setGoal(b, target, "esc");
             return false;
           }
         }
+        // Ableser: einmal ansagen, danach nur auf Nachfrage – und stehen bleiben
+        if (see) {
+          if (!s.askT || /BESCHREIB|NOCHMAL|\?/.test(up)) {
+            s.askT = time;
+            escBotSay(b, escBotDesc(b, q, 0));
+          }
+          return false;
+        }
         // fragen (und nach 25 s nochmal)
-        if (s.st === "ask" && time - (s.askT || -99) > 25) {
+        if (s.st === "ask" && (!s.askT || time - s.askT > 25 || /BESCHREIB/.test(up))) {
           s.askT = time;
           if (!(q.type === "code" && s.k)) s.buf = "";
           if (q.type === "parts" && !T.pp.includes(-1)) {
@@ -6175,7 +6408,7 @@
             }
             escBotSay(b, "Alle Teile sind am Generator. Reihenfolge von links nach rechts? (Farben: Rot ▲, Blau ■, Gelb ●)");
           } else escBotSay(b, escBotDesc(b, q, s.k));
-          if (q.type === "code" && !s.k) {
+          if (ESC_TWO.includes(q.type) && !s.k) {
             s.k = 1;
             s.st = "go";
             setGoal(b, q.at[1], "esc");
@@ -6234,12 +6467,12 @@
           col = TEAM_COL[me.team];
         return `<div class="rolecard"><div class="eyebrow">FUNKSTILLE · ESCAPE ROOM · <span style="color:${col}">TEAM ${TEAM_NAME[me.team].toUpperCase()}</span></div><h2 style="color:${col}">${me.op ? "LEITSTELLE" : T.solo ? "ALLEIN AN BORD" : "AUSSENTEAM"}</h2><p>${
           me.op
-            ? "Du sitzt in der Sicherheit und bewegst dich nicht. Du hast Karte, Kamera und das <b>Handbuch</b> – lösen kann die Rätsel aber nur dein Team. Lotse sie mit Funk oder redet einfach!" +
+            ? "Du sitzt in der Sicherheit und bewegst dich nicht. Du hast Karte, Kamera und das <b>Handbuch</b> (immer nur die Seite für die aktuelle Aufgabe) – lösen kann die Rätsel aber nur dein Team. Deine Leute lesen ab (👁) und bedienen (✋), du sagst, was zu tun ist. Funk oder redet einfach!" +
               (net.inGame ? "" : " <b>Dein Team sind Bots:</b> Sie funken dir, was sie sehen. Antworte mit Zahlen (Kabel, Reihenfolge, Code), dem Wort (Funkspruch), Farben (Generator), Pfeilen oder 📍 (Notstrom, Bauteile) und „JETZT!“ (Hebel). Mit „An:“ sprichst du einen Bot direkt an.")
             : T.solo
               ? "Übungsmodus: Du bist Außenteam und Leitstelle zugleich. Der Knopf „Leitstelle“ zeigt dir Karte, Kamera und Handbuch."
-              : `Ihr seid eingesperrt! Löst die Rätsel im Schiff (gelbe Pfeile). Die Lösungen kennt nur deine Leitstelle: <b>${html(op?.name || "?")}</b>${net.inGame ? "" : " (Bot)"}. Beschreibe genau, was du siehst – mit 📻 Funk oder laut.`
-        } 3 Stufen, ${escClock(ESC_TIME)} Minuten.${two ? ` Team ${TEAM_NAME[1 - me.team]} hat dieselben Rätsel auf einem eigenen Schiff – mit anderen Codes. Wer zuerst die Rettungskapsel startet, gewinnt!` : ""}</p><button id="begin" class="primary">RUNDE BEGINNEN</button></div>`;
+              : `Ihr seid eingesperrt! Ihr löst ${T.pz.length} Aufgaben, <b>immer eine nach der anderen – alle zusammen</b>. Bei jeder liest einer etwas ab (👁) und einer bedient etwas (✋). Was zu tun ist, weiß nur deine Leitstelle: <b>${html(op?.name || "?")}</b>${net.inGame ? "" : " (Bot)"}. Vor jeder Aufgabe gibt es eine kurze Erklärung.`
+        } ${escClock(ESC_TIME)} Minuten.${two ? ` Team ${TEAM_NAME[1 - me.team]} hat dieselben Rätsel auf einem eigenen Schiff – mit anderen Codes. Wer zuerst die Rettungskapsel startet, gewinnt!` : ""}</p><button id="begin" class="primary">RUNDE BEGINNEN</button></div>`;
       }
       function escRefresh() {
         let T = escTeam(),
@@ -6254,22 +6487,26 @@
           .map((q, i) => {
             let nm = `${ESC_T[q.type].ico} ${ESC_T[q.type].name}`;
             if (T.done[i]) return `<div class="done">✓ ${nm}</div>`;
-            if (!escActive(T, i)) return `<div class="muted">🔒 Stufe ${q.stage}</div>`;
-            let where = q.type === "code" ? `Turm: ${escRoom(q.at[0])}, Tasten: ${escRoom(q.at[1])}` : q.type === "lever" ? `${escRoom(q.at[0])} + ${escRoom(q.at[1])}` : escRoom(q.at[0]);
-            return `<div>○ ${nm} <small>· ${html(where)}</small></div>`;
+            if (!escActive(T, i)) return `<div class="muted">🔒 Aufgabe ${i + 1}</div>`;
+            let w = escWhere(q, escField(me.team).length >= 2);
+            return `<div>▶ <b>${nm}</b><br><small>${html(w[0])}<br>${html(w[1])}</small></div>`;
           })
           .join("");
         let last = escUI.log.filter((m) => !m.mine && !m.sys).slice(-2);
         $("tasklist").innerHTML =
-          `<b style="color:${TEAM_COL[me.team]}">Funkstille · Stufe ${Math.min(3, st)}/3</b>${rows}` + (last.length && !me.op ? `<div class="hints">${last.map((m) => "📻 " + html(m.t)).join("<br>")}</div>` : "");
+          `<b style="color:${TEAM_COL[me.team]}">Funkstille · Aufgabe ${Math.min(T.pz.length, st)}/${T.pz.length}</b>${rows}` + (last.length && !me.op ? `<div class="hints">${last.map((m) => "📻 " + html(m.t)).join("<br>")}</div>` : "");
         $("ability").hidden = $("vent").hidden = $("shape").hidden = $("sabotage").hidden = true;
         $("use").hidden = $("report").hidden = !!me.op;
         $("report").querySelector("strong").textContent = T.solo ? "📖" : "📻";
         if (escUI.open?.q?.type === "parts") escGenRender();
         if ($("escdesk")) escToRender();
       }
-      const escStatus = () => `⏱ ${escClock(Math.max(0, mm.left))} · Stufe ${Math.min(3, escStage(escTeam()))}/3` + (escUI.stun > time ? " · ⚡ gelähmt" : "");
-      const escSpeed = (p) => (p.op ? 0 : (p === me ? escUI.stun : p.stunT || 0) > time ? 0 : 1);
+      const escStatus = () => {
+        let T = escTeam(),
+          q = T.pz[escCur(T)];
+        return `⏱ ${escClock(Math.max(0, mm.left))} · Aufgabe ${Math.min(T.pz.length, escStage(T))}/${T.pz.length}` + (escUI.stun > time ? " · ⚡ gelähmt" : "") + (q?.type === "dark" && escField(me.team).length >= 2 ? (escRelay(q) ? " · 📡 Kamera an" : " · 📡 Relais frei") : "");
+      };
+      const escSpeed = (p) => (p.op ? 0 : (p === me ? Math.max(escUI.stun, escUI.introEnd || 0) : Math.max(p.stunT || 0, net.inGame ? 0 : mm.esc.teams[p.team]?.iu || 0)) > time ? 0 : 1);
       function endTitle(kind, imps) {
         if (kind === "escape") return imps === -1 ? "Gleichstand!" : imps === 2 ? "Die Zeit ist abgelaufen." : "Team " + TEAM_NAME[+imps] + " gewinnt!";
         if (kind === "horror") return imps ? "Das Monster gewinnt." : "Die Crew ist entkommen!";
@@ -6900,7 +7137,7 @@
       }
       function horRefresh() {
         let done = mm.sys.filter((q) => q.done).length;
-        $("rolehud").textContent = (me.monster ? "MONSTER" : me.alive ? (me.gun ? "WACHMANN" : "CREW") : "GEFRESSEN") + " · " + players.filter((p) => p.alive && !p.monster).length + " LEBEN";
+        $("rolehud").textContent = (me.monster ? "MONSTER" : me.alive ? (me.gun ? "WACHMANN" : "CREW") : "GEFRESSEN");
         $("bar").style.width = (done / mm.sys.length) * 100 + "%";
         $("progresstext").textContent = `Schiff ${done} / ${mm.sys.length} repariert`;
         let sys = mm.sys.map((q) => `<div class="${q.done ? "done" : ""}">${q.done ? "✓" : "○"} ${q.name}${q.done ? "" : ` <small>· ${Math.round(q.prog * 100)} %</small>`}</div>`).join("");
@@ -6916,7 +7153,7 @@
         $("sabotage").hidden = $("report").hidden = true;
       }
       function horStatus() {
-        if (me.monster) return clock() + " · Crew: " + players.filter((p) => p.alive && !p.monster).length;
+        if (me.monster) return clock() + " · Hör genau hin";
         return clock() + (me.fixSys >= 0 ? " · 🔧 repariert (laut!)" : me.loud > time ? " · 🔊 LAUT" : me.sneak ? " · 👣 schleichst" : " · 🔇 leise");
       }
       const sysNear = (p) => mm.sys.find((q) => !q.done && dist(p, q) < 56);
@@ -9169,7 +9406,7 @@
           }
         }
         modal(
-          `<div class="meethead"><div><div class="eyebrow">BESPRECHUNG / ${live.length} AKTIV</div><h2>${html(reason)}</h2></div><div class="mright"><button id="mmap" class="mapsmall">▧ Karte</button><div class="timer"><b id="mtime">${talkLeft}</b><small>Sek.</small></div></div></div><div class="progress mbar"><div id="mbar" style="width:100%"></div></div><div class="chatlayout"><div class="chatcol"><div id="chat" class="chat" aria-live="polite"></div><div class="chips" id="chips"></div><div class="chatinput"><input id="msg" maxlength="160" placeholder="${me.alive ? "Eigene Nachricht …" : "Geister können nicht reden"}" ${me.alive ? "" : "disabled"}><button id="send" ${me.alive ? "" : "disabled"}>➤</button></div></div><div class="votecol">${mustVote ? '<div class="mustvote">NOTFALL: Jeder muss jemanden wählen – kein Überspringen!</div>' : ""}<div id="voters" class="votegrid"></div><button id="skip" style="width:100%;margin-top:6px" ${me.alive ? "" : "disabled"} ${mustVote && me.alive ? "hidden" : ""}>${me.alive ? "Überspringen" : "Du bist ein Geist – nur zuschauen"}</button><small class="muted" id="votehint">${me.alive ? "Name antippen = auswählen · nochmal tippen = abstimmen" : ""}</small></div></div>`,
+          `<div class="meethead"><div><div class="eyebrow">BESPRECHUNG</div><h2>${html(reason)}</h2></div><div class="mright"><button id="mmap" class="mapsmall">▧ Karte</button><div class="timer"><b id="mtime">${talkLeft}</b><small>Sek.</small></div></div></div><div class="progress mbar"><div id="mbar" style="width:100%"></div></div><div class="chatlayout"><div class="chatcol"><div id="chat" class="chat" aria-live="polite"></div><div class="chips" id="chips"></div><div class="chatinput"><input id="msg" maxlength="160" placeholder="${me.alive ? "Eigene Nachricht …" : "Geister können nicht reden"}" ${me.alive ? "" : "disabled"}><button id="send" ${me.alive ? "" : "disabled"}>➤</button></div></div><div class="votecol">${mustVote ? '<div class="mustvote">NOTFALL: Jeder muss jemanden wählen – kein Überspringen!</div>' : ""}<div id="voters" class="votegrid"></div><button id="skip" style="width:100%;margin-top:6px" ${me.alive ? "" : "disabled"} ${mustVote && me.alive ? "hidden" : ""}>${me.alive ? "Überspringen" : "Du bist ein Geist – nur zuschauen"}</button><small class="muted" id="votehint">${me.alive ? "Name antippen = auswählen · nochmal tippen = abstimmen" : ""}</small></div></div>`,
           true,
         );
         $("mmap").onclick = () => meetMap(body);
@@ -10484,7 +10721,7 @@
           mustVote = d.must,
           reporter = players[d.rep];
         modal(
-          `<div class="meethead"><div><div class="eyebrow">BESPRECHUNG / ${live.length} AKTIV</div><h2>${html(d.reason)}</h2></div><div class="mright"><button id="mmap" class="mapsmall">▧ Karte</button><div class="timer"><b id="mtime">${talkLeft}</b><small>Sek.</small></div></div></div><div class="progress mbar"><div id="mbar" style="width:100%"></div></div><div class="chatlayout"><div class="chatcol"><div id="chat" class="chat" aria-live="polite"></div><div class="chips" id="chips"></div><div class="chatinput"><input id="msg" maxlength="160" placeholder="${me.alive ? "Eigene Nachricht …" : "Geister können nicht reden"}" ${me.alive ? "" : "disabled"}><button id="send" ${me.alive ? "" : "disabled"}>➤</button></div></div><div class="votecol">${mustVote ? '<div class="mustvote">NOTFALL: Jeder muss jemanden wählen – kein Überspringen!</div>' : ""}<div id="voters" class="votegrid"></div><button id="skip" style="width:100%;margin-top:6px" ${me.alive ? "" : "disabled"} ${mustVote && me.alive ? "hidden" : ""}>${me.alive ? "Überspringen" : "Du bist ein Geist – nur zuschauen"}</button><small class="muted" id="votehint">${me.alive ? "Name antippen = auswählen · nochmal tippen = abstimmen" : ""}</small></div></div>`,
+          `<div class="meethead"><div><div class="eyebrow">BESPRECHUNG</div><h2>${html(d.reason)}</h2></div><div class="mright"><button id="mmap" class="mapsmall">▧ Karte</button><div class="timer"><b id="mtime">${talkLeft}</b><small>Sek.</small></div></div></div><div class="progress mbar"><div id="mbar" style="width:100%"></div></div><div class="chatlayout"><div class="chatcol"><div id="chat" class="chat" aria-live="polite"></div><div class="chips" id="chips"></div><div class="chatinput"><input id="msg" maxlength="160" placeholder="${me.alive ? "Eigene Nachricht …" : "Geister können nicht reden"}" ${me.alive ? "" : "disabled"}><button id="send" ${me.alive ? "" : "disabled"}>➤</button></div></div><div class="votecol">${mustVote ? '<div class="mustvote">NOTFALL: Jeder muss jemanden wählen – kein Überspringen!</div>' : ""}<div id="voters" class="votegrid"></div><button id="skip" style="width:100%;margin-top:6px" ${me.alive ? "" : "disabled"} ${mustVote && me.alive ? "hidden" : ""}>${me.alive ? "Überspringen" : "Du bist ein Geist – nur zuschauen"}</button><small class="muted" id="votehint">${me.alive ? "Name antippen = auswählen · nochmal tippen = abstimmen" : ""}</small></div></div>`,
           true,
         );
         $("mmap").onclick = () => meetMap(d.bx !== undefined ? { x: d.bx, y: d.by } : null);
