@@ -2036,7 +2036,7 @@
         audioInit();
         phase = "lobby";
         modal(
-          `<div class="eyebrow">LOKALE LOBBY / 4–10 SPIELER</div><h2>Runde erstellen</h2><div class="grid"><label class="field">Dein Name<input id="lname" maxlength="18" value="${html(cfg.name)}"></label><label class="field">Modus<select id="lmode"><option value="classic">Klassisch · Impostor</option><option value="murder">Mörder · Detektiv</option><option value="teams">Rot gegen Blau</option><option value="horror">Horror · Monster</option></select></label><label class="field" id="lmonwrap" hidden>Monster<select id="lmonster"><option value="bot">Bot</option><option value="player">Ich bin das Monster</option></select></label><label class="field">Mitspieler<select id="lsize">${[4, 5, 6, 7, 8, 9, 10].map((n) => `<option value="${n}">${n} Spieler · ${n - 1} Bots</option>`).join("")}</select></label><label class="field">Impostors<select id="lcount"><option value="1">1</option><option value="2">2</option></select></label><label class="field">Deine Rolle<select id="lrole"><option value="random">Zufällig</option><option value="crew">Crew</option><option value="imp">Impostor</option></select></label><label class="field">Aufgaben pro Crewmitglied<select id="ltasks"><option value="3">3 · Kurz</option><option value="5">5 · Normal</option><option value="8">8 · Lang</option></select></label><label class="field">Bots<select id="llevel"><option value="0">Leicht · vergesslich</option><option value="1">Normal</option><option value="2">Schwer · aufmerksam</option></select></label><label class="field">Besprechungszeit<select id="ltalk"><option value="45">45 Sekunden</option><option value="60">60 Sekunden</option><option value="90">90 Sekunden</option></select></label></div><label class="toggle"><input id="lshape" type="checkbox" ${cfg.shape ? "checked" : ""}> Gestaltwandler erlauben</label><p id="lmodehint" class="muted" hidden style="margin:6px 0 0"></p><div class="row" id="colors"></div><div class="endrow"><button id="lcancel">Zurück</button><button class="primary" id="launch">STARTEN ▶</button></div>`,
+          `<div class="eyebrow">LOKALE LOBBY / 4–10 SPIELER</div><h2>Runde erstellen</h2><div class="grid"><label class="field">Dein Name<input id="lname" maxlength="18" value="${html(cfg.name)}"></label><label class="field">Modus<select id="lmode"><option value="classic">Klassisch · Impostor</option><option value="murder">Mörder · Detektiv</option><option value="teams">Räuber &amp; Gendarm</option><option value="horror">Horror · Monster</option></select></label><label class="field" id="lmonwrap" hidden>Monster<select id="lmonster"><option value="bot">Bot</option><option value="player">Ich bin das Monster</option></select></label><label class="field">Mitspieler<select id="lsize">${[4, 5, 6, 7, 8, 9, 10].map((n) => `<option value="${n}">${n} Spieler · ${n - 1} Bots</option>`).join("")}</select></label><label class="field">Impostors<select id="lcount"><option value="1">1</option><option value="2">2</option></select></label><label class="field">Deine Rolle<select id="lrole"><option value="random">Zufällig</option><option value="crew">Crew</option><option value="imp">Impostor</option></select></label><label class="field">Aufgaben pro Crewmitglied<select id="ltasks"><option value="3">3 · Kurz</option><option value="5">5 · Normal</option><option value="8">8 · Lang</option></select></label><label class="field">Bots<select id="llevel"><option value="0">Leicht · vergesslich</option><option value="1">Normal</option><option value="2">Schwer · aufmerksam</option></select></label><label class="field">Besprechungszeit<select id="ltalk"><option value="45">45 Sekunden</option><option value="60">60 Sekunden</option><option value="90">90 Sekunden</option></select></label></div><label class="toggle"><input id="lshape" type="checkbox" ${cfg.shape ? "checked" : ""}> Gestaltwandler erlauben</label><p id="lmodehint" class="muted" hidden style="margin:6px 0 0"></p><div class="row" id="colors"></div><div class="endrow"><button id="lcancel">Zurück</button><button class="primary" id="launch">STARTEN ▶</button></div>`,
         );
         $("lsize").value = cfg.size;
         $("lcount").value = cfg.count;
@@ -2081,7 +2081,7 @@
         murder: "Mörder-Modus: 1 Mörder, 1 Detektiv mit versteckter Waffe. Sammle 10 Schrottteile für eine eigene Waffe. Zum Schießen erst „Ziehen“ – dann sehen alle die Waffe. Wer einen Unschuldigen erschießt, stirbt selbst. Überlebt die Zeit oder erschießt den Mörder!",
         infect: "Infektion: Patient Null ist heimlich infiziert und steckt andere durch Berührung an – niemand sieht, wer infiziert ist. Sammle 4 Schrottteile für eine Heilspritze. Zur Halbzeit kommt der AUSBRUCH: Infizierte leuchten grün. Ist bei Zeitablauf noch jemand gesund, gewinnen die Gesunden.",
         horror: "Horror: Ein Monster ist an Bord und hört jedes Geräusch. Repariert gemeinsam 8 kaputte Systeme im ganzen Schiff, bevor die Zeit abläuft (zu zweit doppelt so schnell). Schleichen = leise, Stillstehen = unsichtbar für das Monster. Wirf Schrott, um es wegzulocken. Nur der Wachmann hat einen Betäuber.",
-        teams: "Rot gegen Blau: Klau den gegnerischen Kern (Reaktor ↔ Navigation) und bring ihn in deine Basis. Auf deiner Hälfte frierst du Gegner mit einer Berührung ein, Teamkollegen tauen dich wieder auf. Erobere Sicherheit, Elektrik, Medizin und Kommunikation für Vorteile. 3 Punkte gewinnen.",
+        teams: "Räuber & Gendarm: Zwei Teams, zwei Runden. Die Gendarmen zählen 10 Sekunden und fangen dann die Räuber (Fangen-Knopf). Gefangene landen im Käfig (Sicherheit oder Lager) – Räuber befreien sie, wenn sie 2 Sekunden am Käfig stehen. Items: Turbo, Unsichtbar, Stun-Gun, Radar, Dietrich. Danach Rollen tauschen – wer schneller alle fängt, gewinnt.",
       };
       // 2 Impostors erst ab 7 Spielern (sonst ist die Crew sofort zu klein)
       function sizeRule() {
@@ -2095,8 +2095,9 @@
         $("lcount").disabled = murder;
         if (murder) $("lcount").value = "1";
         if ($("lrole")) {
-          $("lrole").options[2].textContent = { murder: "Mörder", infect: "Patient Null" }[mode] || "Impostor";
-          $("lrole").disabled = mode === "teams" || mode === "horror";
+          $("lrole").options[1].textContent = mode === "teams" ? "Team Rot (fängt zuerst)" : "Crew";
+          $("lrole").options[2].textContent = { murder: "Mörder", teams: "Team Blau" }[mode] || "Impostor";
+          $("lrole").disabled = mode === "horror";
         }
         if ($("lmonwrap")) $("lmonwrap").hidden = mode !== "horror";
         if ($("lmodehint")) {
@@ -2111,7 +2112,7 @@
       const MODES = [
         { k: "classic", ico: "🕵", name: "Klassisch", d: "Impostor gegen Crew. Aufgaben, Leichen melden, Besprechungen." },
         { k: "murder", ico: "🔪", name: "Mörder", d: "1 Mörder, 1 Detektiv mit Waffe. 10 Schrottteile = eigene Waffe." },
-        { k: "teams", ico: "⚔", name: "Rot gegen Blau", d: "Kern klauen, Gegner einfrieren, Räume erobern. 3 Punkte gewinnen." },
+        { k: "teams", ico: "🚔", name: "Räuber & Gendarm", d: "Fangen und befreien, Items nutzen. 2 Runden, Rollen tauschen." },
         { k: "horror", ico: "👁", name: "Horror", d: "Ein Monster hört jedes Geräusch. Schleichen, stillstehen, Schiff reparieren." },
       ];
       function updateModeBtn() {
@@ -3067,13 +3068,9 @@
             mm?.kind === "horror"
               ? me.imp
                 ? "Hör auf die Geräusche (Ringe) und friss die Crew!"
-                : "Leise sein! Schrott sammeln, Waffen bauen, Systeme reparieren."
-              : mm?.kind === "infect"
-              ? me.imp
-                ? "Steck andere unauffällig an!"
-                : "Sammle Schrott für eine Heilspritze – und trau niemandem"
+                : "Leise sein! Repariert das Schiff – Schleichen, Stillstehen, Schrott werfen."
               : mm?.kind === "teams"
-                ? "Hol den " + (me.team ? "roten" : "blauen") + " Kern und bring ihn in deine Basis!"
+                ? isCop(me) ? "Zähl bis 10 – dann fang die Räuber!" : "Lauf und versteck dich!"
                 : mm
               ? me.imp
                 ? "Erwische alle – aber lass dich nicht erschießen!"
@@ -3831,17 +3828,15 @@
           b ? "Melden" : atButton ? (me.emerg <= 0 ? "Verbraucht" : sabotage ? "Störung!" : emergencyCool > 0 ? Math.ceil(emergencyCool) + "s" : "Meeting") : "Melden",
         );
         if (mm?.kind === "horror") {
-        } else if (mm?.kind === "infect") {
-          if (me.imp) enable("ability", !!infectTarget(me) && me.cool <= 0, me.cool > 0 ? Math.ceil(me.cool) + "s" : "Anstecken");
-          else enable("ability", !!(me.cure && cureTarget(me)), "Heilen");
-        } else if (mm?.kind === "teams") enable("ability", !!freezeTarget(me) && me.cool <= 0 && !(me.frozen > 0), me.frozen > 0 ? "Eingefroren" : me.cool > 0 ? Math.ceil(me.cool) + "s" : "Einfrieren");
-        else if (mm && !me.imp) enable("ability", !!(me.gun && (!me.gunOut || gunTarget(me))), me.gunOut ? "Schießen" : "Ziehen");
+        } else if (mm?.kind === "teams") {
+        } else if (mm && !me.imp) enable("ability", !!(me.gun && (!me.gunOut || gunTarget(me))), me.gunOut ? "Schießen" : "Ziehen");
         else enable("ability", !!nearbyTarget() && me.cool <= 0, me.cool > 0 ? Math.ceil(me.cool) + "s" : "Töten");
         enable("sabotage", true, sabotage ? "Läuft" : sabCooldown > 0 ? "Türen" : "Sabotage");
         enable("vent", !!nearbyVent(), "Schacht");
         if (mm?.kind === "murder" && !me.imp) enable("shape", !!me.gun, me.gunOut ? "Wegstecken" : "Ziehen");
         else enable("shape", me.shift <= 0, me.shift > 0 ? Math.ceil(me.shift) + "s" : "Gestalt");
         if (mm?.kind === "horror") horHud();
+        if (mm?.kind === "teams") copsHud();
         $("location").firstElementChild.textContent = roomAt(me);
         $("location").lastElementChild.textContent = mm && mm.kind !== "murder"
           ? modeStatus()
@@ -4081,626 +4076,545 @@
           }
         }
       }
-      // ===================== Infektion & Rot gegen Blau =====================
+      // ===================== RÄUBER & GENDARM (intern: "teams") =====================
       const TEAM_COL = ["#ff4f5a", "#3f8cff"],
         TEAM_NAME = ["Rot", "Blau"],
-        BASE = [8, 7], // Reaktor (Rot), Navigation (Blau)
-        ZONES = [6, 4, 2, 11], // Sicherheit, Elektrik, Medizin, Kommunikation
-        ZONE_INFO = { 6: "Sicherheit: ihr seht alle Gegner", 4: "Elektrik: Gegner im Dunkeln", 2: "Medizin: schneller auftauen", 11: "Kommunikation: schneller laufen" },
-        MID = 48 * 32,
-        CURE_NEED = 4;
-      const half = (p) => (p.x < MID ? 0 : 1);
-      const zoneOwner = (room) => mm?.zones?.find((z) => z.room === room)?.owner ?? -1;
+        COP_HALF = 180, // Sekunden pro Runde
+        COP_WAIT = 10, // Vorsprung der Räuber
+        CAGE_R = 58,
+        ITEMS = {
+          speed: { ico: "⚡", name: "Turbo", d: "5 s schneller" },
+          invis: { ico: "👻", name: "Unsichtbar", d: "3 s unsichtbar" },
+          stun: { ico: "🔫", name: "Stun-Gun", d: "Gegner 2,5 s einfrieren" },
+          radar: { ico: "📡", name: "Radar", d: "4 s alle Gegner sehen" },
+          key: { ico: "🗝", name: "Dietrich", d: "Käfig sofort öffnen (nur Räuber)" },
+        },
+        ITEM_KEYS = Object.keys(ITEMS);
+      const isCop = (p) => mm && p.team === mm.cop;
       function endTitle(kind, imps) {
         if (kind === "horror") return imps ? "Das Monster gewinnt." : "Die Crew ist entkommen!";
         if (kind === "teams") return imps === -1 ? "Gleichstand!" : "Team " + TEAM_NAME[+imps] + " gewinnt.";
-        if (kind === "infect") return imps ? "Die Infektion gewinnt." : "Die Gesunden gewinnen.";
         if (kind === "murder") return imps ? "Der Mörder gewinnt." : "Die Unschuldigen gewinnen.";
         return (imps ? "Impostors" : "Crew") + " gewinnen.";
       }
       function modeSpeed(p) {
         if (mm?.kind === "horror") return horSpeed(p);
         if (!mm || mm.kind !== "teams") return 1;
-        if (p.frozen > 0) return 0;
-        let k = zoneOwner(11) === p.team ? 1.12 : 1;
-        if (mm.cores?.some((c) => c.carrier === p.id)) k *= 0.82;
-        return k;
+        if (p.frozen > 0 || (isCop(p) && mm.wait > 0)) return 0;
+        return (p.fastT > time ? 1.45 : 1) * (isCop(p) ? 1.06 : 1);
+      }
+      function copsCages() {
+        let snap = (x, y) => {
+          let want = { x: x * T, y: y * T };
+          return navcells.map(center).sort((a, b) => dist(a, want) - dist(b, want))[0];
+        };
+        return [
+          { name: "Sicherheit", ...snap(23.5, 30) },
+          { name: "Lager", ...snap(14, 50) },
+        ].map((c, i) => ({ ...c, id: i, free: 0 }));
       }
       function modeStart(kind, N) {
-        if (kind === "infect") {
-          mm = { kind, left: 60 + 10 * N, total: 60 + 10 * N, scrap: [], guns: [], tr: [], glow: 0, outbreak: false };
-          players.forEach((p) => {
-            p.cool = 14 + Math.random() * 6;
-            if (p.imp) p.p0 = true;
-          });
-          for (let k = 0; k < 7; k++) spawnScrap();
-        } else {
-          mm = { kind, left: 300, scrap: [], guns: [], tr: [], score: [0, 0], cores: [], zones: ZONES.map((room) => ({ room, v: 0, owner: -1 })) };
-          let ids = shuffle(players.map((p) => p.id));
-          ids.forEach((id, k) => (players[id].team = k % 2));
-          for (let t = 0; t < 2; t++) {
-            let home = rc(rooms[BASE[t]]);
-            mm.cores.push({ team: t, home, x: home.x, y: home.y, carrier: -1, dropT: 0 });
-            let spots = navcells
-              .map(center)
-              .filter((q) => roomAt(q) === rooms[BASE[t]].name && dist(q, home) > 70)
-              .sort((a, b) => dist(a, home) - dist(b, home));
-            players
-              .filter((p) => p.team === t)
-              .forEach((p, k) => {
-                let q = spots[k * 3] || home;
-                p.x = q.x;
-                p.y = q.y;
-                p.role = k % 3 === 2 ? "def" : "atk";
-                p.cool = 3;
-              });
-          }
+        mm = { kind: "teams", left: COP_HALF, scrap: [], guns: [], tr: [], half: 1, cop: 0, wait: COP_WAIT, items: [], cages: copsCages(), res: [null, null] };
+        // Teams: abwechselnd, ich (offline) ins gewählte Team
+        let ids = shuffle(players.map((p) => p.id));
+        if (!net.inGame && (cfg.role === "crew" || cfg.role === "imp")) {
+          ids = ids.filter((i) => i !== me.id);
+          ids.splice(cfg.role === "imp" ? 1 : 0, 0, me.id);
         }
+        ids.forEach((id, k) => (players[id].team = k % 2));
+        copsReset();
+      }
+      function copsReset() {
+        mm.left = COP_HALF;
+        mm.wait = COP_WAIT;
+        mm.items = [];
+        mm.cages.forEach((c) => (c.free = 0));
+        let spawn = navcells
+          .map(center)
+          .filter((q) => roomAt(q) === "Kantine")
+          .sort((a, b) => dist(a, emergencyPoint) - dist(b, emergencyPoint));
+        players.forEach((p, k) => {
+          let q = spawn[k * 3] || emergencyPoint;
+          p.x = q.x;
+          p.y = q.y;
+          p.route = [];
+          p.goal = null;
+          p.wait = 0;
+          p.cage = -1;
+          p.item = null;
+          p.frozen = 0;
+          p.fastT = p.invisT = p.radarT = p.safeT = 0;
+          p.cool = 0;
+          if (p.remote) toOne(p, { k: "me", x: Math.round(p.x), y: Math.round(p.y) });
+        });
+        for (let k = 0; k < 6; k++) spawnItem();
+      }
+      function spawnItem(not) {
+        let free = scrapPlaces().filter((c) => c !== not && !mm.items.some((q) => q.spot === c));
+        let far = free.filter((c) => !players.some((p) => dist(p, c) < 140));
+        let c = rnd(far.length ? far : free);
+        if (c) mm.items.push({ x: c.x, y: c.y, spot: c, type: rnd(["speed", "speed", "invis", "stun", "stun", "radar", "key"]) });
       }
       function modeCard() {
         if (mm.kind === "horror") return horCard();
-        let k = mm.kind,
-          title,
-          text,
-          cls;
-        if (k === "infect") {
-          title = me.imp ? "PATIENT NULL" : "GESUND";
-          cls = me.imp ? "redtext" : "green";
-          text = me.imp
-            ? "Du bist heimlich infiziert. Berühre andere mit „Anstecken“ – sie merken es erst nach ein paar Sekunden und helfen dir dann. Niemand sieht, wer infiziert ist … bis zum AUSBRUCH."
-            : `Bleib gesund, bis die Zeit abläuft! Sammle ${CURE_NEED} Schrottteile für eine Heilspritze. Zur Halbzeit leuchten alle Infizierten kurz grün.`;
-        } else {
-          title = "TEAM " + TEAM_NAME[me.team].toUpperCase();
-          cls = me.team ? "" : "redtext";
-          text = `Deine Basis: ${rooms[BASE[me.team]].name}. Klau den Kern aus ${rooms[BASE[1 - me.team]].name} und bring ihn heim. Auf deiner Hälfte frierst du Gegner ein. Erobere Räume für Vorteile. 3 Punkte gewinnen!`;
-        }
-        return `<div class="rolecard"><div class="eyebrow">${k === "infect" ? "INFEKTION" : "ROT GEGEN BLAU"} / DEINE ROLLE</div><h2 class="${cls}" ${k === "teams" ? `style="color:${TEAM_COL[me.team]}"` : ""}>${title}</h2><p>${text}</p><button id="begin" class="primary">RUNDE BEGINNEN</button></div>`;
+        let cop = isCop(me),
+          col = TEAM_COL[me.team];
+        return `<div class="rolecard"><div class="eyebrow">RÄUBER &amp; GENDARM · <span style="color:${col}">TEAM ${TEAM_NAME[me.team].toUpperCase()}</span> · RUNDE 1/2</div><h2 style="color:${col}">${cop ? "GENDARM" : "RÄUBER"}</h2><p>${
+          cop
+            ? `Zähl ${COP_WAIT} Sekunden, dann jag die Räuber: „Fangen“ schickt sie in den Käfig (Sicherheit/Lager). Bewacht die Käfige!`
+            : `Lauf weg! Gefangene landen im Käfig (Sicherheit/Lager) – 2 Sekunden am Käfig stehen befreit alle.`
+        } Items mit dem Item-Knopf einsetzen. Danach Rollen tauschen – wer schneller alle fängt, gewinnt.</p><button id="begin" class="primary">RUNDE BEGINNEN</button></div>`;
       }
       function clock() {
         let l = Math.max(0, mm.left);
         return `⏱ ${Math.floor(l / 60)}:${String(Math.floor(l % 60)).padStart(2, "0")}`;
       }
+      const robbers = () => players.filter((p) => !isCop(p));
+      const caught = () => robbers().filter((p) => p.cage >= 0).length;
+      function resText(r) {
+        return !r ? "–" : r.all ? `alle in ${Math.round(r.t)} s` : `${r.n} gefangen`;
+      }
       function modeRefresh() {
         if (mm.kind === "horror") return horRefresh();
-        let k = mm.kind;
-        if (k === "infect") {
-          let healthy = players.filter((p) => !p.imp && !(p.inc > 0)).length;
-          $("rolehud").textContent = (me.imp ? (me.p0 ? "PATIENT NULL" : "INFIZIERT") : "GESUND") + " · " + players.length + " SPIELER";
-          $("bar").style.width = me.cure ? "100%" : (me.scrap / CURE_NEED) * 100 + "%";
-          $("progresstext").textContent = me.imp ? "☣ Infiziert" : me.cure ? "💉 Spritze bereit" : `Schrott ${me.scrap} / ${CURE_NEED}`;
-          $("tasklist").innerHTML = me.imp
-            ? `<b>Infiziert</b><br>● „Anstecken“: berühre Gesunde<br>● Grüne Namen = auch infiziert<br>● Vorsicht vor Heilspritzen!`
-            : `<b>Gesund</b><br>${me.cure ? "● Spritze bereit: „Heilen“ auf Verdächtige" : `● Schrott für Spritze: ${me.scrap}/${CURE_NEED}`}<br>● Spritze auf Gesunde = verschwendet<br>● ${mm.outbreak ? "Ausbruch war schon!" : "Zur Halbzeit: AUSBRUCH"}`;
-        } else {
-          $("rolehud").textContent = "TEAM " + TEAM_NAME[me.team].toUpperCase() + " · " + players.length + " SPIELER";
-          $("bar").style.width = (mm.score[me.team] / 3) * 100 + "%";
-          $("progresstext").textContent = `Rot ${mm.score[0]} : ${mm.score[1]} Blau`;
-          let own = mm.zones.filter((z) => z.owner === me.team).map((z) => ZONE_INFO[z.room]);
-          $("tasklist").innerHTML = `<b style="color:${TEAM_COL[me.team]}">Team ${TEAM_NAME[me.team]}</b><br>● Kern aus ${rooms[BASE[1 - me.team]].name} holen<br>● Gegner auf deiner Hälfte einfrieren<br>${own.length ? own.map((t) => "✔ " + t).join("<br>") : "● Räume erobern: Sicherheit, Elektrik, Medizin, Kommunikation"}`;
-        }
-        $("ability").hidden = !me.alive || (k === "infect" && !me.imp && !me.cure);
-        for (let id of ["vent", "shape"]) $(id).hidden = !(k === "infect" && me.imp && id === "vent");
+        let cop = isCop(me),
+          rb = robbers().length,
+          it = me.item && ITEMS[me.item];
+        $("rolehud").textContent = "TEAM " + TEAM_NAME[me.team].toUpperCase() + " · " + (cop ? "GENDARM" : me.cage >= 0 ? "IM KÄFIG" : "RÄUBER");
+        $("bar").style.width = (caught() / Math.max(1, rb)) * 100 + "%";
+        $("progresstext").textContent = `Runde ${mm.half}/2 · gefangen ${caught()} / ${rb}`;
+        $("tasklist").innerHTML =
+          `<b style="color:${TEAM_COL[me.team]}">Team ${TEAM_NAME[me.team]} · ${cop ? "Gendarm" : "Räuber"}</b><br>` +
+          (cop ? "● „Fangen“ in der Nähe eines Räubers<br>● Käfige bewachen" : me.cage >= 0 ? "● Warte, bis dich dein Team befreit" : "● Weglaufen &amp; verstecken<br>● 2 s am Käfig = alle befreien") +
+          `<br>● Item: ${it ? it.ico + " " + it.name : "–"}` +
+          `<br><small>Rot als Gendarm: ${resText(mm.res[0])}<br>Blau als Gendarm: ${resText(mm.res[1])}</small>`;
+        $("ability").hidden = !cop;
+        $("vent").hidden = false;
+        $("shape").hidden = true;
+        $("vent").querySelector("strong").textContent = it ? it.ico : "◇";
         $("sabotage").hidden = $("report").hidden = $("use").hidden = true;
       }
       function modeStatus() {
         if (mm.kind === "horror") return horStatus();
-        if (mm.kind === "infect") return clock() + (me.imp ? " · ☣" : me.cure ? " · 💉 bereit" : ` · Schrott ${me.scrap}/${CURE_NEED}`);
-        let carry = mm.cores?.find((c) => c.carrier === me.id);
-        return `${clock()} · Rot ${mm.score[0]}:${mm.score[1]} Blau` + (carry ? " · KERN HEIMBRINGEN!" : me.frozen > 0 ? " · EINGEFROREN" : half(me) === me.team ? " · eigene Hälfte" : " · Feindesgebiet");
+        let cop = isCop(me);
+        if (mm.wait > 0) return (cop ? "Zählen … " : "Gendarmen in ") + Math.ceil(mm.wait) + " s";
+        return `${clock()} · ${cop ? "fangen" : me.cage >= 0 ? "im Käfig" : "fliehen"} · ${caught()}/${robbers().length}` + (me.frozen > 0 ? " · ❄ EINGEFROREN" : "");
       }
       // ----- Ziele
-      const infectTarget = (p) => players.filter((o) => o !== p && o.alive && !o.imp && !(o.inc > 0) && near(p, o, 46)).sort((a, b) => dist(p, a) - dist(p, b))[0];
-      const cureTarget = (p) => players.filter((o) => o !== p && o.alive && near(p, o, 56)).sort((a, b) => dist(p, a) - dist(p, b))[0];
-      const freezeTarget = (p) =>
-        players.filter((o) => o.team !== p.team && o.alive && !(o.frozen > 0) && half(o) === p.team && half(p) === p.team && near(p, o, 48)).sort((a, b) => dist(p, a) - dist(p, b))[0];
+      const catchTarget = (p) =>
+        mm.wait <= 0 && isCop(p) && !(p.frozen > 0)
+          ? players.filter((o) => !isCop(o) && o.cage < 0 && !(o.safeT > time) && !(o.invisT > time) && near(p, o, 48)).sort((a, b) => dist(p, a) - dist(p, b))[0]
+          : null;
+      const stunTarget = (p) =>
+        players.filter((o) => o.team !== p.team && o.cage < 0 && !(o.frozen > 0) && !(o.invisT > time) && dist(p, o) < 230 && visible(p, o, 230)).sort((a, b) => dist(p, a) - dist(p, b))[0];
+      function copsHud() {
+        let it = me.item && ITEMS[me.item];
+        enable("ability", !!catchTarget(me), mm.wait > 0 ? Math.ceil(mm.wait) + "s" : "Fangen");
+        let ok = !!it && !(me.frozen > 0) && (me.item !== "stun" || !!stunTarget(me)) && (me.item !== "key" || (!isCop(me) && me.cage < 0 && mm.cages.some((c) => cagePeople(c).length)));
+        enable("vent", ok, it ? it.name : "Kein Item");
+      }
+      const cagePeople = (c) => players.filter((p) => p.cage === c.id);
       function modeAbility() {
         if (phase !== "play" || !me.alive) return;
         if (mm.kind === "horror") return horAbility();
-        let k = mm.kind,
-          t;
-        if (k === "infect") {
-          if (me.imp && me.cool <= 0 && (t = infectTarget(me))) act("infect", t);
-          else if (!me.imp && me.cure && (t = cureTarget(me))) act("cure", t);
-        } else if (me.cool <= 0 && !(me.frozen > 0) && (t = freezeTarget(me))) act("freeze", t);
-        function act(kind, t) {
-          if (net.role === "guest") {
-            if (net.waitT > time) return;
-            net.waitT = time + 0.6;
-            if (kind !== "cure") me.cool = 1;
-            toHost({ k: kind, id: t.id });
-          } else doAct(me, kind, t);
-        }
+        let t = catchTarget(me);
+        if (!t) return;
+        if (net.role === "guest") {
+          if (net.waitT > time) return;
+          net.waitT = time + 0.4;
+          toHost({ k: "catch", id: t.id });
+        } else copCatch(me, t);
+      }
+      function useItemBtn() {
+        if (phase !== "play" || !me.item) return;
+        if (net.role === "guest") {
+          if (net.waitT > time) return;
+          net.waitT = time + 0.4;
+          toHost({ k: "item" });
+        } else useItem(me);
       }
       function modeInput(p, d) {
         if (mm.kind === "horror") return horInput(p, d);
-        let t = players[d.id];
-        if (!t || !p.alive || !t.alive || dist(p, t) > 120) return;
-        doAct(p, d.k, t);
-      }
-      function doAct(p, kind, t) {
-        if (kind === "infect" && mm.kind === "infect" && p.imp && p.cool <= 0 && !t.imp && !(t.inc > 0)) {
-          t.inc = 4 + Math.random() * 2;
-          p.cool = isBot(p) ? [24, 19, 15][cfg.level] || 19 : 15;
-          if (p.remote) toOne(p, { k: "me", cool: p.cool });
-          if (p === me) {
-            beep(240, 0.12);
-            buzz(40);
-          }
-          for (let w of players)
-            if (w !== p && w !== t && !w.imp && isBot(w) && visible(w, p, 170 * LV().see) && Math.random() < 0.5 + 0.4 * w.crewSkill) witnessSee(w, p, "kill");
-        } else if (kind === "cure" && mm.kind === "infect" && !p.imp && p.cure) {
-          p.cure = false;
-          if (p.remote) toOne(p, { k: "mmnote", scrap: 0 });
-          let text;
-          if (t.p0) {
-            t.cool = Math.max(t.cool, 12);
-            text = t.name + " ist PATIENT NULL – immun! Aber kurz geschwächt.";
-          } else if (t.imp || t.inc > 0) {
-            t.imp = false;
-            t.inc = 0;
-            t.sus = {};
-            text = p.name + " hat " + t.name + " geheilt!";
-            if (t === me) splash("💉 GEHEILT", "Du bist wieder gesund!", "#8fe3ff", 1.8);
-            if (t.remote) toOne(t, { k: "mmnote", healed: 1 });
-          } else text = p.name + " hat die Spritze an " + t.name + " verschwendet – gesund!";
-          notify(text, 3.5);
-          toAll({ k: "note", text });
-          beep(700, 0.1);
-        } else if (kind === "freeze" && mm.kind === "teams" && p.team !== t.team && p.cool <= 0 && !(p.frozen > 0) && !(t.frozen > 0) && half(t) === p.team && half(p) === p.team) {
-          t.frozen = zoneOwner(2) === t.team ? 5 : 12;
-          p.cool = 2.5;
-          if (p.remote) toOne(p, { k: "me", cool: p.cool });
-          let c = mm.cores.find((c) => c.carrier === t.id);
-          if (c) {
-            c.carrier = -1;
-            c.x = t.x;
-            c.y = t.y;
-            c.dropT = time;
-            say(TEAM_NAME[t.team] + " hat den Kern fallen lassen!");
-          }
-          t.route = [];
-          t.goal = null;
-          if (t === me) {
-            splash("❄ EINGEFROREN", "Warte, bis dich ein Teamkollege berührt", "#9fe8ff", 1.4);
-            buzz([60, 40, 60]);
-          }
-          if (t.remote) toOne(t, { k: "note", text: "❄ Du wurdest eingefroren – warte auf dein Team!" });
-          beep(950, 0.08);
-        } else return;
-        refresh();
+        if (d.k === "catch") {
+          let t = players[d.id];
+          if (t && isCop(p) && !isCop(t) && t.cage < 0 && !(t.safeT > time) && dist(p, t) < 110 && mm.wait <= 0 && !(p.frozen > 0)) copCatch(p, t);
+        } else if (d.k === "item") useItem(p);
       }
       function say(text) {
         notify(text, 3);
         toAll({ k: "note", text });
       }
+      function copCatch(p, t) {
+        let c = [...mm.cages].sort((a, b) => dist(a, t) - dist(b, t))[0];
+        t.cage = c.id;
+        t.frozen = 0;
+        t.fastT = t.invisT = 0;
+        let a = Math.random() * TAU;
+        t.x = c.x + Math.cos(a) * 18;
+        t.y = c.y + Math.sin(a) * 18;
+        t.route = [];
+        t.goal = null;
+        if (t.remote) toOne(t, { k: "me", x: Math.round(t.x), y: Math.round(t.y) });
+        if (t === me) {
+          splash("🚔 GEFANGEN", "Käfig " + c.name + " – warte auf dein Team!", TEAM_COL[p.team], 1.6);
+          buzz([60, 40, 60]);
+        }
+        say(`🚔 ${p.name} hat ${t.name} gefangen! (${caught()}/${robbers().length})`);
+        beep(isCop(me) ? 880 : 220, 0.15);
+        refresh();
+      }
+      function useItem(p) {
+        let it = p.item;
+        if (!it || p.frozen > 0) return;
+        if (it === "stun") {
+          let t = stunTarget(p);
+          if (!t) return;
+          t.frozen = 2.5;
+          t.route = [];
+          t.goal = null;
+          mm.tr.push({ x1: p.x, y1: p.y - 18, x2: t.x, y2: t.y - 18, t: time });
+          toAll({ k: "shot", a: [Math.round(p.x), Math.round(p.y - 18), Math.round(t.x), Math.round(t.y - 18)] });
+          if (t === me) splash("❄ EINGEFROREN", "2,5 Sekunden", "#9fe8ff", 1);
+          if (t.remote) toOne(t, { k: "note", text: "❄ Eingefroren!" });
+        } else if (it === "key") {
+          if (isCop(p) || p.cage >= 0) return;
+          let c = mm.cages.filter((c) => cagePeople(c).length).sort((a, b) => dist(a, p) - dist(b, p))[0];
+          if (!c) return;
+          freeCage(c, p);
+        } else if (it === "speed") p.fastT = time + 5;
+        else if (it === "invis") p.invisT = time + 3;
+        else if (it === "radar") p.radarT = time + 4;
+        p.item = null;
+        if (p === me) {
+          beep(660, 0.08);
+          refresh();
+        }
+      }
+      function freeCage(c, by) {
+        let out = cagePeople(c);
+        for (let o of out) {
+          o.cage = -1;
+          o.safeT = time + 3;
+        }
+        c.free = 0;
+        say(`🔓 ${by.name} hat ${out.length} aus dem Käfig ${c.name} befreit!`);
+        beep(isCop(me) ? 220 : 880, 0.2);
+        refresh();
+      }
       // ----- Tick (Host/allein)
+      function cageClamp(p) {
+        if (!(p.cage >= 0)) return;
+        let c = mm.cages[p.cage],
+          d = dist(p, c);
+        if (d > CAGE_R - 8) {
+          p.x = c.x + ((p.x - c.x) / d) * (CAGE_R - 8);
+          p.y = c.y + ((p.y - c.y) / d) * (CAGE_R - 8);
+        }
+      }
       function modeTick(dt) {
         if (mm.kind === "horror") return horTick(dt);
-        if (mm.kind === "infect") {
-          if (!mm.outbreak && mm.left <= mm.total / 2) {
-            mm.outbreak = true;
-            mm.glow = time + 7;
-            say("☣ AUSBRUCH! Alle Infizierten leuchten jetzt 7 Sekunden grün!");
-            for (let w of players)
-              if (isBot(w) && !w.imp)
-                for (let o of players) if (o.imp && visible(w, o, 320)) w.sus[o.id] = (w.sus[o.id] || 0) + 9;
-          }
-          for (let p of players) {
-            if (p.inc > 0) {
-              p.inc -= dt;
-              if (p.inc <= 0) {
-                p.inc = 0;
-                p.imp = true;
-                p.cool = 14;
-                p.cure = false;
-                p.scrap = 0;
-                p.goal = null;
-                p.route = [];
+        if (mm.wait > 0) {
+          mm.left += dt; // die Uhr läuft erst nach dem Zählen
+          mm.wait -= dt;
+          if (mm.wait <= 0) say("🚨 Die Gendarmen jagen los!");
+        }
+        for (let p of players) {
+          if (p.frozen > 0) p.frozen = Math.max(0, p.frozen - dt);
+          cageClamp(p);
+          if (p.cage >= 0) continue;
+          // Items aufheben
+          if (!p.item)
+            for (let i = mm.items.length - 1; i >= 0; i--) {
+              let q = mm.items[i];
+              if (dist(p, q) < 30 && !(q.type === "key" && isCop(p))) {
+                mm.items.splice(i, 1);
+                spawnItem(q.spot);
+                p.item = q.type;
                 if (p === me) {
-                  splash("☣ DU BIST INFIZIERT", "Steck jetzt die anderen an!", "#5fe07a", 2.2);
-                  beep(160, 0.4);
-                  buzz([80, 40, 80]);
-                }
-                if (p.remote) toOne(p, { k: "mmnote", inf: 1 });
-                refresh();
-              }
-            }
-            if (p.imp || p.cure) continue;
-            for (let i = mm.scrap.length - 1; i >= 0; i--)
-              if (dist(p, mm.scrap[i]) < 30) {
-                let old = mm.scrap.splice(i, 1)[0];
-                spawnScrap(old.spot);
-                p.scrap++;
-                if (p === me) {
-                  beep(620 + p.scrap * 30, 0.05);
-                  refresh();
-                } else if (p.remote) toOne(p, { k: "mmnote", scrap: p.scrap });
-                if (p.scrap >= CURE_NEED) {
-                  p.cure = true;
-                  p.scrap = 0;
-                  if (p === me) {
-                    splash("💉 HEILSPRITZE BEREIT", "Spritz sie in einen Infizierten!", "#8fe3ff", 1.8);
-                    beep(760, 0.2);
-                  }
-                  if (p.remote) toOne(p, { k: "mmnote", cure: 1, text: "Spritz sie in einen Infizierten!" });
+                  splash(ITEMS[q.type].ico + " " + ITEMS[q.type].name, ITEMS[q.type].d, "#ffe49b", 1.2);
+                  beep(700, 0.08);
                   refresh();
                 }
                 break;
               }
-          }
-          return;
-        }
-        // Rot gegen Blau
-        for (let p of players) {
-          if (p.frozen > 0) {
-            p.frozen -= dt;
-            let mate = players.find((o) => o !== p && o.team === p.team && !(o.frozen > 0) && dist(o, p) < 34);
-            if (mate || p.frozen <= 0) {
-              p.frozen = 0;
-              if (p === me) notify(mate ? mate.name + " hat dich aufgetaut!" : "Aufgetaut!", 2);
-              if (p.remote) toOne(p, { k: "note", text: "Aufgetaut!" });
             }
-          }
         }
-        for (let c of mm.cores) {
-          let car = c.carrier >= 0 ? players[c.carrier] : null;
-          if (car) {
-            c.x = car.x;
-            c.y = car.y - 34;
-            if (roomAt(car) === rooms[BASE[car.team]].name) {
-              mm.score[car.team]++;
-              c.carrier = -1;
-              c.x = c.home.x;
-              c.y = c.home.y;
-              say(`🏆 ${car.name} punktet für Team ${TEAM_NAME[car.team]}! Rot ${mm.score[0]} : ${mm.score[1]} Blau`);
-              beep(car.team === me.team ? 880 : 220, 0.3);
-              refresh();
-            }
-            continue;
-          }
-          let atHome = dist(c, c.home) < 6;
-          if (!atHome && time - c.dropT > 20) {
-            c.x = c.home.x;
-            c.y = c.home.y;
-            say(`Der ${c.team ? "blaue" : "rote"} Kern ist zurück in der Basis.`);
-            continue;
-          }
-          for (let p of players) {
-            if (!p.alive || p.frozen > 0 || dist(p, c) > 32) continue;
-            if (p.team !== c.team && !mm.cores.some((o) => o.carrier === p.id)) {
-              c.carrier = p.id;
-              say(`${p.name} hat den ${c.team ? "blauen" : "roten"} Kern geklaut!`);
-              beep(p.team === me.team ? 700 : 300, 0.15);
-              break;
-            } else if (p.team === c.team && !atHome) {
-              c.x = c.home.x;
-              c.y = c.home.y;
-              say(`${p.name} hat den eigenen Kern zurückgebracht.`);
-              break;
-            }
-          }
+        // Käfige befreien
+        for (let c of mm.cages) {
+          let inside = cagePeople(c);
+          let helper = players.find((p) => !isCop(p) && p.cage < 0 && !(p.frozen > 0) && dist(p, c) < CAGE_R + 16);
+          if (inside.length && helper) {
+            c.free += dt / 2;
+            if (c.free >= 1) freeCage(c, helper);
+          } else c.free = Math.max(0, c.free - dt);
         }
-        for (let z of mm.zones) {
-          let name = rooms[z.room].name,
-            inside = players.filter((p) => p.alive && !(p.frozen > 0) && roomAt(p) === name),
-            r = inside.filter((p) => p.team === 0).length,
-            b = inside.filter((p) => p.team === 1).length;
-          if (r && !b) z.v = Math.max(-1, z.v - dt / 5);
-          else if (b && !r) z.v = Math.min(1, z.v + dt / 5);
-          let owner = z.v <= -1 ? 0 : z.v >= 1 ? 1 : z.owner;
-          if (owner !== z.owner && (z.v <= -1 || z.v >= 1)) {
-            z.owner = owner;
-            say(`Team ${TEAM_NAME[owner]} hat ${ZONE_INFO[z.room]}`);
+        // Runde vorbei?
+        let rb = robbers(),
+          n = caught();
+        if (mm.wait <= 0 && (n >= rb.length || mm.left <= 0)) {
+          mm.res[mm.cop] = { all: n >= rb.length, t: COP_HALF - Math.max(0, mm.left), n };
+          if (mm.half === 1) {
+            mm.half = 2;
+            mm.cop = 1 - mm.cop;
+            let r = mm.res[1 - mm.cop];
+            say(`Runde 1 vorbei – Team ${TEAM_NAME[1 - mm.cop]}: ${resText(r)}. Rollen getauscht!`);
+            copsReset();
+            if (phase === "play") splash("RUNDE 2", isCop(me) ? "Jetzt fängst DU!" : "Jetzt bist du Räuber – lauf!", TEAM_COL[me.team], 2.2);
+            toAll({ k: "note", text: isCop(me) ? "Runde 2: Team " + TEAM_NAME[mm.cop] + " fängt!" : "Runde 2: Team " + TEAM_NAME[mm.cop] + " fängt!" });
             refresh();
-          }
+          } else mm.over = true;
         }
       }
       function modeWin() {
         if (mm.kind === "horror") return horWin();
-        if (mm.kind === "infect") {
-          let healthy = players.filter((p) => !p.imp && !(p.inc > 0));
-          if (!healthy.length) endRound(true, "Alle wurden infiziert.");
-          else if (mm.left <= 0) endRound(false, `${healthy.length} Gesunde haben überlebt: ${healthy.map((p) => p.name).join(", ")}.`);
-          return;
-        }
-        if (mm.score[0] >= 3 || mm.score[1] >= 3) endRound(mm.score[0] >= 3 ? 0 : 1, `Endstand Rot ${mm.score[0]} : ${mm.score[1]} Blau.`);
-        else if (mm.left <= 0) endRound(mm.score[0] === mm.score[1] ? -1 : mm.score[0] > mm.score[1] ? 0 : 1, `Zeit um – Endstand Rot ${mm.score[0]} : ${mm.score[1]} Blau.`);
+        if (!mm.over) return;
+        let [a, b] = mm.res,
+          score = (r) => (r.all ? 1000 - r.t : r.n),
+          w = score(a) === score(b) ? -1 : score(a) > score(b) ? 0 : 1;
+        endRound(w, `Rot als Gendarm: ${resText(a)} · Blau als Gendarm: ${resText(b)}.`);
       }
       // ----- Bots
       function modeGoal(b) {
         if (mm.kind === "horror") return horGoal(b);
-        if (mm.kind === "infect") {
-          if (b.imp) {
-            let prey = players
-              .filter((p) => !p.imp && !(p.inc > 0) && dist(b, p) < 700)
-              .map((p) => ({ p, crowd: players.filter((o) => o !== p && !o.imp && dist(o, p) < 200).length }))
-              .sort((x, y) => x.crowd - y.crowd || dist(b, x.p) - dist(b, y.p))[0];
-            if (prey && b.cool <= 2 && Math.random() < 0.55 + 0.4 * b.impSkill) return setGoal(b, { x: prey.p.x, y: prey.p.y }, "hunt", prey.p.id);
-            if (Math.random() < 0.3) {
-              b.wait = 1 + Math.random() * 2;
-              return;
-            }
-            return setGoal(b, rc(rnd(rooms)), "wander");
-          }
-          let foe = players.filter((o) => o !== b && (b.sus[o.id] || 0) >= 8).sort((x, y) => dist(b, x) - dist(b, y))[0];
-          if (foe && b.cure) return setGoal(b, { x: foe.x, y: foe.y }, "chase", foe.id);
-          if (foe && dist(b, foe) < 420) return setGoal(b, rooms.map(rc).sort((x, y) => dist(y, foe) - dist(x, foe))[Math.floor(Math.random() * 3)], "flee");
-          if (!b.cure && mm.scrap.length && Math.random() < 0.7) return setGoal(b, rnd([...mm.scrap].sort((x, y) => dist(b, x) - dist(b, y)).slice(0, 3)), "scrap");
-          if (Math.random() < 0.35) {
-            b.wait = 1 + Math.random() * 3;
+        if (b.cage >= 0) {
+          let c = mm.cages[b.cage];
+          b.wait = 1 + Math.random();
+          return setGoal(b, { x: c.x + (Math.random() - 0.5) * 50, y: c.y + (Math.random() - 0.5) * 50 }, "wait");
+        }
+        if (isCop(b)) {
+          if (mm.wait > 0) {
+            b.wait = 0.5;
             return;
           }
-          return setGoal(b, rc(rnd(rooms)), "wander");
+          let seen = players.filter((o) => !isCop(o) && o.cage < 0 && !(o.invisT > time) && (visible(b, o, 300) || b.radarT > time)).sort((x, y) => dist(b, x) - dist(b, y))[0];
+          if (seen) return setGoal(b, { x: seen.x, y: seen.y }, "chase", seen.id);
+          // Käfig bewachen, wenn dort Gefangene sitzen
+          let full = mm.cages.filter((c) => cagePeople(c).length);
+          let guards = (c) => players.filter((o) => isCop(o) && o !== b && dist(o, c) < 200).length;
+          let lonely = full.find((c) => !guards(c));
+          if (lonely && Math.random() < 0.5) return setGoal(b, { x: lonely.x + (Math.random() - 0.5) * 160, y: lonely.y + (Math.random() - 0.5) * 120 }, "guard");
+          if (!b.item && mm.items.length && Math.random() < 0.3) {
+            let q = [...mm.items].filter((q) => q.type !== "key").sort((x, y) => dist(b, x) - dist(b, y))[0];
+            if (q && dist(b, q) < 500) return setGoal(b, q, "scrap");
+          }
+          return setGoal(b, rc(rnd(rooms)), "patrol");
         }
-        // Rot gegen Blau
-        if (b.camp > time && mm.zones.some((z) => z.owner !== b.team && roomAt(b) === rooms[z.room].name)) {
-          b.wait = 1;
+        // Räuber
+        let cop = players.find((o) => isCop(o) && !(o.frozen > 0) && !(o.invisT > time) && dist(o, b) < 320 && visible(b, o, 320));
+        if (cop) {
+          let far = rooms.map(rc).sort((x, y) => dist(y, cop) - dist(x, cop))[Math.floor(Math.random() * 3)];
+          return setGoal(b, far, "flee");
+        }
+        let full = mm.cages.filter((c) => cagePeople(c).some((o) => o.team === b.team)).sort((x, y) => dist(b, x) - dist(b, y))[0];
+        if (full && Math.random() < 0.55 + 0.3 * b.crewSkill) return setGoal(b, { x: full.x, y: full.y }, "rescue");
+        if (!b.item && mm.items.length && Math.random() < 0.5) {
+          let q = [...mm.items].sort((x, y) => dist(b, x) - dist(b, y))[0];
+          if (q && dist(b, q) < 600) return setGoal(b, q, "scrap");
+        }
+        if (Math.random() < 0.3) {
+          b.wait = 1 + Math.random() * 2;
           return;
         }
-        let mine = mm.cores[b.team],
-          theirs = mm.cores[1 - b.team];
-        if (theirs.carrier === b.id) return setGoal(b, rc(rooms[BASE[b.team]]), "run");
-        let thief = mine.carrier >= 0 ? players[mine.carrier] : null;
-        if (thief && (b.role === "def" || dist(b, thief) < 700)) return setGoal(b, { x: thief.x, y: thief.y }, "chase", thief.id);
-        if (!thief && dist(mine, mine.home) > 6 && dist(b, mine) < 900) return setGoal(b, { x: mine.x, y: mine.y }, "fetch");
-        let iced = players.filter((o) => o.team === b.team && o.frozen > 0 && dist(o, b) < 650).sort((x, y) => dist(b, x) - dist(b, y))[0];
-        if (iced && Math.random() < 0.6 + 0.3 * b.crewSkill) return setGoal(b, { x: iced.x, y: iced.y }, "thaw", iced.id);
-        let zone = mm.zones.filter((z) => z.owner !== b.team).sort((x, y) => dist(b, rc(rooms[x.room])) - dist(b, rc(rooms[y.room])))[0];
-        if (zone && Math.random() < (b.role === "def" ? 0.25 : 0.2)) {
-          b.camp = time + 6;
-          return setGoal(b, rc(rooms[zone.room]), "zone");
-        }
-        if (b.role === "def") {
-          let foe = players.find((o) => o.team !== b.team && !(o.frozen > 0) && half(o) === b.team && dist(o, b) < 500);
-          if (foe) return setGoal(b, { x: foe.x, y: foe.y }, "chase", foe.id);
-          let h = mine.home;
-          if (Math.random() < 0.4) {
-            b.wait = 1 + Math.random() * 2;
-            return;
-          }
-          return setGoal(b, { x: h.x + (Math.random() - 0.5) * 200, y: h.y + (Math.random() - 0.5) * 160 }, "guard");
-        }
-        if (theirs.carrier < 0) return setGoal(b, { x: theirs.x, y: theirs.y }, "steal");
-        let mate = players[theirs.carrier];
-        return setGoal(b, { x: mate.x + (Math.random() - 0.5) * 120, y: mate.y + (Math.random() - 0.5) * 120 }, "escort");
+        let far = rooms.map(rc).sort((x, y) => {
+          let cx = players.filter((o) => isCop(o)).reduce((s, o) => s + dist(o, x), 0),
+            cy = players.filter((o) => isCop(o)).reduce((s, o) => s + dist(o, y), 0);
+          return cy - cx;
+        });
+        return setGoal(b, rnd(far.slice(0, 4)), "hide");
       }
       function modeObserve(b) {
         if (mm.kind === "horror") return horObserve(b);
-        if (mm.kind === "infect") {
-          if (b.imp) {
-            let t = b.cool <= 0 && infectTarget(b);
-            if (t) {
-              let eyes = players.filter((w) => w !== t && w !== b && !w.imp && visible(w, b, 150));
-              if (!eyes.length || Math.random() < 0.15 + 0.25 * (1 - b.impSkill)) doAct(b, "infect", t);
+        if (b.cage >= 0 || b.frozen > 0) return false;
+        if (isCop(b)) {
+          if (mm.wait > 0) return false;
+          let t = catchTarget(b);
+          if (t && Math.random() < 0.6 + 0.35 * b.crewSkill) {
+            copCatch(b, t);
+            return true;
+          }
+          let g = b.goal;
+          if (g?.type === "chase") {
+            let o = players[g.id];
+            if (!o || o.cage >= 0 || o.invisT > time || (!visible(b, o, 340) && !(b.radarT > time))) {
+              b.goal = null;
+              b.route = [];
+            } else {
+              if (b.item === "stun" && dist(b, o) < 200 && dist(b, o) > 60 && Math.random() < 0.4) useItem(b);
+              else if (b.item === "speed" && dist(b, o) > 90) useItem(b);
+              if (dist(b, o) > 36 && (!b.route.length || Math.random() < 0.5)) setGoal(b, { x: o.x, y: o.y }, "chase", o.id);
             }
-            if (b.goal?.type === "hunt") {
-              let o = players[b.goal.id];
-              if (!o || o.imp || o.inc > 0) {
-                b.goal = null;
-                b.route = [];
-              } else if (dist(b, o) > 36 && Math.random() < 0.5) setGoal(b, { x: o.x, y: o.y }, "hunt", o.id);
-            }
-            return false;
-          }
-          if (mm.glow > time) for (let o of players) if (o.imp && visible(b, o, 260)) b.sus[o.id] = Math.max(b.sus[o.id] || 0, 9);
-          if (b.cure && b.goal?.type === "chase") {
-            let o = players[b.goal.id];
-            if (o && Math.random() < 0.5) setGoal(b, { x: o.x, y: o.y }, "chase", o.id);
-          }
-          if (b.cure) {
-            let t = cureTarget(b);
-            if (t && (b.sus[t.id] || 0) >= (b.crewSkill < 0.4 ? 3 : 6)) doAct(b, "cure", t);
-          }
-          let foe = players.find((o) => o !== b && (b.sus[o.id] || 0) >= 8 && dist(o, b) < 260 && visible(b, o, 260));
-          if (foe && !b.cure && b.goal?.type !== "flee") {
-            b.route = [];
-            b.goal = null;
-            b.wait = 0;
-          }
+          } else if (b.item === "radar" && Math.random() < 0.1) useItem(b);
           return false;
         }
-        // Rot gegen Blau: einfrieren, Ziele nachführen
-        let t = b.cool <= 0 && freezeTarget(b);
-        if (t && Math.random() < 0.55 + 0.4 * b.crewSkill) doAct(b, "freeze", t);
-        let g = b.goal;
-        if (g && ["chase", "thaw"].includes(g.type)) {
-          let o = players[g.id];
-          if (!o || (g.type === "thaw" && !(o.frozen > 0)) || (g.type === "chase" && (o.frozen > 0 || half(o) !== b.team))) {
+        // Räuber
+        if (b.item === "key" && mm.cages.some((c) => cagePeople(c).some((o) => o.team === b.team)) && Math.random() < 0.3) useItem(b);
+        let cop = players.find((o) => isCop(o) && !(o.frozen > 0) && !(o.invisT > time) && mm.wait <= 0 && dist(o, b) < 230 && visible(b, o, 230));
+        if (cop) {
+          let d = dist(b, cop);
+          if (b.item === "stun" && d < 150) useItem(b);
+          else if ((b.item === "speed" || b.item === "invis") && d < 170) useItem(b);
+          if (b.goal?.type !== "flee" || Math.random() < 0.2) {
+            let away = { x: b.x + (b.x - cop.x) * 3, y: b.y + (b.y - cop.y) * 3 };
+            let q = navcells.map(center).filter((c) => dist(c, cop) > d + 60).sort((x, y) => dist(x, away) - dist(y, away))[0];
+            if (q) setGoal(b, q, "flee");
+          }
+        } else if (b.goal?.type === "rescue") {
+          let c = [...mm.cages].sort((x, y) => dist(b, x) - dist(b, y))[0];
+          if (!cagePeople(c).length) {
             b.goal = null;
             b.route = [];
-          } else if (dist(b, o) > 40 && (!b.route.length || Math.random() < 0.4)) setGoal(b, { x: o.x, y: o.y }, g.type, o.id);
-        }
-        if (g?.type === "steal" && mm.cores[1 - b.team].carrier >= 0) {
-          b.goal = null;
-          b.route = [];
-        }
-        // Angreifer weichen Verteidigern im Feindesgebiet aus
-        if (half(b) !== b.team && !["run"].includes(g?.type)) {
-          let d = players.find((o) => o.team !== b.team && !(o.frozen > 0) && dist(o, b) < 110 && visible(b, o, 110));
-          if (d && Math.random() < 0.25 + 0.5 * b.crewSkill) {
-            let away = { x: b.x + (b.x - d.x) * 2, y: b.y + (b.y - d.y) * 2 };
-            let q = navcells.map(center).sort((x, y) => dist(x, away) - dist(y, away))[0];
-            if (q) setGoal(b, q, "dodge");
+          } else if (dist(b, c) < CAGE_R) {
+            b.route = [];
+            b.wait = 0.6;
           }
-        }
-        if (g?.type === "zone" && b.camp > time && !b.route.length) {
-          b.wait = 0.5;
         }
         return false;
       }
       // ----- Zeichnen
       function drawModeUnder(p) {
         if (!p.alive || mm.kind === "horror") return;
-        if (mm.kind === "teams") {
-          ctx.save();
-          ctx.strokeStyle = TEAM_COL[p.team];
-          ctx.lineWidth = 3;
-          ctx.globalAlpha = 0.9;
-          ctx.beginPath();
-          ctx.ellipse(p.x, p.y + 8, 19, 8, 0, 0, TAU);
-          ctx.stroke();
-          ctx.restore();
-        } else if (mm.kind === "infect" && p.imp && (mm.glow > time || (me.imp && p !== me))) {
-          ctx.save();
-          let a = mm.glow > time ? 0.55 + 0.25 * Math.sin(time * 9) : 0.25;
-          ctx.globalAlpha = a;
-          let g = ctx.createRadialGradient(p.x, p.y - 12, 4, p.x, p.y - 12, 40);
-          g.addColorStop(0, "#5fff7a");
-          g.addColorStop(1, "#5fff7a00");
-          ctx.fillStyle = g;
-          ctx.fillRect(p.x - 42, p.y - 54, 84, 84);
-          ctx.restore();
-        }
+        ctx.save();
+        ctx.strokeStyle = TEAM_COL[p.team];
+        ctx.lineWidth = 3;
+        ctx.globalAlpha = p.safeT > time ? 0.4 + 0.4 * Math.sin(time * 20) : 0.9;
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y + 8, 19, 8, 0, 0, TAU);
+        ctx.stroke();
+        ctx.restore();
+        if (p.fastT > time)
+          for (let k = 0; k < 3; k++) rect(ctx, p.x - (p.dir || 1) * (22 + k * 8), p.y - 20 + k * 9, 10, 2, "#ffe27a");
       }
       function drawModeOver(p) {
         if (mm.kind === "horror") return;
-        if (mm.kind === "teams") {
-          if (p.frozen > 0) {
-            ctx.save();
-            ctx.globalAlpha = 0.55;
-            rr(ctx, p.x - 18, p.y - 36, 36, 50, 6, "#b9f2ff", "#ffffff");
-            ctx.globalAlpha = 1;
-            text(ctx, "❄ " + Math.ceil(p.frozen), p.x, p.y + 26, "#d8f8ff", 11);
-            ctx.restore();
-          }
-        } else if (mm.kind === "infect" && p === me && me.cure) text(ctx, "💉", p.x + 20, p.y - 22, "#fff", 14);
-      }
-      function drawCore(x, y, team, lift = 0) {
-        let pulse = 1 + Math.sin(time * 5) * 0.12;
-        ctx.save();
-        ctx.translate(x, y - lift);
-        ctx.globalAlpha = 0.35;
-        circle(ctx, 0, 0, 26 * pulse, TEAM_COL[team] + "55");
-        ctx.globalAlpha = 1;
-        ctx.rotate(time * 1.5);
-        ctx.fillStyle = TEAM_COL[team];
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(0, -14);
-        ctx.lineTo(11, 0);
-        ctx.lineTo(0, 14);
-        ctx.lineTo(-11, 0);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
-        ctx.restore();
-      }
-      function drawTeamsWorld() {
-        // Basen + eroberbare Räume einfärben
-        for (let t = 0; t < 2; t++) {
-          let r = rooms[BASE[t]];
-          ctx.fillStyle = TEAM_COL[t] + "1c";
-          ctx.fillRect(r.x * T, r.y * T, r.w * T, r.h * T);
+        if (isCop(p)) text(ctx, "★", p.x, p.y - 44, "#ffd36b", 14);
+        if (p.frozen > 0) {
+          ctx.save();
+          ctx.globalAlpha = 0.55;
+          rr(ctx, p.x - 18, p.y - 36, 36, 50, 6, "#b9f2ff", "#ffffff");
+          ctx.restore();
         }
-        for (let z of mm.zones) {
-          let r = rooms[z.room];
-          if (z.owner >= 0) {
-            ctx.fillStyle = TEAM_COL[z.owner] + "22";
-            ctx.fillRect(r.x * T, r.y * T, r.w * T, r.h * T);
+      }
+      function drawModeWorld() {
+        cageClamp(me);
+        for (let c of mm.cages) {
+          let n = cagePeople(c).length;
+          ctx.save();
+          ctx.globalAlpha = 0.25;
+          circle(ctx, c.x, c.y, CAGE_R, n ? "#ff4f5a44" : "#ffffff18");
+          ctx.globalAlpha = 0.9;
+          ctx.strokeStyle = "#c9d2d8";
+          ctx.lineWidth = 3;
+          for (let k = 0; k < 16; k++) {
+            let a = (k / 16) * TAU;
+            ctx.beginPath();
+            ctx.moveTo(c.x + Math.cos(a) * CAGE_R, c.y + Math.sin(a) * CAGE_R * 0.8 - 30);
+            ctx.lineTo(c.x + Math.cos(a) * CAGE_R, c.y + Math.sin(a) * CAGE_R * 0.8 + 6);
+            ctx.stroke();
           }
-          let cx = r.x * T + (r.w * T) / 2,
-            cy = r.y * T + 26;
-          rect(ctx, cx - 60, cy, 120, 8, "#0b1520");
-          let w = Math.abs(z.v) * 60;
-          rect(ctx, z.v < 0 ? cx - w : cx, cy, w, 8, z.v < 0 ? TEAM_COL[0] : TEAM_COL[1]);
-          rect(ctx, cx - 1, cy - 2, 2, 12, "#fff");
+          ctx.beginPath();
+          ctx.ellipse(c.x, c.y - 30, CAGE_R, CAGE_R * 0.8, 0, 0, TAU);
+          ctx.stroke();
+          if (c.free > 0) {
+            ctx.strokeStyle = "#7dff9a";
+            ctx.lineWidth = 6;
+            ctx.beginPath();
+            ctx.arc(c.x, c.y - 30, CAGE_R + 10, -Math.PI / 2, -Math.PI / 2 + c.free * TAU);
+            ctx.stroke();
+          }
+          ctx.restore();
+          text(ctx, "KÄFIG" + (n ? " · " + n : ""), c.x, c.y + CAGE_R * 0.8 + 22, n ? "#ff8b85" : "#cfe", 12);
         }
-        // Mittellinie
-        ctx.save();
-        ctx.setLineDash([14, 12]);
-        ctx.strokeStyle = "#ffffff30";
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(MID, 0);
-        ctx.lineTo(MID, H);
-        ctx.stroke();
-        ctx.restore();
-        for (let c of mm.cores) {
-          if (c.carrier < 0 && dist(c, c.home) > 6) {
-            ctx.save();
-            ctx.globalAlpha = 0.5;
-            circle(ctx, c.home.x, c.home.y, 18, "#00000000", TEAM_COL[c.team]);
-            ctx.restore();
-          }
-          drawCore(c.x, c.y, c.team);
+        for (let q of mm.items) {
+          if (!(dist(me, q) < 360)) continue;
+          let b = Math.sin(time * 4 + q.x) * 3;
+          ctx.save();
+          ctx.globalAlpha = 0.5;
+          circle(ctx, q.x, q.y - 8 + b, 15, "#ffe49b55", "#ffe49b");
+          ctx.restore();
+          text(ctx, ITEMS[q.type].ico, q.x, q.y - 2 + b, "#fff", 16);
+        }
+      }
+      function modeOverlay(ox, oy) {
+        if (mm.kind !== "teams") return;
+        // Radar: alle Gegner kurz sichtbar
+        if (me.radarT > time)
+          for (let o of players)
+            if (o.team !== me.team && o.cage < 0) {
+              let X = (o.x - ox) * scale,
+                Y = (o.y - 20 - oy) * scale;
+              if (X < 0 || Y < 0 || X > cw || Y > ch) edgeArrow(o.x, o.y, ox, oy, TEAM_COL[o.team], "📡");
+              else circle(ctx, X, Y, 9 * scale, TEAM_COL[o.team], "#fff");
+            }
+        if (mm.wait > 0) {
+          ctx.save();
+          ctx.font = `900 ${Math.round(46 * Math.max(1, scale * 0.8))}px system-ui`;
+          ctx.textAlign = "center";
+          ctx.fillStyle = isCop(me) ? "#ffd36b" : "#ff8b85";
+          ctx.strokeStyle = "#07111d";
+          ctx.lineWidth = 6;
+          let t = Math.ceil(mm.wait) + "";
+          ctx.strokeText(t, cw / 2, ch * 0.44);
+          ctx.fillText(t, cw / 2, ch * 0.44);
+          ctx.restore();
         }
       }
       function teamArrows(ox, oy) {
-        if (mm.cores.length < 2) return;
-        let theirs = mm.cores[1 - me.team],
-          mine = mm.cores[me.team];
-        if (theirs.carrier === me.id) {
-          let h = rc(rooms[BASE[me.team]]);
-          edgeArrow(h.x, h.y, ox, oy, TEAM_COL[me.team], "⌂");
-        } else edgeArrow(theirs.x, theirs.y, ox, oy, "#ffe49b", "◆");
-        if (mine.carrier >= 0 || dist(mine, mine.home) > 6) edgeArrow(mine.x, mine.y, ox, oy, TEAM_COL[me.team], "!");
-        for (let o of players) if (o.team === me.team && o.frozen > 0 && o !== me) edgeArrow(o.x, o.y, ox, oy, "#9fe8ff", "❄");
-      }
-      function spyMarks(ox, oy, range) {
-        for (let o of players)
-          if (o.team !== me.team && o.alive && !visible(me, o, range)) {
-            let X = (o.x - ox) * scale,
-              Y = (o.y - 20 - oy) * scale;
-            if (X < 0 || Y < 0 || X > cw || Y > ch) continue;
-            ctx.save();
-            ctx.globalAlpha = 0.75;
-            circle(ctx, X, Y, 8 * scale, TEAM_COL[o.team], "#fff");
-            ctx.restore();
-          }
+        if (!mm.cages) return;
+        if (!isCop(me) && me.cage < 0) for (let c of mm.cages) if (cagePeople(c).some((o) => o.team === me.team)) edgeArrow(c.x, c.y, ox, oy, "#7dff9a", "🔓");
+        if (isCop(me)) for (let c of mm.cages) if (cagePeople(c).length) edgeArrow(c.x, c.y, ox, oy, "#ffd36b", "★");
+        if (!me.item && me.cage < 0) {
+          let q = [...mm.items].filter((q) => !(q.type === "key" && isCop(me))).sort((a, b) => dist(me, a) - dist(me, b))[0];
+          if (q) edgeArrow(q.x, q.y, ox, oy, "#ffe49b", ITEMS[q.type].ico);
+        }
       }
       // ----- Online
       function modeSnap() {
         if (mm.kind === "horror") return horSnap();
-        if (mm.kind === "infect")
-          return {
-            l: Math.ceil(mm.left),
-            s: mm.scrap.map((q) => [Math.round(q.x), Math.round(q.y)]),
-            f: players.map((p) => (p.imp ? 1 : 0)),
-            c: players.map((p) => (p.cure ? 1 : 0)),
-            gl: Math.max(0, Math.round((mm.glow - time) * 10) / 10),
-            ob: mm.outbreak ? 1 : 0,
-          };
         return {
           l: Math.ceil(mm.left),
-          sc: mm.score,
-          co: mm.cores.map((c) => [Math.round(c.x), Math.round(c.y), c.carrier, Math.round(c.home.x), Math.round(c.home.y)]),
-          z: mm.zones.map((z) => [Math.round(z.v * 100), z.owner]),
-          fr: players.map((p) => (p.frozen > 0 ? Math.ceil(p.frozen) : 0)),
+          h: mm.half,
+          cp: mm.cop,
+          w: Math.max(0, Math.round(mm.wait * 10) / 10),
+          it: mm.items.map((q) => [Math.round(q.x), Math.round(q.y), ITEM_KEYS.indexOf(q.type)]),
+          cf: mm.cages.map((c) => Math.round(c.free * 100)),
+          rs: mm.res,
+          pl: players.map((p) => [
+            p.cage ?? -1,
+            p.item ? ITEM_KEYS.indexOf(p.item) : -1,
+            Math.round((p.frozen || 0) * 10),
+            Math.max(0, Math.round((p.fastT - time) * 10)),
+            Math.max(0, Math.round((p.invisT - time) * 10)),
+            Math.max(0, Math.round((p.safeT - time) * 10)),
+            Math.max(0, Math.round((p.radarT - time) * 10)),
+          ]),
         };
       }
       function guestModeSnap(d) {
         mm.left = d.l;
         if (mm.kind === "horror") return horGuestSnap(d);
-        if (mm.kind === "infect") {
-          mm.scrap = d.s.map(([x, y]) => ({ x, y, r: (x * 7 + y * 3) % 6 }));
-          d.f.forEach((f, i) => {
-            let p = players[i];
-            if (!p) return;
-            if (p === me) {
-              if (!!f !== me.imp) net.dirty = true;
-              me.imp = !!f;
-              if (!!d.c[i] !== !!me.cure) net.dirty = true;
-              me.cure = !!d.c[i];
-            } else p.imp = !!f;
-          });
-          mm.glow = time + d.gl;
-          if (d.ob && !mm.outbreak) {
-            mm.outbreak = true;
-            net.dirty = true;
-          }
-          return;
-        }
-        if (d.sc[0] !== mm.score[0] || d.sc[1] !== mm.score[1]) net.dirty = true;
-        mm.score = d.sc;
-        mm.cores = d.co.map(([x, y, carrier, hx, hy], t) => ({ team: t, x, y, carrier, home: { x: hx, y: hy } }));
-        mm.zones = d.z.map(([v, owner], k) => {
-          if ((mm.zones[k]?.owner ?? -1) !== owner) net.dirty = true;
-          return { room: ZONES[k], v: v / 100, owner };
+        if (mm.half !== d.h || mm.cop !== d.cp) net.dirty = true;
+        mm.half = d.h;
+        mm.cop = d.cp;
+        mm.wait = d.w;
+        mm.items = d.it.map(([x, y, k]) => ({ x, y, type: ITEM_KEYS[k] }));
+        if (!mm.cages) mm.cages = copsCages();
+        mm.cages.forEach((c, i) => (c.free = (d.cf[i] || 0) / 100));
+        if (JSON.stringify(mm.res) !== JSON.stringify(d.rs)) net.dirty = true;
+        mm.res = d.rs;
+        let n = caught();
+        d.pl.forEach(([cage, item, fr, fa, inv, sf, rd], i) => {
+          let p = players[i];
+          if (!p) return;
+          let it = item >= 0 ? ITEM_KEYS[item] : null;
+          if (p === me && (me.cage !== cage || me.item !== it)) net.dirty = true;
+          p.cage = cage;
+          p.item = it;
+          p.frozen = fr / 10;
+          p.fastT = fa ? time + fa / 10 : 0;
+          p.invisT = inv ? time + inv / 10 : 0;
+          p.safeT = sf ? time + sf / 10 : 0;
+          p.radarT = rd ? time + rd / 10 : 0;
         });
-        d.fr.forEach((f, i) => {
-          if (players[i]) players[i].frozen = f;
-        });
+        if (caught() !== n) net.dirty = true;
       }
       // ===================== HORROR: Schiff reparieren, leise bleiben =====================
       const HOR_CARRY = 2,
@@ -5643,17 +5557,18 @@
         if (showTasks) for (let j of jobs) if (!j.done) marker(ctx, j, "#ffe49b", "");
         for (let q of sabPoints()) marker(ctx, q, "#ff8b85", "!");
         if (me.emerg > 0 && me.alive) marker(ctx, emergencyPoint, emergencyCool > 0 || sabotage ? "#6f8f8b" : "#b8e3dc", "");
-        let dark = (sabotage?.type === "light" && !me.imp) || (mm?.kind === "teams" && zoneOwner(4) === 1 - me.team) || mm?.kind === "horror",
+        let dark = (sabotage?.type === "light" && !me.imp) || mm?.kind === "horror",
           range = mm?.kind === "horror" ? horRange() : dark ? 125 : 310;
         for (let body of bodies) if ((!body.reported || mm) && (visible(me, body, range) || !me.alive)) drawBody(ctx, body);
         if (mm) {
           for (let q of mm.scrap) if (dist(me, q) < range + 40) drawScrap(ctx, q);
-          if (mm.kind === "teams") drawTeamsWorld();
+          if (mm.kind === "teams") drawModeWorld();
           if (mm.kind === "horror") drawHorrorWorld();
           for (let q of mm.guns) if (visible(me, q, range) || !me.alive) drawGun(ctx, q.x, q.y + 6, 1.3, true);
         }
         for (let p of [...players].sort((a, b) => a.y - b.y)) {
           if (mm?.kind === "horror" && me.monster && me.alive && p !== me && p.alive && horStill(p) && dist(me, p) > 45) continue;
+          if (mm?.kind === "teams" && p.team !== me.team && p.invisT > time) continue;
           if (p === me || (p.alive && (visible(me, p, range) || !me.alive)) || (!me.alive && !p.alive)) {
             if (mm && mm.kind !== "murder") drawModeUnder(p);
             if (p.monster) {
@@ -5701,11 +5616,7 @@
           ctx.fillStyle = light;
           ctx.fillRect(0, 0, cw, ch);
         }
-        if (mm?.kind === "infect" && me.imp) {
-          ctx.fillStyle = "rgba(60,220,90,0.07)";
-          ctx.fillRect(0, 0, cw, ch);
-        }
-        if (mm?.kind === "teams" && zoneOwner(6) === me.team) spyMarks(ox, oy, range);
+        if (mm?.kind === "teams") modeOverlay(ox, oy);
         if (mm?.kind === "horror") horOverlay(ox, oy);
         if (sabotage) {
           let strong = sabotage.type === "reactor";
@@ -5802,6 +5713,7 @@
       }
       function ventMenu() {
         if (mm?.kind === "horror" && !me.monster) return throwScrap();
+        if (mm?.kind === "teams") return useItemBtn();
         let v = nearbyVent();
         if (phase !== "play" || !me.imp || !me.alive || !v) return;
         phase = "pause";
@@ -7664,7 +7576,7 @@
         modal(
           `<div class="eyebrow">ONLINE-RAUM</div><h2>Raum-Code: <span style="letter-spacing:6px;color:#76e9de">${html(net.code)}</span></h2><p class="muted">Freunde tippen im Hauptmenü auf „Mit Freunden online“ und geben diesen Code ein.</p><div id="olist" class="taskarea" style="display:flex;flex-wrap:wrap;gap:6px 14px"></div>${
             host
-              ? `<div class="grid"><label class="field">Modus<select id="lmode"><option value="classic">Klassisch · Impostor</option><option value="murder">Mörder · Detektiv</option><option value="teams">Rot gegen Blau</option><option value="horror">Horror · Monster</option></select></label><label class="field" id="lmonwrap" hidden>Monster<select id="lmonster"><option value="bot">Bot</option><option value="player">Zufälliger Spieler</option></select></label><label class="field">Spieler gesamt<select id="lsize">${[4, 5, 6, 7, 8, 9, 10].map((n) => `<option value="${n}">${n} Spieler</option>`).join("")}</select></label><label class="field">Impostors<select id="lcount"><option value="1">1</option><option value="2">2</option></select></label><label class="field">Aufgaben<select id="ltasks"><option value="3">3 · Kurz</option><option value="5">5 · Normal</option><option value="8">8 · Lang</option></select></label><label class="field">Bots<select id="llevel"><option value="0">Leicht</option><option value="1">Normal</option><option value="2">Schwer</option></select></label><label class="field">Besprechungszeit<select id="ltalk"><option value="45">45 Sekunden</option><option value="60">60 Sekunden</option><option value="90">90 Sekunden</option></select></label></div><label class="toggle"><input id="lshape" type="checkbox" ${cfg.shape ? "checked" : ""}> Gestaltwandler erlauben</label><p id="lmodehint" class="muted" hidden style="margin:6px 0 0"></p>`
+              ? `<div class="grid"><label class="field">Modus<select id="lmode"><option value="classic">Klassisch · Impostor</option><option value="murder">Mörder · Detektiv</option><option value="teams">Räuber &amp; Gendarm</option><option value="horror">Horror · Monster</option></select></label><label class="field" id="lmonwrap" hidden>Monster<select id="lmonster"><option value="bot">Bot</option><option value="player">Zufälliger Spieler</option></select></label><label class="field">Spieler gesamt<select id="lsize">${[4, 5, 6, 7, 8, 9, 10].map((n) => `<option value="${n}">${n} Spieler</option>`).join("")}</select></label><label class="field">Impostors<select id="lcount"><option value="1">1</option><option value="2">2</option></select></label><label class="field">Aufgaben<select id="ltasks"><option value="3">3 · Kurz</option><option value="5">5 · Normal</option><option value="8">8 · Lang</option></select></label><label class="field">Bots<select id="llevel"><option value="0">Leicht</option><option value="1">Normal</option><option value="2">Schwer</option></select></label><label class="field">Besprechungszeit<select id="ltalk"><option value="45">45 Sekunden</option><option value="60">60 Sekunden</option><option value="90">90 Sekunden</option></select></label></div><label class="toggle"><input id="lshape" type="checkbox" ${cfg.shape ? "checked" : ""}> Gestaltwandler erlauben</label><p id="lmodehint" class="muted" hidden style="margin:6px 0 0"></p>`
               : `<p class="muted">Warte, bis der Host die Runde startet …</p>`
           }<div class="endrow"><button id="oleave">Raum verlassen</button><button id="oinvite">Einladen 🔗</button>${host ? '<button class="primary" id="ostart">STARTEN ▶</button>' : ""}</div>`,
         );
@@ -7775,7 +7687,7 @@
             refresh();
             checkWin();
           }
-        } else if (["infect", "cure", "freeze", "eat", "mshoot", "rep", "throw"].includes(d.k)) {
+        } else if (["catch", "item", "eat", "mshoot", "rep", "throw"].includes(d.k)) {
           if (mm && mm.kind !== "murder") modeInput(p, d);
         } else if (d.k === "gun") {
           if (mm?.kind === "murder" && p.gun && p.alive) setGunOut(p, !!d.on);
@@ -7885,8 +7797,13 @@
         if (d.mm) {
           mm = { kind: d.kind || "murder", left: 999, scrap: [], guns: [], tr: [], score: [0, 0], cores: [], zones: [], glow: 0 };
           me.det = me.gun = !!d.det;
-          if (d.teams) players.forEach((p, i) => (p.team = d.teams[i]));
-          if (mm.kind === "infect" && me.imp) me.p0 = true;
+          if (d.teams) {
+            players.forEach((p, i) => {
+              p.team = d.teams[i];
+              p.cage = -1;
+            });
+            Object.assign(mm, { half: 1, cop: 0, wait: 10, items: [], cages: copsCages(), res: [null, null] });
+          }
           if (mm.kind === "horror") {
             mm.mon = d.mon;
             mm.sys = horSystems();
@@ -8015,6 +7932,11 @@
         if (!net.inGame || !me) return;
         if (d.k === "me") {
           if (d.cool !== undefined) me.cool = d.cool;
+          if (d.x !== undefined) {
+            me.x = d.x;
+            me.y = d.y;
+            me.route = [];
+          }
           if (d.emerg !== undefined) me.emerg = d.emerg;
         } else if (d.k === "dead") {
           me.alive = false;
