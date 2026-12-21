@@ -1154,6 +1154,25 @@
       .maphead small {
         flex: 1;
       }
+      #tasklist .tgtcard {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 4px 0;
+        padding: 4px 6px;
+        border: 1px solid #ff8b8566;
+        border-radius: 6px;
+        background: #2a0f1499;
+      }
+      #tasklist .tgtcard span {
+        line-height: 1.2;
+      }
+      #tasklist .hints {
+        margin-top: 4px;
+        font-size: 11px;
+        line-height: 1.35;
+        color: #ffe49b;
+      }
       .camgrid {
         display: grid;
         grid-template-columns: 1fr 1fr;
@@ -2078,7 +2097,7 @@
         };
       }
       const MODE_HINT = {
-        murder: "Mörder-Modus: 1 Mörder, 1 Detektiv mit versteckter Waffe. Sammle 10 Schrottteile für eine eigene Waffe. Zum Schießen erst „Ziehen“ – dann sehen alle die Waffe. Wer einen Unschuldigen erschießt, stirbt selbst. Überlebt die Zeit oder erschießt den Mörder!",
+        murder: "Mörder-Modus: Der Mörder bekommt Zielkarten (nur das Aussehen) und muss 2–4 Ziele erledigen. Der Detektiv (versteckte Waffe) bekommt vom Informanten Hinweise auf das Ziel und muss es beschützen. 10 Schrott = eigene Waffe, alle 4 Schrott ein Hinweis. Falsches Opfer = Mörder leuchtet 5 s rot. Wer einen Unschuldigen erschießt, stirbt selbst.",
         infect: "Infektion: Patient Null ist heimlich infiziert und steckt andere durch Berührung an – niemand sieht, wer infiziert ist. Sammle 4 Schrottteile für eine Heilspritze. Zur Halbzeit kommt der AUSBRUCH: Infizierte leuchten grün. Ist bei Zeitablauf noch jemand gesund, gewinnen die Gesunden.",
         horror: "Horror: Ein Monster ist an Bord und hört jedes Geräusch. Repariert gemeinsam 8 kaputte Systeme im ganzen Schiff, bevor die Zeit abläuft (zu zweit doppelt so schnell). Schleichen = leise, Stillstehen = unsichtbar für das Monster. Wirf Schrott, um es wegzulocken. Nur der Wachmann hat einen Betäuber.",
         teams: "Räuber & Gendarm: Zwei Teams, zwei Runden. Die Gendarmen zählen 10 Sekunden und fangen dann die Räuber (Fangen-Knopf). Gefangene landen im Käfig (Sicherheit oder Lager) – Räuber befreien sie, wenn sie 2 Sekunden am Käfig stehen. Items: Turbo, Unsichtbar, Stun-Gun, Radar, Dietrich. Danach Rollen tauschen – wer schneller alle fängt, gewinnt.",
@@ -2111,7 +2130,7 @@
       if (cfg.mode === "infect") cfg.mode = "classic";
       const MODES = [
         { k: "classic", ico: "🕵", name: "Klassisch", d: "Impostor gegen Crew. Aufgaben, Leichen melden, Besprechungen." },
-        { k: "murder", ico: "🔪", name: "Mörder", d: "1 Mörder, 1 Detektiv mit Waffe. 10 Schrottteile = eigene Waffe." },
+        { k: "murder", ico: "🔪", name: "Mörder", d: "Mörder mit Zielkarten, Detektiv mit Informant. Rätseln, beschützen, schießen." },
         { k: "teams", ico: "🚔", name: "Räuber & Gendarm", d: "Fangen und befreien, Items nutzen. 2 Runden, Rollen tauschen." },
         { k: "horror", ico: "👁", name: "Horror", d: "Ein Monster hört jedes Geräusch. Schleichen, stillstehen, Schiff reparieren." },
       ];
@@ -2994,11 +3013,16 @@
         if (kind === "horror") horStart(N, humans);
         else if (kind === "infect" || kind === "teams") modeStart(kind, N);
         else if (murder) {
-          mm = { kind: "murder", left: 60 + 18 * N, scrap: [], guns: [], tr: [] };
+          mm = { kind: "murder", left: 90 + 20 * N, scrap: [], guns: [], tr: [] };
           let det = rnd(players.filter((p) => !p.imp && !(p === me && cfg.role === "imp")));
           det.det = det.gun = true;
-          for (let k = 0; k < 8; k++) spawnScrap();
+          for (let k = 0; k < 5; k++) spawnScrap();
           players.forEach((p) => (p.cool = 12 + Math.random() * 6));
+          mm.need = tgtNeed(N);
+          mm.done = 0;
+          mm.reveal = 0;
+          mm.det = det.id;
+          newTarget();
         }
         if (online) {
           net.byOid = {};
@@ -3024,6 +3048,9 @@
               det: p.det ? 1 : 0,
               teams: mm?.kind === "teams" ? players.map((o) => o.team) : undefined,
               mon: mm?.kind === "horror" ? mm.mon : undefined,
+              tg: mm?.kind === "murder" && p.imp ? mm.target : undefined,
+              dt: mm?.kind === "murder" && p.imp ? mm.det : undefined,
+              nd: mm?.kind === "murder" ? mm.need : undefined,
             });
           });
         }
@@ -3045,10 +3072,10 @@
             : mm
             ? `<div class="rolecard"><div class="eyebrow">MÖRDER-MODUS / DEINE GEHEIME ROLLE</div><h2 class="${me.imp ? "redtext" : "green"}">${me.imp ? "MÖRDER" : me.det ? "DETEKTIV" : "UNSCHULDIG"}</h2><p>${
                 me.imp
-                  ? "Erwische alle, bevor die Zeit abläuft. Pass auf: Wer eine Waffe hat, kann dich erschießen!"
+                  ? `Du bekommst Zielkarten – nur das Aussehen, ohne Namen. Erledige ${mm.need || 3} Ziele, bevor die Zeit abläuft. Ein falsches Opfer lässt dich 5 Sekunden rot leuchten. Du weißt, wer der Detektiv ist (🔎).`
                   : me.det
-                    ? "Du hast die Waffe. Finde den Mörder und erschieß ihn – triffst du einen Unschuldigen, stirbst du selbst."
-                    : `Überlebe! Sammle ${SCRAP_NEED} Schrottteile auf der Karte, dann bekommst du eine Waffe.`
+                    ? "Du hast die versteckte Waffe. Ein Informant verrät dir alle 20 Sekunden etwas über das nächste Opfer des Mörders – beschütze es und erschieß den Mörder! Triffst du einen Unschuldigen, stirbst du selbst."
+                    : `Überlebe! ${SCRAP_NEED} Schrottteile = eine Waffe, alle 4 Teile ein Hinweis auf das nächste Opfer des Mörders.`
               }</p><button id="begin" class="primary">RUNDE BEGINNEN</button></div>`
             : `<div class="rolecard"><div class="eyebrow">DEINE GEHEIME ROLLE</div><h2 class="${me.imp ? "redtext" : "green"}">${me.imp ? "IMPOSTOR" : "CREW"}</h2><p>${me.imp ? "Täusche die Crew und nutze deine Rollenfähigkeiten." : "Erledige deine Aufgaben. Finde heraus, wem du trauen kannst."}</p>${
             me.imp
@@ -3073,7 +3100,7 @@
                 ? isCop(me) ? "Zähl bis 10 – dann fang die Räuber!" : "Lauf und versteck dich!"
                 : mm
               ? me.imp
-                ? "Erwische alle – aber lass dich nicht erschießen!"
+                ? "Erledige deine Ziele – aber lass dich nicht erschießen!"
                 : me.gun
                   ? "Du hast die Waffe. Schieß nur, wenn du sicher bist!"
                   : "Sammle Schrott (gelbe Pfeile) für eine Waffe"
@@ -3102,10 +3129,10 @@
           $("bar").style.width = me.gun ? "100%" : (me.scrap / SCRAP_NEED) * 100 + "%";
           $("progresstext").textContent = me.imp ? "Mörder" : me.gun ? "🔫 Waffe bereit" : `Schrott ${me.scrap} / ${SCRAP_NEED}`;
           $("tasklist").innerHTML = me.imp
-            ? `<b>Mörder</b><br>● Töten · Schächte${shapeOn() ? " · Gestalt" : ""}<br>● Schrott sammeln tarnt dich (−2 s Abklingzeit)<br>● Waffenträger: ${players.filter((p) => p.alive && p.gun).length}<br>● Vorsicht vor Zeugen!`
-            : `<b>${me.det ? "Detektiv" : "Unschuldig"}</b><br>${me.gun ? (me.gunOut ? "● 🔫 Waffe GEZOGEN – alle sehen sie!" : "● 🔫 Waffe versteckt – erst „Ziehen“, dann schießen") : `● Schrott sammeln: ${me.scrap}/${SCRAP_NEED}`}<br>● Falscher Schuss = du stirbst auch<br>● Überlebe, bis die Zeit abläuft`;
+            ? `<b>Mörder · Ziele ${mm.done || 0}/${mm.need || "?"}</b><div class="tgtcard">${players[mm.target] ? tgtCard(players[mm.target].color) + "<span>🎯 Dein Ziel<br><small>nur das Aussehen</small></span>" : "<span>kein Ziel</span>"}</div>● Falsches Opfer = 5 s rot sichtbar<br>● 🔎 Detektiv: ${players.find((p) => p.det) ? `<span class="dot" style="background:${players.find((p) => p.det).color}"></span> ${html(players.find((p) => p.det).name)}${players.find((p) => p.det).alive ? "" : " ✝"}` : "?"}<br>● Schrott tarnt dich (−2 s Abklingzeit)`
+            : `<b>${me.det ? "Detektiv" : "Unschuldig"} · Ziele ${mm.done || 0}/${mm.need || "?"}</b><br>${me.gun ? (me.gunOut ? "● 🔫 Waffe GEZOGEN – alle sehen sie!" : "● 🔫 Waffe versteckt – erst „Ziehen“") : `● Schrott: ${me.scrap}/${SCRAP_NEED} · alle 4 = Hinweis`}${me.det ? "<br>● Informant meldet sich alle 20 s" : ""}<br>● Beschütze das Ziel des Mörders!${(me.hints || []).length ? `<div class="hints">${me.hints.map((h) => "🕵 " + html(h)).join("<br>")}</div>` : ""}`;
           for (let id of ["ability", "vent", "shape"])
-            $(id).hidden = !me.alive || (id === "ability" ? !me.imp && !me.gun : id === "shape" ? (me.imp ? !shapeOn() : !me.gun) : !me.imp);
+            $(id).hidden = !me.alive || (id === "ability" ? !me.imp && !me.gun : id === "shape" ? (me.imp ? !shapeOn() : !me.gun) : true);
           $("shape").querySelector("strong").textContent = me.imp ? "◈" : "🔫";
           $("sabotage").hidden = $("report").hidden = $("use").hidden = true;
           return;
@@ -3218,6 +3245,11 @@
             setGoal(b, far, "flee");
             return;
           }
+          let tg = players[mm.target];
+          if (tg && tg.alive && tg !== b && (b.hintI || 0) >= (b.det ? 2 : 3) && Math.random() < (b.det ? 0.7 : 0.4)) {
+            setGoal(b, { x: tg.x + (Math.random() - 0.5) * 120, y: tg.y + (Math.random() - 0.5) * 90 }, "guard");
+            return;
+          }
           let loose = mm.guns.sort((x, y) => dist(b, x) - dist(b, y))[0];
           if (!b.gun && loose && visible(b, loose, 320)) {
             setGoal(b, loose, "scrap");
@@ -3248,11 +3280,11 @@
         if (b.imp && b.alive && b.cool <= 0) {
           // Opfer: möglichst allein stehende Crewmitglieder
           let possible = players
-            .filter((p) => p.alive && !p.imp && dist(b, p) < 650)
+            .filter((p) => p.alive && !p.imp && (mm?.kind === "murder" ? p.id === mm.target : dist(b, p) < 650))
             .map((p) => ({ p, crowd: players.filter((o) => o !== p && o.alive && !o.imp && dist(o, p) < 220).length }))
             .sort((x, y) => x.crowd - y.crowd || dist(b, x.p) - dist(b, y.p));
           let target = possible[0];
-          if (target && Math.random() < (target.crowd ? 0.5 - 0.4 * b.impSkill : 0.55 + 0.4 * b.impSkill)) {
+          if (target && Math.random() < (mm?.kind === "murder" ? 0.5 + 0.4 * b.impSkill : target.crowd ? 0.5 - 0.4 * b.impSkill : 0.55 + 0.4 * b.impSkill)) {
             setGoal(b, { x: target.p.x, y: target.p.y }, "hunt", target.p.id);
             return;
           }
@@ -3400,6 +3432,7 @@
         bodies.push(body);
         flash = { x: target.x, y: target.y, t: time, color: "#ff5d6c" };
         if (mm) dropGun(target);
+        if (mm) murderKill(actor, target);
         if (mm)
           for (let w of players) {
             if (w.alive && !w.imp && w !== target && w !== me && !w.remote && visible(w, target, 165 * LV().see) && visible(w, actor, 165 * LV().see)) {
@@ -3439,7 +3472,7 @@
         actor.cool = mm ? (actor === me || actor.remote ? 12 : [17, 13, 10][cfg.level] || 13) : actor === me || actor.remote ? 25 : [32, 25, 21][cfg.level] || 25;
         if (actor.remote) toOne(actor, { k: "me", cool: actor.cool });
         // Impostor-Bots verschwinden nach dem Töten gern in einem Schacht
-        if (isBot(actor) && Math.random() < 0.15 + 0.7 * actor.impSkill) {
+        if (isBot(actor) && mm?.kind !== "murder" && Math.random() < 0.15 + 0.7 * actor.impSkill) {
           let v = vents.filter((x) => dist(x, actor) < 230).sort((x, y) => dist(actor, x) - dist(actor, y))[0];
           if (v) {
             actor.ventPlan = v;
@@ -3542,11 +3575,12 @@
               b.pending = undefined;
             }
           } else if (b.cool <= 0) {
-            let target = players.filter((p) => p.alive && !p.imp && near(b, p, 38)).sort((a, c) => dist(b, a) - dist(b, c))[0];
+            let target = players.filter((p) => p.alive && !p.imp && near(b, p, 38) && (mm?.kind !== "murder" || p.id === mm.target)).sort((a, c) => dist(b, a) - dist(b, c))[0];
             if (target) {
               let witnesses = players.filter((p) => p.alive && !p.imp && p !== target && visible(p, target, 130 + 90 * b.impSkill));
+              if (mm && witnesses.some((w) => w.det) && Math.random() < 0.5 + 0.4 * b.impSkill) witnesses.push(null, null);
               if (mm && witnesses.some((w) => w.gunOut) && Math.random() < 0.6 + 0.4 * b.impSkill) witnesses.push(null, null);
-              if (!witnesses.length || Math.random() < LV().witnessKill * (2 - 1.8 * b.impSkill)) {
+              if (!witnesses.length || Math.random() < (mm?.kind === "murder" ? (witnesses.some((w) => !w) ? 0.06 : 0.25) : LV().witnessKill * (2 - 1.8 * b.impSkill))) {
                 eliminate(target, b);
                 return;
               }
@@ -3658,6 +3692,7 @@
           let killer = players.find((p) => p.imp);
           if (!killer.alive) endRound(false, mm.why || "Der Mörder wurde erschossen.");
           else if (!players.some((p) => p.alive && !p.imp)) endRound(true, "Der Mörder hat alle erwischt.");
+          else if (mm.done >= mm.need) endRound(true, `Der Mörder hat alle ${mm.need} Ziele erledigt.`);
           else if (mm.left <= 0) endRound(false, "Die Zeit ist um – die Unschuldigen haben überlebt.");
           return;
         }
@@ -3829,7 +3864,7 @@
         );
         if (mm?.kind === "horror") {
         } else if (mm?.kind === "teams") {
-        } else if (mm && !me.imp) enable("ability", !!(me.gun && (!me.gunOut || gunTarget(me))), me.gunOut ? "Schießen" : "Ziehen");
+        } else if (mm && !me.imp) enable("ability", !!(me.gun && me.gunOut && gunTarget(me)), "Schießen");
         else enable("ability", !!nearbyTarget() && me.cool <= 0, me.cool > 0 ? Math.ceil(me.cool) + "s" : "Töten");
         enable("sabotage", true, sabotage ? "Läuft" : sabCooldown > 0 ? "Türen" : "Sabotage");
         enable("vent", !!nearbyVent(), "Schacht");
@@ -4020,17 +4055,117 @@
         refresh();
         checkWin();
       }
+      // ----- Mörder: Ziele (nur Aussehen) und Informanten-Hinweise
+      const tgtNeed = (n) => (n <= 5 ? 2 : n <= 8 ? 3 : 4);
+      function colorInfo(hex) {
+        let r = parseInt(hex.slice(1, 3), 16) / 255,
+          g = parseInt(hex.slice(3, 5), 16) / 255,
+          b = parseInt(hex.slice(5, 7), 16) / 255,
+          mx = Math.max(r, g, b),
+          mn = Math.min(r, g, b),
+          l = 0.299 * r + 0.587 * g + 0.114 * b,
+          s = mx - mn,
+          h = 0;
+        if (s > 0.001) h = mx === r ? ((g - b) / s) % 6 : mx === g ? (b - r) / s + 2 : (r - g) / s + 4;
+        h = (h * 60 + 360) % 360;
+        let fam = s < 0.18 ? (l > 0.6 ? "weiß/grau" : "dunkel/grau") : h < 18 || h >= 335 ? "rot" : h < 45 ? "orange/braun" : h < 70 ? "gelb" : h < 160 ? "grün" : h < 200 ? "türkis" : h < 255 ? "blau" : h < 290 ? "lila" : "rosa";
+        return { light: l > 0.55, fam };
+      }
+      function makeHints(t) {
+        let ci = colorInfo(t.color),
+          others = players.filter((p) => p.alive && !p.imp && p !== t),
+          letters = [...new Set(t.name.toUpperCase().replace(/[^A-ZÄÖÜ]/g, ""))].sort(
+            (a, b) => others.filter((o) => o.name.toUpperCase().includes(a)).length - others.filter((o) => o.name.toUpperCase().includes(b)).length,
+          ),
+          letter = letters[Math.min(letters.length - 1, 1 + Math.floor(Math.random() * 2))] || letters[0],
+          not = shuffle(others).slice(0, 2);
+        let list = [
+          () => `hat eine ${ci.light ? "HELLE" : "DUNKLE"} Farbe.`,
+          () => (letter ? `hat ein „${letter}“ im Namen.` : `hat einen kurzen Namen.`),
+          () => `ist eher ${ci.fam.toUpperCase()}.`,
+          () => (not[0] ? `ist NICHT ${not[0].name}.` : `hat ${t.name.length} Buchstaben im Namen.`),
+          () => `hat ${t.name.length} Buchstaben im Namen.`,
+          () => (not[1] ? `ist NICHT ${not[1].name}.` : `ist gerade im Raum ${roomAt(t)}.`),
+          () => `ist gerade im Raum ${roomAt(t)}.`,
+        ];
+        return list;
+      }
+      function newTarget() {
+        let k = players.find((p) => p.imp);
+        if (!k || !k.alive) return;
+        let pool = players.filter((p) => p.alive && !p.imp && !p.det);
+        if (!pool.length) pool = players.filter((p) => p.alive && !p.imp);
+        let t = rnd(pool);
+        mm.target = t ? t.id : -1;
+        k.target = mm.target;
+        mm.hintList = t ? makeHints(t) : [];
+        mm.nextHint = time + 8;
+        for (let p of players) {
+          p.hintI = 0;
+          p.hints = [];
+        }
+        if (!t) return;
+        if (k === me) {
+          splash("🎯 NEUES ZIEL", "Finde die Person auf deiner Zielkarte", t.color, 1.8);
+          refresh();
+        }
+        if (k.remote) toOne(k, { k: "mmnote", target: t.id });
+        for (let p of players) if (p.remote && p !== k) toOne(p, { k: "mmnote", hreset: 1 });
+        if (me !== k) refresh();
+      }
+      function giveHint(p) {
+        if (!mm.hintList?.length || mm.target < 0 || !p.alive || p.imp) return;
+        let i = Math.min(p.hintI || 0, mm.hintList.length - 1);
+        p.hintI = i + 1;
+        let text = "Das Ziel " + mm.hintList[i]();
+        p.hints = [...(p.hints || []), text].slice(-4);
+        if (p === me) {
+          notify("🕵 Informant: " + text, 4.5);
+          beep(540, 0.08);
+          setTimeout(() => beep(720, 0.08), 90);
+          refresh();
+        }
+        if (p.remote) toOne(p, { k: "mmnote", hint: text });
+      }
+      function murderKill(actor, target) {
+        if (mm?.kind !== "murder" || !actor.imp) return;
+        if (target.id === mm.target) {
+          mm.done++;
+          let left = mm.need - mm.done;
+          notify(`🎯 Ein Ziel wurde erledigt (${mm.done}/${mm.need}).`, 3.5);
+          toAll({ k: "note", text: `🎯 Ein Ziel wurde erledigt (${mm.done}/${mm.need}).` });
+          if (left > 0) newTarget();
+        } else {
+          mm.reveal = time + 5;
+          notify(`☠ Falsches Opfer! Der Mörder leuchtet 5 Sekunden lang rot!`, 4);
+          toAll({ k: "note", text: "☠ Falsches Opfer! Der Mörder leuchtet 5 Sekunden lang rot!" });
+          for (let w of players) if (isBot(w) && w.alive && !w.imp) w.sus[actor.id] = Math.max(w.sus[actor.id] || 0, 9);
+        }
+      }
+      function tgtCard(color, size = 34) {
+        return `<svg width="${size}" height="${size * 1.15}" viewBox="0 0 34 40" style="vertical-align:middle"><rect x="2" y="14" width="6" height="13" rx="2" fill="${color}" stroke="#0b1118" stroke-width="2"/><rect x="6" y="5" width="24" height="29" rx="11" fill="${color}" stroke="#0b1118" stroke-width="2"/><rect x="13" y="10" width="16" height="9" rx="4" fill="#bfe9f5" stroke="#0b1118" stroke-width="2"/><rect x="9" y="31" width="7" height="7" rx="1" fill="${color}" stroke="#0b1118" stroke-width="2"/><rect x="20" y="31" width="7" height="7" rx="1" fill="${color}" stroke="#0b1118" stroke-width="2"/></svg>`;
+      }
       function mmTick(dt) {
         mm.left -= dt;
         mm.tr = mm.tr.filter((q) => time - q.t < 0.35);
         if (mm.kind !== "murder") return modeTick(dt);
+        if (mm.target >= 0 && !players[mm.target]?.alive && players.some((p) => p.imp && p.alive)) newTarget();
+        while (mm.later?.length && mm.later[0] < time) {
+          mm.later.shift();
+          spawnScrap();
+        }
+        if (time > mm.nextHint) {
+          mm.nextHint = time + 20;
+          let det = players.find((p) => p.det && p.alive);
+          if (det) giveHint(det);
+        }
         for (let p of players) {
           if (!p.alive) continue;
           if (p.imp) {
             for (let i = mm.scrap.length - 1; i >= 0; i--)
               if (dist(p, mm.scrap[i]) < 30) {
                 let old = mm.scrap.splice(i, 1)[0];
-                spawnScrap(old.spot);
+                mm.later = [...(mm.later || []), time + 10];
                 p.scrap = (p.scrap || 0) + 1;
                 p.cool = Math.max(0, p.cool - 2);
                 if (p.remote) toOne(p, { k: "me", cool: p.cool });
@@ -4045,12 +4180,14 @@
           for (let i = mm.scrap.length - 1; i >= 0; i--)
             if (!p.gun && dist(p, mm.scrap[i]) < 30) {
               let old = mm.scrap.splice(i, 1)[0];
-              spawnScrap(old.spot);
+              mm.later = [...(mm.later || []), time + 10];
               p.scrap++;
+              p.scrapTot = (p.scrapTot || 0) + 1;
               if (p === me) {
                 beep(620 + p.scrap * 25, 0.05);
                 refresh();
               } else if (p.remote) toOne(p, { k: "mmnote", scrap: p.scrap });
+              if (p.scrapTot % 4 === 0) giveHint(p);
               if (p.scrap >= SCRAP_NEED) giveGun(p, "Aus " + SCRAP_NEED + " Schrottteilen gebaut!");
             }
           let g = !p.gun && mm.guns.findIndex((q) => dist(p, q) < 30);
@@ -5575,7 +5712,19 @@
         for (let p of [...players].sort((a, b) => a.y - b.y)) {
           if (mm?.kind === "horror" && me.monster && me.alive && p !== me && p.alive && horStill(p) && dist(me, p) > 45) continue;
           if (mm?.kind === "teams" && p.team !== me.team && p.invisT > time) continue;
-          if (p === me || (p.alive && (visible(me, p, range) || !me.alive)) || (!me.alive && !p.alive)) {
+          let glow = mm?.kind === "murder" && p.imp && p.alive && mm.reveal > time;
+          if (p === me || glow || (p.alive && (visible(me, p, range) || !me.alive)) || (!me.alive && !p.alive)) {
+            if (glow) {
+              ctx.save();
+              ctx.globalAlpha = 0.5 + 0.3 * Math.sin(time * 14);
+              let g = ctx.createRadialGradient(p.x, p.y - 14, 4, p.x, p.y - 14, 46);
+              g.addColorStop(0, "#ff2a3a");
+              g.addColorStop(1, "#ff2a3a00");
+              ctx.fillStyle = g;
+              ctx.fillRect(p.x - 48, p.y - 62, 96, 96);
+              ctx.restore();
+            }
+            if (mm?.kind === "murder" && me.imp && p.det && p.alive) text(ctx, "🔎", p.x, p.y - 48, "#fff", 15);
             if (mm && mm.kind !== "murder") drawModeUnder(p);
             if (p.monster) {
               if (!p.hidden || p === me) drawMonster(ctx, p);
@@ -5635,6 +5784,10 @@
             for (let q of [...mm.scrap].sort((a, b) => dist(me, a) - dist(me, b)).slice(0, 2)) edgeArrow(q.x, q.y, ox, oy, "#ffe49b", "");
           }
           if (me.alive) for (let q of sabPoints()) edgeArrow(q.x, q.y, ox, oy, "#ff6f78", "!");
+          if (mm?.kind === "murder" && mm.reveal > time && !me.imp) {
+            let k = players.find((p) => p.imp && p.alive);
+            if (k) edgeArrow(k.x, k.y, ox, oy, "#ff2a3a", "☠");
+          }
           if (mm?.kind === "teams") teamArrows(ox, oy);
           if (mm?.kind === "horror") horArrows(ox, oy);
         }
@@ -5718,6 +5871,7 @@
         };
       }
       function ventMenu() {
+        if (mm?.kind === "murder") return;
         if (mm?.kind === "horror" && !me.monster) return throwScrap();
         if (mm?.kind === "teams") return useItemBtn();
         let v = nearbyVent();
@@ -7753,7 +7907,7 @@
         } else if (d.k === "vent") {
           let a = vents[d.from],
             b = vents[d.to];
-          if (p.imp && p.alive && a && b && ventNeighbours(a).includes(b)) {
+          if (p.imp && p.alive && mm?.kind !== "murder" && a && b && ventNeighbours(a).includes(b)) {
             doVent(p, a, b);
             p.tx = b.x;
             p.ty = b.y;
@@ -7811,6 +7965,9 @@
                   s: mm.scrap.map((q) => [Math.round(q.x), Math.round(q.y)]),
                   g: mm.guns.map((q) => [Math.round(q.x), Math.round(q.y)]),
                   w: players.map((p) => (p.gun ? (p.gunOut ? 2 : 1) : 0)),
+                  dn: mm.done || 0,
+                  nd: mm.need || 0,
+                  rv: mm.reveal > time ? Math.ceil((mm.reveal - time) * 10) : 0,
                 }
               : 0,
           },
@@ -7831,6 +7988,12 @@
         if (d.mm) {
           mm = { kind: d.kind || "murder", left: 999, scrap: [], guns: [], tr: [], score: [0, 0], cores: [], zones: [], glow: 0 };
           me.det = me.gun = !!d.det;
+          if (d.tg !== undefined) mm.target = d.tg;
+          if (d.nd) {
+            mm.need = d.nd;
+            mm.done = 0;
+          }
+          if (d.dt !== undefined && players[d.dt]) players[d.dt].det = true;
           if (d.teams) {
             players.forEach((p, i) => {
               p.team = d.teams[i];
@@ -7906,6 +8069,10 @@
         if (mm && d.mm && mm.kind !== "murder") guestModeSnap(d.mm);
         else if (mm && d.mm) {
           mm.left = d.mm.l;
+          if (mm.done !== d.mm.dn || mm.need !== d.mm.nd) net.dirty = true;
+          mm.done = d.mm.dn;
+          mm.need = d.mm.nd;
+          mm.reveal = d.mm.rv ? time + d.mm.rv / 10 : 0;
           mm.scrap = d.mm.s.map(([x, y], i) => ({ x, y, r: (x * 7 + y * 3) % 6 }));
           mm.guns = d.mm.g.map(([x, y]) => ({ x, y }));
           d.mm.w.forEach((g, i) => {
@@ -7995,6 +8162,16 @@
           beep(1200, 0.06);
         } else if (d.k === "note") notify(d.text, 3.5);
         else if (d.k === "mmnote") {
+          if (d.target !== undefined) {
+            mm.target = d.target;
+            if (players[d.target]) splash("🎯 NEUES ZIEL", "Finde die Person auf deiner Zielkarte", players[d.target].color, 1.8);
+          }
+          if (d.hreset) me.hints = [];
+          if (d.hint) {
+            me.hints = [...(me.hints || []), d.hint].slice(-4);
+            notify("🕵 Informant: " + d.hint, 4.5);
+            beep(540, 0.08);
+          }
           if (d.ammo !== undefined) {
             me.gun = true;
             me.ammo = d.ammo;
