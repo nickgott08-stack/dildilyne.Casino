@@ -4115,13 +4115,19 @@
       }
       function modeStart(kind, N) {
         mm = { kind: "teams", left: COP_HALF, scrap: [], guns: [], tr: [], half: 1, cop: 0, wait: COP_WAIT, items: [], cages: copsCages(), res: [null, null] };
-        // Teams: abwechselnd, ich (offline) ins gewählte Team
-        let ids = shuffle(players.map((p) => p.id));
-        if (!net.inGame && (cfg.role === "crew" || cfg.role === "imp")) {
-          ids = ids.filter((i) => i !== me.id);
-          ids.splice(cfg.role === "imp" ? 1 : 0, 0, me.id);
+        // Teams: Wünsche zuerst (offline: Feld „Deine Rolle“, online: Lobby), Rest auffüllen
+        let want = {};
+        if (net.inGame) net.members.forEach((m, i) => players[i] && (net.picks || {})[m.id] >= 0 && (want[i] = net.picks[m.id]));
+        else if (cfg.role === "crew" || cfg.role === "imp") want[me.id] = cfg.role === "imp" ? 1 : 0;
+        let size = [0, 0];
+        players.forEach((p) => {
+          p.team = want[p.id] ?? -1;
+          if (p.team >= 0) size[p.team]++;
+        });
+        for (let p of shuffle(players.filter((p) => p.team < 0))) {
+          p.team = size[0] <= size[1] ? 0 : 1;
+          size[p.team]++;
         }
-        ids.forEach((id, k) => (players[id].team = k % 2));
         copsReset();
       }
       function copsReset() {
@@ -7618,12 +7624,36 @@
           };
         }
       }
+      function lobbyMode() {
+        return net.role === "host" ? $("lmode")?.value || cfg.mode : net.lmode;
+      }
+      function sendPicks() {
+        if (net.role !== "host" || net.inGame) return;
+        net.picks = net.picks || {};
+        for (let k in net.picks) if (!net.members.some((m) => m.id === k)) delete net.picks[k];
+        netSend({ t: "or", a: "ev", d: { k: "lobbyinfo", mode: lobbyMode(), picks: net.picks } });
+      }
+      function pickTeam(t) {
+        net.picks = net.picks || {};
+        net.picks[net.id] = t;
+        if (net.role === "host") sendPicks();
+        else netSend({ t: "or", a: "in", d: { k: "pick", team: t } });
+        renderMembers();
+      }
       function renderMembers() {
         let el = $("olist");
         if (!el || net.view !== "room") return;
+        let teams = lobbyMode() === "teams",
+          picks = net.picks || {},
+          badge = (id) => (!teams ? "" : picks[id] === 0 ? ' <b style="color:#ff4f5a">● Rot</b>' : picks[id] === 1 ? ' <b style="color:#3f8cff">● Blau</b>' : ' <small class="muted">· Zufall</small>');
+        if (net.role === "host") sendPicks();
         el.innerHTML =
-          net.members.map((m, i) => `<span><span class="dot" style="background:${m.color}"></span> <b>${html(m.name)}</b>${i === 0 ? " 👑" : ""}${m.id === net.id ? " (du)" : ""}</span>`).join("") +
-          `<small class="muted" style="width:100%">${net.members.length} Mensch${net.members.length === 1 ? "" : "en"} · ${Math.max(0, Math.min(10, Math.max(cfg.size, net.members.length)) - net.members.length)} Bots</small>`;
+          net.members.map((m, i) => `<span><span class="dot" style="background:${m.color}"></span> <b>${html(m.name)}</b>${i === 0 ? " 👑" : ""}${m.id === net.id ? " (du)" : ""}${badge(m.id)}</span>`).join("") +
+          (teams
+            ? `<div class="teampick" style="width:100%;display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="muted">Dein Team:</span><button data-t="0" class="${picks[net.id] === 0 ? "primary" : ""}" ${picks[net.id] === 0 ? "" : 'style="color:#ff4f5a"'}>● Rot</button><button data-t="1" class="${picks[net.id] === 1 ? "primary" : ""}" ${picks[net.id] === 1 ? "" : 'style="color:#3f8cff"'}>● Blau</button><button data-t="-1" class="${!(picks[net.id] >= 0) ? "primary" : ""}">🎲 Zufall</button></div>`
+            : "") +
+          `<small class="muted" style="width:100%">${net.members.length} Mensch${net.members.length === 1 ? "" : "en"} · ${Math.max(0, Math.min(10, Math.max(cfg.size, net.members.length)) - net.members.length)} Bots${teams ? " · Bots füllen die Teams auf" : ""}</small>`;
+        el.querySelectorAll(".teampick button").forEach((b) => (b.onclick = () => pickTeam(+b.dataset.t)));
       }
       function hostStart() {
         netSend({ t: "or", a: "start" });
@@ -7660,7 +7690,11 @@
             toAll({ k: "left", name: p.name });
           }
         } else if (m.a === "in") {
-          if (net.role === "host" && net.inGame) hostInput(net.byOid[m.from], m.d || {});
+          if (net.role === "host" && !net.inGame && m.d?.k === "pick" && net.members.some((x) => x.id === m.from)) {
+            net.picks = net.picks || {};
+            net.picks[m.from] = [0, 1].includes(m.d.team) ? m.d.team : -1;
+            renderMembers();
+          } else if (net.role === "host" && net.inGame) hostInput(net.byOid[m.from], m.d || {});
         } else if (net.role === "guest") {
           if (m.a === "up") guestUp(m.d);
           else guestMsg(m.d || {});
@@ -7929,6 +7963,11 @@
       }
       function guestMsg(d) {
         if (d.k === "start") return guestStart(d);
+        if (d.k === "lobbyinfo") {
+          net.lmode = d.mode;
+          net.picks = d.picks || {};
+          return renderMembers();
+        }
         if (!net.inGame || !me) return;
         if (d.k === "me") {
           if (d.cool !== undefined) me.cool = d.cool;
