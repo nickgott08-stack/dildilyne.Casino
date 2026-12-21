@@ -3941,7 +3941,7 @@
           if (modeObserve(b)) return;
         } else if (b.observe <= 0 && b.alive) {
           b.observe = 0.65 + Math.random() * 0.5;
-          if (b.imp) {
+          if (b.imp && !mm) {
             let k = roomOf(b)?.i,
               victims = k === undefined ? [] : players.filter((p) => p.alive && !p.imp && roomOf(p)?.i === k);
             // Opfer einsperren: allein im Raum mit dem Impostor
@@ -4000,7 +4000,7 @@
             if (target) {
               let witnesses = players.filter((p) => p.alive && !p.imp && p !== target && visible(p, target, 130 + 90 * b.impSkill));
               if (mm && witnesses.some((w) => w.det) && Math.random() < 0.5 + 0.4 * b.impSkill) witnesses.push(null, null);
-              if (mm && witnesses.some((w) => w.gunOut) && Math.random() < 0.6 + 0.4 * b.impSkill) witnesses.push(null, null);
+              if (mm && witnesses.some((w) => w?.gunOut) && Math.random() < 0.6 + 0.4 * b.impSkill) witnesses.push(null, null);
               if (!witnesses.length || Math.random() < (mm?.kind === "murder" ? (witnesses.some((w) => !w) ? 0.06 : 0.25) : LV().witnessKill * (2 - 1.8 * b.impSkill))) {
                 eliminate(target, b);
                 return;
@@ -6098,8 +6098,9 @@
           return navcells.map(center).sort((a, b) => dist(a, want) - dist(b, want))[0];
         };
         return [
-          { name: "Sicherheit", ...snap(23.5, 30) },
+          { name: "Kantine", ...snap(35, 34.5) },
           { name: "Lager", ...snap(14, 50) },
+          { name: "Forschung", ...snap(70.5, 13) },
         ].map((c, i) => ({ ...c, id: i, free: 0 }));
       }
       function modeStart(kind, N) {
@@ -6178,9 +6179,10 @@
           it = me.item && ITEMS[me.item];
         $("rolehud").textContent = "TEAM " + TEAM_NAME[me.team].toUpperCase() + " · " + (cop ? "GENDARM" : me.cage >= 0 ? "IM KÄFIG" : "RÄUBER");
         $("bar").style.width = (caught() / Math.max(1, rb)) * 100 + "%";
-        $("progresstext").textContent = `Runde ${mm.half}/2 · gefangen ${caught()} / ${rb}`;
+        $("progresstext").textContent = `Runde ${mm.half}/2 · gefangen ${caught()} / ${rb} · ${clock()}`;
         $("tasklist").innerHTML =
           `<b style="color:${TEAM_COL[me.team]}">Team ${TEAM_NAME[me.team]} · ${cop ? "Gendarm" : "Räuber"}</b><br>` +
+          `<b class="copclock">${clock()}</b> ${cop ? "Zeit zum Fangen" : "durchhalten – dann ist die Runde vorbei"}<br>` +
           (cop ? "● „Fangen“ in der Nähe eines Räubers<br>● Käfige bewachen" : me.cage >= 0 ? "● Warte, bis dich dein Team befreit" : "● Weglaufen &amp; verstecken<br>● 2 s am Käfig = alle befreien") +
           `<br>● Item: ${it ? it.ico + " " + it.name : "–"}` +
           `<br><small>Rot als Gendarm: ${resText(mm.res[0])}<br>Blau als Gendarm: ${resText(mm.res[1])}</small>`;
@@ -6195,17 +6197,20 @@
         if (mm.kind === "escape") return escStatus();
         let cop = isCop(me);
         if (mm.wait > 0) return (cop ? "Zählen … " : "Gendarmen in ") + Math.ceil(mm.wait) + " s";
-        return `${clock()} · ${cop ? "fangen" : me.cage >= 0 ? "im Käfig" : "fliehen"} · ${caught()}/${robbers().length}` + (me.frozen > 0 ? " · ❄ EINGEFROREN" : "");
+        return `${clock()} ${cop ? "fangen" : "durchhalten"} · ${me.cage >= 0 ? "im Käfig · " : ""}${caught()}/${robbers().length}` + (me.frozen > 0 ? " · ❄ EINGEFROREN" : "");
       }
       // ----- Ziele
       const catchTarget = (p) =>
         mm.wait <= 0 && isCop(p) && !(p.frozen > 0)
-          ? players.filter((o) => !isCop(o) && o.cage < 0 && !(o.safeT > time) && !(o.invisT > time) && near(p, o, 48)).sort((a, b) => dist(p, a) - dist(p, b))[0]
+          ? players.filter((o) => !isCop(o) && o.cage < 0 && !(o.safeT > time) && !(o.invisT > time) && near(p, o, 58)).sort((a, b) => dist(p, a) - dist(p, b))[0]
           : null;
       const stunTarget = (p) =>
         players.filter((o) => o.team !== p.team && o.cage < 0 && !(o.frozen > 0) && !(o.invisT > time) && dist(p, o) < 230 && visible(p, o, 230)).sort((a, b) => dist(p, a) - dist(p, b))[0];
       function copsHud() {
-        let it = me.item && ITEMS[me.item];
+        let it = me.item && ITEMS[me.item],
+          ck = $("tasklist").querySelector(".copclock");
+        if (ck) ck.textContent = clock();
+        $("progresstext").textContent = `Runde ${mm.half}/2 · gefangen ${caught()} / ${robbers().length} · ${clock()}`;
         enable("ability", !!catchTarget(me), mm.wait > 0 ? Math.ceil(mm.wait) + "s" : "Fangen");
         let ok = !!it && !(me.frozen > 0) && (me.item !== "stun" || !!stunTarget(me)) && (me.item !== "key" || (!isCop(me) && me.cage < 0 && mm.cages.some((c) => cagePeople(c).length)));
         enable("vent", ok, it ? it.name : "Kein Item");
@@ -9781,7 +9786,7 @@
         } else if (d.k === "sab") {
           if (p.imp && !mm && !sabotage && sabCooldown <= 0 && repairPoints[d.type]) startSabotage(d.type);
         } else if (d.k === "door") {
-          if (p.imp && rooms[d.room]) closeDoors(d.room, true);
+          if (p.imp && !mm && rooms[d.room]) closeDoors(d.room, true);
         } else if (d.k === "fix") {
           let q = sabotage && sabotage.type === d.type ? sabotage.points[d.i] : null;
           if (q && !q.done) fixPoint(q);
@@ -10298,12 +10303,21 @@
           setTimeout(() => onlineMenu(), 50);
         }
       }
-      $("use").onclick = use;
-      $("report").onclick = report;
-      $("ability").onclick = ability;
-      $("sabotage").onclick = sabotageMenu;
-      $("vent").onclick = ventMenu;
-      $("shape").onclick = shapeMenu;
+      // Aktionsknöpfe lösen schon beim Berühren aus – so klappt es auch, während der andere Daumen den Joystick hält
+      // (Handys schicken bei zwei Fingern oft kein „click“).
+      for (let [id, fn] of [["use", () => use()], ["report", () => report()], ["ability", () => ability()], ["sabotage", () => sabotageMenu()], ["vent", () => ventMenu()], ["shape", () => shapeMenu()]]) {
+        let b = $(id),
+          at = 0;
+        b.onpointerdown = (e) => {
+          if (e.pointerType === "mouse" || b.disabled) return;
+          e.preventDefault();
+          at = performance.now();
+          fn();
+        };
+        b.onclick = () => {
+          if (!b.disabled && performance.now() - at > 800) fn();
+        };
+      }
       $("mapbutton").onclick = showMap;
       window.addEventListener("keydown", (e) => {
         if (e.target instanceof HTMLInputElement || e.target instanceof HTMLSelectElement) return;
