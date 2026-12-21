@@ -1167,6 +1167,60 @@
       #tasklist .tgtcard span {
         line-height: 1.2;
       }
+      .mapbox {
+        position: relative;
+      }
+      .mmlist {
+        position: absolute;
+        left: 4px;
+        top: 4px;
+        z-index: 4;
+        max-height: calc(100% - 8px);
+        overflow: auto;
+        width: min(250px, 42%);
+        padding: 6px 8px;
+        border: 1px solid #8fe3ff55;
+        border-radius: 8px;
+        background: #07111de8;
+        font-size: 12px;
+        line-height: 1.35;
+        text-align: left;
+      }
+      .mmlist > div {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .mmlist .dead {
+        opacity: 0.45;
+      }
+      .mmlist .dot {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        margin-right: 4px;
+        vertical-align: -1px;
+      }
+      .mmlist small {
+        color: #9fb8c6;
+      }
+      .mmlist > b {
+        display: block;
+        margin: 2px 0;
+        color: #8fe3ff;
+      }
+      .mmlist .mmhints {
+        white-space: normal;
+        color: #ffe49b;
+        font-size: 11px;
+      }
+      #mmlistx {
+        float: right;
+        padding: 0 6px;
+        min-height: 0;
+        font-size: 12px;
+      }
       #tasklist .hints {
         margin-top: 4px;
         font-size: 11px;
@@ -2463,7 +2517,7 @@
         audioInit();
         phase = "lobby";
         modal(
-          `<div class="eyebrow">LOKALE LOBBY / 4–10 SPIELER</div><h2>Runde erstellen</h2><div class="grid"><label class="field">Dein Name<input id="lname" maxlength="18" value="${html(cfg.name)}"></label><label class="field">Modus<select id="lmode"><option value="classic">Klassisch · Impostor</option><option value="murder">Mörder · Detektiv</option><option value="teams">Räuber &amp; Gendarm</option><option value="horror">Horror · Monster</option><option value="escape">Funkstille · Escape-Room</option></select></label><label class="field" id="lmonwrap" hidden>Monster<select id="lmonster"><option value="bot">Bot</option><option value="player">Ich bin das Monster</option></select></label><label class="field" id="lescwrap" hidden>Bots<select id="lescbots"><option value="2">Bot-Team + Bot-Gegner (Blau)</option><option value="1">Nur Bots im eigenen Team</option><option value="0">Ganz allein (Übung)</option></select></label><label class="field">Mitspieler<select id="lsize">${[4, 5, 6, 7, 8, 9, 10].map((n) => `<option value="${n}">${n} Spieler · ${n - 1} Bots</option>`).join("")}</select></label><label class="field">Impostors<select id="lcount"><option value="1">1</option><option value="2">2</option></select></label><label class="field">Deine Rolle<select id="lrole"><option value="random">Zufällig</option><option value="crew">Crew</option><option value="imp">Impostor</option></select></label><label class="field">Aufgaben pro Crewmitglied<select id="ltasks"><option value="3">3 · Kurz</option><option value="5">5 · Normal</option><option value="8">8 · Lang</option></select></label><label class="field">Bots<select id="llevel"><option value="0">Leicht · vergesslich</option><option value="1">Normal</option><option value="2">Schwer · aufmerksam</option></select></label><label class="field">Besprechungszeit<select id="ltalk"><option value="45">45 Sekunden</option><option value="60">60 Sekunden</option><option value="90">90 Sekunden</option></select></label></div><label class="toggle"><input id="lshape" type="checkbox" ${cfg.shape ? "checked" : ""}> Gestaltwandler erlauben</label><p id="lmodehint" class="muted" hidden style="margin:6px 0 0"></p><div class="row" id="colors"></div><div class="endrow"><button id="lcancel">Zurück</button><button class="primary" id="launch">STARTEN ▶</button></div>`,
+          `<div class="eyebrow">LOKALE LOBBY / 4–10 SPIELER</div><h2>Runde erstellen</h2><div class="grid"><label class="field">Dein Name<input id="lname" maxlength="18" value="${html(cfg.name)}"></label><label class="field">Modus<select id="lmode"><option value="classic">Klassisch · Impostor</option><option value="murder">Mörder · Security</option><option value="teams">Räuber &amp; Gendarm</option><option value="horror">Horror · Monster</option><option value="escape">Funkstille · Escape-Room</option></select></label><label class="field" id="lmonwrap" hidden>Monster<select id="lmonster"><option value="bot">Bot</option><option value="player">Ich bin das Monster</option></select></label><label class="field" id="lescwrap" hidden>Bots<select id="lescbots"><option value="2">Bot-Team + Bot-Gegner (Blau)</option><option value="1">Nur Bots im eigenen Team</option><option value="0">Ganz allein (Übung)</option></select></label><label class="field">Mitspieler<select id="lsize">${[4, 5, 6, 7, 8, 9, 10].map((n) => `<option value="${n}">${n} Spieler · ${n - 1} Bots</option>`).join("")}</select></label><label class="field">Impostors<select id="lcount"><option value="1">1</option><option value="2">2</option></select></label><label class="field">Deine Rolle<select id="lrole"><option value="random">Zufällig</option><option value="crew">Crew</option><option value="imp">Impostor</option></select></label><label class="field">Aufgaben pro Crewmitglied<select id="ltasks"><option value="3">3 · Kurz</option><option value="5">5 · Normal</option><option value="8">8 · Lang</option></select></label><label class="field">Bots<select id="llevel"><option value="0">Leicht · vergesslich</option><option value="1">Normal</option><option value="2">Schwer · aufmerksam</option></select></label><label class="field">Besprechungszeit<select id="ltalk"><option value="45">45 Sekunden</option><option value="60">60 Sekunden</option><option value="90">90 Sekunden</option></select></label></div><label class="toggle"><input id="lshape" type="checkbox" ${cfg.shape ? "checked" : ""}> Gestaltwandler erlauben</label><p id="lmodehint" class="muted" hidden style="margin:6px 0 0"></p><div class="row" id="colors"></div><div class="endrow"><button id="lcancel">Zurück</button><button class="primary" id="launch">STARTEN ▶</button></div>`,
         );
         $("lsize").value = cfg.size;
         $("lcount").value = cfg.count;
@@ -2509,7 +2563,7 @@
       }
       const MODE_HINT = {
         escape: "Funkstille (Escape-Room): Zwei Teams, jedes auf seinem eigenen Schiff – ihr seht euch nicht. Pro Team sitzt einer in der Leitstelle (Kamera, Karte, Handbuch) und kann sich nicht bewegen; das Außenteam löst die Rätsel. Wer zuerst die Rettungskapsel startet, gewinnt. Online nur echte Spieler (am besten 2 + 1 pro Team). Allein mit Bots: Als Außenteam hilft dir eine Bot-Leitstelle; als Leitstelle beschreiben dir 2 Bots per Funk, was sie sehen, und tun, was du sagst (Zahlen, Wörter, Farben, Pfeile, 📍, JETZT!).",
-        murder: "Mörder-Modus: Der Mörder bekommt Zielkarten (nur das Aussehen) und muss 2–4 Ziele erledigen. Der Detektiv (versteckte Waffe) bekommt vom Informanten Hinweise auf das Ziel und muss es beschützen. 10 Schrott = eigene Waffe, alle 4 Schrott ein Hinweis. Falsches Opfer = Mörder leuchtet 5 s rot. Wer einen Unschuldigen erschießt, stirbt selbst.",
+        murder: "Mörder-Modus: Der Mörder bekommt Zielkarten (nur das Aussehen) und muss 2–4 Ziele erledigen. Die Security (versteckte Waffe) bekommt vom Informanten Hinweise auf Ziel und Mörder und sieht auf der Karte die Berufe aller. Die Crew (Mechaniker/Navigatoren) macht Aufgaben – jede bringt Schrott. 10 Schrott = eigene Waffe, alle 4 Schrott ein Hinweis. Falsches Opfer = Mörder leuchtet 5 s rot. Wer einen Unschuldigen erschießt, stirbt selbst.",
         infect: "Infektion: Patient Null ist heimlich infiziert und steckt andere durch Berührung an – niemand sieht, wer infiziert ist. Sammle 4 Schrottteile für eine Heilspritze. Zur Halbzeit kommt der AUSBRUCH: Infizierte leuchten grün. Ist bei Zeitablauf noch jemand gesund, gewinnen die Gesunden.",
         horror: "Horror: Ein Monster ist an Bord und hört jedes Geräusch. Repariert gemeinsam 8 kaputte Systeme im ganzen Schiff, bevor die Zeit abläuft (zu zweit doppelt so schnell). Schleichen = leise, Stillstehen = unsichtbar für das Monster. Wirf Schrott, um es wegzulocken. Nur der Wachmann hat einen Betäuber.",
         teams: "Räuber & Gendarm: Zwei Teams, zwei Runden. Die Gendarmen zählen 10 Sekunden und fangen dann die Räuber (Fangen-Knopf). Gefangene landen im Käfig (Sicherheit oder Lager) – Räuber befreien sie, wenn sie 2 Sekunden am Käfig stehen. Items: Turbo, Unsichtbar, Stun-Gun, Radar, Dietrich. Danach Rollen tauschen – wer schneller alle fängt, gewinnt.",
@@ -2544,7 +2598,7 @@
       if (cfg.mode === "infect") cfg.mode = "classic";
       const MODES = [
         { k: "classic", ico: "🕵", name: "Klassisch", d: "Impostor gegen Crew. Aufgaben, Leichen melden, Besprechungen." },
-        { k: "murder", ico: "🔪", name: "Mörder", d: "Mörder mit Zielkarten, Detektiv mit Informant. Rätseln, beschützen, schießen." },
+        { k: "murder", ico: "🔪", name: "Mörder", d: "Mörder mit Zielkarten, Security mit Informant. Rätseln, beschützen, schießen." },
         { k: "teams", ico: "🚔", name: "Räuber & Gendarm", d: "Fangen und befreien, Items nutzen. 2 Runden, Rollen tauschen." },
         { k: "horror", ico: "👁", name: "Horror", d: "Ein Monster hört jedes Geräusch. Schleichen, stillstehen, Schiff reparieren." },
         { k: "escape", ico: "📡", name: "Funkstille", d: "Escape-Room: 2 Teams, 2 Schiffe. Die Leitstelle lotst ihr Team durch die Rätsel." },
@@ -3433,12 +3487,14 @@
           mm = { kind: "murder", left: 90 + 20 * N, scrap: [], guns: [], tr: [] };
           let det = rnd(players.filter((p) => !p.imp && !(p === me && cfg.role === "imp")));
           det.det = det.gun = true;
+          mmSetJobs(det);
           for (let k = 0; k < 5; k++) spawnScrap();
           players.forEach((p) => (p.cool = 12 + Math.random() * 6));
           mm.need = tgtNeed(N);
           mm.done = 0;
           mm.reveal = 0;
           mm.det = det.id;
+          mm.lastKill = 0;
           newTarget();
         }
         if (online) {
@@ -3470,6 +3526,7 @@
               tg: mm?.kind === "murder" && p.imp ? mm.target : undefined,
               dt: mm?.kind === "murder" && p.imp ? mm.det : undefined,
               nd: mm?.kind === "murder" ? mm.need : undefined,
+              jb: mm?.kind === "murder" ? players.map((o) => o.job ?? -1) : undefined,
             });
           });
         }
@@ -3489,12 +3546,12 @@
           mm && mm.kind !== "murder"
             ? modeCard()
             : mm
-            ? `<div class="rolecard"><div class="eyebrow">MÖRDER-MODUS / DEINE GEHEIME ROLLE</div><h2 class="${me.imp ? "redtext" : "green"}">${me.imp ? "MÖRDER" : me.det ? "DETEKTIV" : "UNSCHULDIG"}</h2><p>${
+            ? `<div class="rolecard"><div class="eyebrow">MÖRDER-MODUS / DEINE GEHEIME ROLLE</div><h2 class="${me.imp ? "redtext" : "green"}">${me.imp ? "MÖRDER" : me.det ? "SECURITY" : mmJob(me).toUpperCase()}</h2><p>${
                 me.imp
-                  ? `Du bekommst Zielkarten – nur das Aussehen, ohne Namen. Erledige ${mm.need || 3} Ziele, bevor die Zeit abläuft. Ein falsches Opfer lässt dich 5 Sekunden rot leuchten. Du weißt, wer der Detektiv ist (🔎).`
+                  ? `Du bekommst Zielkarten – nur das Aussehen, ohne Namen. Erledige ${mm.need || 3} Ziele, bevor die Zeit abläuft. Ein falsches Opfer lässt dich 5 Sekunden rot leuchten. Du weißt, wer die Security ist (🔎). Deine Tarnung: <b>${mmJob(me)}</b> – halte dich in deren Räumen auf (${mmJobRooms(me)}).`
                   : me.det
-                    ? "Du hast die versteckte Waffe. Ein Informant verrät dir alle 20 Sekunden etwas über das nächste Opfer des Mörders – beschütze es und erschieß den Mörder! Triffst du einen Unschuldigen, stirbst du selbst."
-                    : `Überlebe! ${SCRAP_NEED} Schrottteile = eine Waffe, alle 4 Teile ein Hinweis auf das nächste Opfer des Mörders.`
+                    ? "Du passt auf, dass alle leben. Du hast die versteckte Waffe. Ein Informant verrät dir alle 15 Sekunden etwas über das nächste Opfer <b>oder den Mörder</b>. Auf der <b>Karte</b> siehst du alle Crew-Mitglieder mit Beruf und Farbe (hell/dunkel). Beschütze das Ziel und erschieß den Mörder! Triffst du einen Unschuldigen, stirbst du selbst."
+                    : `Du arbeitest als <b>${mmJob(me)}</b>: Mach deine Aufgaben (${mmJobRooms(me)}) – jede bringt 1 Schrott. ${SCRAP_NEED} Schrott = eine Waffe, alle 4 ein Hinweis auf das nächste Opfer des Mörders.`
               }</p><button id="begin" class="primary">RUNDE BEGINNEN</button></div>`
             : `<div class="rolecard"><div class="eyebrow">DEINE GEHEIME ROLLE</div><h2 class="${me.imp ? "redtext" : "green"}">${me.imp ? "IMPOSTOR" : "CREW"}</h2><p>${me.imp ? "Täusche die Crew und nutze deine Rollenfähigkeiten." : "Erledige deine Aufgaben. Finde heraus, wem du trauen kannst."}</p>${
             me.imp
@@ -3544,19 +3601,20 @@
         $("bar").style.width = `${(p.done / p.all) * 100 || 0}%`;
         $("progresstext").textContent = `${p.done} / ${p.all} Aufgaben`;
         $("rolehud").textContent =
-          (me.alive ? (mm ? (me.imp ? "MÖRDER" : me.det ? "DETEKTIV" : "UNSCHULDIG") : me.imp ? "IMPOSTOR" : "CREW") : "BEOBACHTER") + " · " + players.filter((p) => p.alive).length + " AKTIV";
+          (me.alive ? (mm ? (me.imp ? "MÖRDER" : me.det ? "SECURITY" : "CREW") : me.imp ? "IMPOSTOR" : "CREW") : "BEOBACHTER") + " · " + players.filter((p) => p.alive).length + " AKTIV";
         $("report").querySelector("strong").textContent = "!";
         if (mm && mm.kind !== "murder") return modeRefresh();
         if (mm) {
           $("bar").style.width = me.gun ? "100%" : (me.scrap / SCRAP_NEED) * 100 + "%";
           $("progresstext").textContent = me.imp ? "Mörder" : me.gun ? "🔫 Waffe bereit" : `Schrott ${me.scrap} / ${SCRAP_NEED}`;
           $("tasklist").innerHTML = me.imp
-            ? `<b>Mörder · Ziele ${mm.done || 0}/${mm.need || "?"}</b><div class="tgtcard">${players[mm.target] ? tgtCard(players[mm.target].color) + "<span>🎯 Dein Ziel<br><small>nur das Aussehen</small></span>" : "<span>kein Ziel</span>"}</div>● Falsches Opfer = 5 s rot sichtbar<br>● 🔎 Detektiv: ${players.find((p) => p.det) ? `<span class="dot" style="background:${players.find((p) => p.det).color}"></span> ${html(players.find((p) => p.det).name)}${players.find((p) => p.det).alive ? "" : " ✝"}` : "?"}<br>● Schrott tarnt dich (−2 s Abklingzeit)`
-            : `<b>${me.det ? "Detektiv" : "Unschuldig"} · Ziele ${mm.done || 0}/${mm.need || "?"}</b><br>${me.gun ? (me.gunOut ? "● 🔫 Waffe GEZOGEN – alle sehen sie!" : "● 🔫 Waffe versteckt – erst „Ziehen“") : `● Schrott: ${me.scrap}/${SCRAP_NEED} · alle 4 = Hinweis`}${me.det ? "<br>● Informant meldet sich alle 20 s" : ""}<br>● Beschütze das Ziel des Mörders!${(me.hints || []).length ? `<div class="hints">${me.hints.map((h) => "🕵 " + html(h)).join("<br>")}</div>` : ""}`;
+            ? `<b>Mörder · Ziele ${mm.done || 0}/${mm.need || "?"}</b><div class="tgtcard">${players[mm.target] ? tgtCard(players[mm.target].color) + "<span>🎯 Dein Ziel<br><small>nur das Aussehen</small></span>" : "<span>kein Ziel</span>"}</div>● Falsches Opfer = 5 s rot sichtbar<br>● Tarnung: ${mmJob(me)}<br>● 🔎 Security: ${players.find((p) => p.det) ? `<span class="dot" style="background:${players.find((p) => p.det).color}"></span> ${html(players.find((p) => p.det).name)}${players.find((p) => p.det).alive ? "" : " ✝"}` : "?"}<br>● Schrott tarnt dich (−2 s Abklingzeit)`
+            : `<b>${me.det ? "Security" : mmJob(me)} · Ziele ${mm.done || 0}/${mm.need || "?"}</b><br>${mmTaskList()}${me.gun ? (me.gunOut ? "● 🔫 Waffe GEZOGEN – alle sehen sie!" : "● 🔫 Waffe versteckt – erst „Ziehen“") : `● Schrott: ${me.scrap}/${SCRAP_NEED} · alle 4 = Hinweis`}${me.det ? "<br>● Informant alle 15 s · Liste auf der Karte" : ""}<br>● Beschütze das Ziel des Mörders!${(me.hints || []).length || (me.khints || []).length ? `<div class="hints">${[...(me.hints || []).map((h) => "🎯 " + html(h)), ...(me.khints || []).map((h) => "🔪 " + html(h))].join("<br>")}</div>` : ""}`;
           for (let id of ["ability", "vent", "shape"])
             $(id).hidden = !me.alive || (id === "ability" ? !me.imp && !me.gun : id === "shape" ? (me.imp ? !shapeOn() : !me.gun) : true);
           $("shape").querySelector("strong").textContent = me.imp ? "◈" : "🔫";
-          $("sabotage").hidden = $("report").hidden = $("use").hidden = true;
+          $("sabotage").hidden = $("report").hidden = true;
+          $("use").hidden = me.imp || !me.alive || !jobs.length;
           return;
         }
         $("tasklist").innerHTML = me.imp
@@ -3677,6 +3735,11 @@
             setGoal(b, loose, "scrap");
             return;
           }
+          let todo = b.tasks.filter((id) => !b.done.has(id)).sort((x, y) => dist(b, stations[x]) - dist(b, stations[y]));
+          if (todo.length && Math.random() < 0.75) {
+            setGoal(b, stations[todo[0]], "task", todo[0]);
+            return;
+          }
           if (!b.gun && mm.scrap.length && Math.random() < 0.75) {
             let near3 = [...mm.scrap].sort((x, y) => dist(b, x) - dist(b, y)).slice(0, 3);
             setGoal(b, rnd(near3), "scrap");
@@ -3721,7 +3784,7 @@
           return;
         }
         if (b.imp && b.alive && Math.random() < 0.25) {
-          let id = rnd(stations).id;
+          let id = rnd(mm?.kind === "murder" && mmJobStations(b.job).length ? mmJobStations(b.job) : stations).id;
           setGoal(b, stations[id], "fake", id);
           return;
         }
@@ -3891,7 +3954,7 @@
           beep(180, 0.4);
           buzz([100, 60, 220]);
         } else if (actor !== me && visible(me, target, 300) && me.alive) beep(210, 0.15);
-        actor.cool = mm ? (actor === me || actor.remote ? 12 : [17, 13, 10][cfg.level] || 13) : actor === me || actor.remote ? 25 : [32, 25, 21][cfg.level] || 25;
+        actor.cool = mm ? (actor === me || actor.remote ? 12 : [40, 32, 26][cfg.level] || 32) : actor === me || actor.remote ? 25 : [32, 25, 21][cfg.level] || 25;
         if (actor.remote) toOne(actor, { k: "me", cool: actor.cool });
         // Impostor-Bots verschwinden nach dem Töten gern in einem Schacht
         if (isBot(actor) && mm?.kind !== "murder" && Math.random() < 0.15 + 0.7 * actor.impSkill) {
@@ -3959,6 +4022,14 @@
             let prey = b.cool <= 3 && players.some((p) => p.alive && !p.imp && dist(b, p) < 400);
             if (Math.random() < (prey ? 0.06 : 0.025) * (0.25 + 1.3 * b.impSkill)) startSabotage(prey ? rnd(["light", "light", "signal"]) : rnd(["light", "signal", "signal", "reactor"]));
           }
+          if (b.imp && mm?.kind === "murder" && b.cool <= 0) {
+            let t = players[mm.target],
+              urg = time - (mm.lastKill || 0);
+            if (t && t.alive && (visible(b, t, 240) || urg > 60) && (b.goal?.type !== "hunt" || dist(b.goal.target || b, t) > 45)) {
+              setGoal(b, { x: t.x, y: t.y }, "hunt", t.id);
+              b.wait = 0;
+            }
+          }
           let view = (sabotage?.type === "light" && !b.imp ? 120 : 220) * LV().see * (b.imp ? 1 : 0.75 + 0.5 * b.crewSkill);
           for (let p of players) if (p !== b && p.alive && visible(b, p, view)) remember(b, p);
           if (mm && !b.imp) {
@@ -4000,7 +4071,8 @@
             let target = players.filter((p) => p.alive && !p.imp && near(b, p, 38) && (mm?.kind !== "murder" || p.id === mm.target)).sort((a, c) => dist(b, a) - dist(b, c))[0];
             if (target) {
               let witnesses = players.filter((p) => p.alive && !p.imp && p !== target && visible(p, target, 130 + 90 * b.impSkill));
-              if (mm && witnesses.some((w) => w.det) && Math.random() < 0.5 + 0.4 * b.impSkill) witnesses.push(null, null);
+              let bold = mm?.kind === "murder" && time - (mm.lastKill || 0) > 80;
+              if (mm && !bold && witnesses.some((w) => w.det) && Math.random() < 0.5 + 0.4 * b.impSkill) witnesses.push(null, null);
               if (mm && witnesses.some((w) => w?.gunOut) && Math.random() < 0.6 + 0.4 * b.impSkill) witnesses.push(null, null);
               if (!witnesses.length || Math.random() < (mm?.kind === "murder" ? (witnesses.some((w) => !w) ? 0.06 : 0.25) : LV().witnessKill * (2 - 1.8 * b.impSkill))) {
                 eliminate(target, b);
@@ -4022,6 +4094,7 @@
             b.pending = undefined;
             b.done.add(id);
             b.lastTask = { id, t: time };
+            if (mm?.kind === "murder" && !b.imp) mmScrap(b);
             // Sichtbarer Scan entlastet
             if (stations[id].type === "scan" && b.alive)
               for (let w of players) if (w !== b && w.alive && !w.imp && visible(w, b, 200)) w.sus[b.id] = Math.min(0, w.sus[b.id] || 0) - 4;
@@ -4156,7 +4229,7 @@
         let list = players
           .map(
             (p) =>
-              `<div class="endplayer ${p.imp ? "isimp" : ""}"><span class="dot" style="background:${p.color}"></span>${html(p.name)}${p === me ? " (du)" : ""}<small>${mm?.kind === "horror" ? (p.monster ? "Monster" : "Crew") : mm?.kind === "infect" ? (p.p0 ? "Patient Null" : p.imp ? "Infiziert" : "Gesund") : mm?.kind === "teams" ? (p.team ? "Team Blau" : "Team Rot") : mm?.kind === "escape" ? (p.team ? "Team Blau" : "Team Rot") + (p.op ? " · Leitstelle" : "") : mm ? (p.imp ? "Mörder" : p.det ? "Detektiv" : "Unschuldig" + (p.gun ? " · 🔫" : "")) : p.imp ? "Impostor" : "Crew · " + p.done.size + "/" + p.tasks.length}${p.alive ? "" : " · ✝"}</small></div>`,
+              `<div class="endplayer ${p.imp ? "isimp" : ""}"><span class="dot" style="background:${p.color}"></span>${html(p.name)}${p === me ? " (du)" : ""}<small>${mm?.kind === "horror" ? (p.monster ? "Monster" : "Crew") : mm?.kind === "infect" ? (p.p0 ? "Patient Null" : p.imp ? "Infiziert" : "Gesund") : mm?.kind === "teams" ? (p.team ? "Team Blau" : "Team Rot") : mm?.kind === "escape" ? (p.team ? "Team Blau" : "Team Rot") + (p.op ? " · Leitstelle" : "") : mm ? (p.imp ? "Mörder" : p.det ? "Security" : mmJob(p) + (p.gun ? " · 🔫" : "")) : p.imp ? "Impostor" : "Crew · " + p.done.size + "/" + p.tasks.length}${p.alive ? "" : " · ✝"}</small></div>`,
           )
           .join("");
         modal(
@@ -4397,8 +4470,8 @@
         if (!p.gun) return;
         p.gun = false;
         p.gunOut = false;
-        mm.guns.push({ x: p.x, y: p.y });
-        let text = (p.det ? "Der Detektiv" : p.name) + " ist gestorben und hat die Waffe fallen lassen!";
+        mm.guns.push({ x: p.x, y: p.y, sec: p.det && mm.kind === "murder" ? 1 : 0 });
+        let text = (p.det ? "Die Security" : p.name) + " ist gestorben und hat die Waffe fallen lassen!" + (p.det ? " Wer sie aufhebt, wird neue Security." : "");
         notify(text, 4);
         toAll({ k: "note", text });
       }
@@ -4412,7 +4485,7 @@
         p.gunOut = false;
         p.scrap = 0;
         if (p === me) {
-          splash("🔫 WAFFE BEREIT", msg, "#ffd36b", 1.8);
+          toast("🔫 WAFFE BEREIT", msg, "#ffd36b", 1.8);
           beep(760, 0.2);
           buzz([40, 40, 40]);
         }
@@ -4478,6 +4551,67 @@
         refresh();
         checkWin();
       }
+      // ----- Mörder: Berufe (Mechaniker/Navigator) mit Aufgaben in ihren Räumen
+      const MM_JOBS = [
+        { name: "Mechaniker", ico: "🔧", rooms: ["Reaktor", "Maschinenraum", "Elektrik", "Lager"] },
+        { name: "Navigator", ico: "🧭", rooms: ["Navigation", "Zentrale", "Kommunikation", "Forschung", "Medizin"] },
+      ];
+      const mmJob = (p) => (p.det ? "Security" : MM_JOBS[p.job]?.name || "Crew");
+      const mmJobRooms = (p) => (MM_JOBS[p.job]?.rooms || []).join(", ");
+      const mmJobStations = (j) => stations.filter((s) => MM_JOBS[j]?.rooms.includes(rooms[s.room].name));
+      const mmTasks = (j) => shuffle(mmJobStations(j).map((s) => s.id)).slice(0, Math.min(4, +cfg.taskCount || 3));
+      function mmTaskList() {
+        if (me.imp || me.det || !jobs.length) return "";
+        return jobs.map((j) => `<div class="${j.done ? "done" : ""}">${j.done ? "✓" : "○"} ${html(j.name)} <small>· ${html(rooms[j.room].name)}</small></div>`).join("") + "<small>Jede Aufgabe = 1 Schrott</small><br>";
+      }
+      function mmSetJobs(det) {
+        let pool = shuffle(players.filter((p) => p !== det));
+        pool.forEach((p, i) => (p.job = i % 2));
+        det.job = -1;
+        for (let p of players) {
+          p.tasks = !p.imp && p !== det ? mmTasks(p.job) : [];
+          p.done = new Set();
+          p.trail = [];
+        }
+      }
+      // Schrott bekommen (aufgehoben oder für eine Aufgabe)
+      function mmScrap(p) {
+        if (p.gun || p.imp) return;
+        p.scrap = (p.scrap || 0) + 1;
+        p.scrapTot = (p.scrapTot || 0) + 1;
+        if (p === me) {
+          beep(620 + p.scrap * 25, 0.05);
+          refresh();
+        } else if (p.remote) toOne(p, { k: "mmnote", scrap: p.scrap });
+        if (p.scrapTot % 4 === 0) giveHint(p);
+        if (p.scrap >= SCRAP_NEED) giveGun(p, "Aus " + SCRAP_NEED + " Schrottteilen gebaut!");
+      }
+      // alle Aufgaben fertig: nach ein paar Sekunden neue
+      function mmRefill(p) {
+        if (!p.alive || p.imp || p.det || !p.tasks.length || !p.tasks.every((id) => p.done.has(id))) return (p.refT = 0);
+        if (!p.refT) return (p.refT = time + 5);
+        if (time < p.refT) return;
+        p.refT = 0;
+        p.tasks.forEach((id) => p.done.delete(id));
+        p.tasks = mmTasks(p.job);
+        if (p === me) {
+          jobs = me.tasks.map((id) => ({ ...stations[id], done: false }));
+          notify("📋 Neue Aufgaben!", 2.5);
+          refresh();
+        } else if (p.remote) toOne(p, { k: "mmnote", tasks: p.tasks });
+      }
+      // neue Security, wenn jemand ihre Waffe aufhebt
+      function mmNewSec(p) {
+        p.det = true;
+        p.job = -1;
+        p.kI = 0;
+        mm.det = p.id;
+        toAll({ k: "mmnote", newdet: p.id });
+        if (p === me) {
+          toast("🛡 DU BIST JETZT DIE SECURITY", "Der Informant meldet sich jetzt bei dir. Personen-Liste: Karte.", "#8fe3ff", 2.2);
+          refresh();
+        } else if (p.remote) toOne(p, { k: "mmnote", det: 1 });
+      }
       // ----- Mörder: Ziele (nur Aussehen) und Informanten-Hinweise
       const tgtNeed = (n) => (n <= 5 ? 2 : n <= 8 ? 3 : 4);
       function colorInfo(hex) {
@@ -4492,7 +4626,14 @@
         if (s > 0.001) h = mx === r ? ((g - b) / s) % 6 : mx === g ? (b - r) / s + 2 : (r - g) / s + 4;
         h = (h * 60 + 360) % 360;
         let fam = s < 0.18 ? (l > 0.6 ? "weiß/grau" : "dunkel/grau") : h < 18 || h >= 335 ? "rot" : h < 45 ? "orange/braun" : h < 70 ? "gelb" : h < 160 ? "grün" : h < 200 ? "türkis" : h < 255 ? "blau" : h < 290 ? "lila" : "rosa";
-        return { light: l > 0.55, fam };
+        return { light: l > 0.55, fam, l };
+      }
+      // hell/dunkel relativ zu allen Farben der Runde (sonst wäre fast jeder „hell“)
+      function mmLight(p) {
+        let lum = (c) => colorInfo(c).l,
+          all = players.map((o) => lum(o.color)).sort((a, b) => a - b),
+          mid = all[Math.floor(all.length / 2)];
+        return lum(p.color) >= mid;
       }
       function makeHints(t) {
         let ci = colorInfo(t.color),
@@ -4502,13 +4643,14 @@
           ),
           letter = letters[Math.min(letters.length - 1, 1 + Math.floor(Math.random() * 2))] || letters[0],
           not = shuffle(others).slice(0, 2);
+        let same = others.filter((o) => o.job === t.job),
+          notSame = same.length ? rnd(same) : not[0];
         let list = [
-          () => `hat eine ${ci.light ? "HELLE" : "DUNKLE"} Farbe.`,
+          () => (t.job >= 0 ? `arbeitet als ${MM_JOBS[t.job].name}.` : `hat eine ${mmLight(t) ? "HELLE" : "DUNKLE"} Farbe.`),
+          () => `hat eine ${mmLight(t) ? "HELLE" : "DUNKLE"} Farbe.`,
+          () => (notSame ? `ist NICHT ${notSame.name}.` : `hat ${t.name.length} Buchstaben im Namen.`),
           () => (letter ? `hat ein „${letter}“ im Namen.` : `hat einen kurzen Namen.`),
           () => `ist eher ${ci.fam.toUpperCase()}.`,
-          () => (not[0] ? `ist NICHT ${not[0].name}.` : `hat ${t.name.length} Buchstaben im Namen.`),
-          () => `hat ${t.name.length} Buchstaben im Namen.`,
-          () => (not[1] ? `ist NICHT ${not[1].name}.` : `ist gerade im Raum ${roomAt(t)}.`),
           () => `ist gerade im Raum ${roomAt(t)}.`,
         ];
         return list;
@@ -4529,12 +4671,41 @@
         }
         if (!t) return;
         if (k === me) {
-          splash("🎯 NEUES ZIEL", "Finde die Person auf deiner Zielkarte", t.color, 1.8);
+          toast("🎯 NEUES ZIEL", "Finde die Person auf deiner Zielkarte", t.color, 1.8);
           refresh();
         }
         if (k.remote) toOne(k, { k: "mmnote", target: t.id });
         for (let p of players) if (p.remote && p !== k) toOne(p, { k: "mmnote", hreset: 1 });
         if (me !== k) refresh();
+      }
+      // Hinweise über den Mörder (bleiben die ganze Runde gleich wahr)
+      function killerHint(k, i) {
+        let others = players.filter((o) => o.alive && !o.imp && !o.det),
+          same = others.filter((o) => o.job === k.job),
+          letters = [...new Set(k.name.toUpperCase().replace(/[^A-ZÄÖÜ]/g, ""))].sort(
+            (a, b) => others.filter((o) => o.name.toUpperCase().includes(a)).length - others.filter((o) => o.name.toUpperCase().includes(b)).length,
+          ),
+          old = [...(k.trail || [])].reverse().find((q) => time - q.t > 15) || k.trail?.[0];
+        let list = [
+          () => `Der Mörder arbeitet als ${MM_JOBS[k.job]?.name || "?"}.`,
+          () => `Der Mörder war vor kurzem in ${old?.room || roomAt(k)}.`,
+          () => `Der Mörder hat eine ${mmLight(k) ? "HELLE" : "DUNKLE"} Farbe.`,
+          () => (same.length ? `Der Mörder ist NICHT ${rnd(same).name}.` : `Der Mörder hat ${k.name.length} Buchstaben im Namen.`),
+          () => `Der Mörder hat ein „${letters[1] || letters[0]}“ im Namen.`,
+        ];
+        return (list[i] || list[1])();
+      }
+      function giveKHint(p, k) {
+        let text = killerHint(k, p.kI || 0);
+        p.kI = (p.kI || 0) + 1;
+        p.khints = [...(p.khints || []), text].slice(-4);
+        if (p === me) {
+          notify("🕵 Informant: " + text, 4.5);
+          beep(540, 0.08);
+          setTimeout(() => beep(720, 0.08), 90);
+          refresh();
+        }
+        if (p.remote) toOne(p, { k: "mmnote", khint: text });
       }
       function giveHint(p) {
         if (!mm.hintList?.length || mm.target < 0 || !p.alive || p.imp) return;
@@ -4552,6 +4723,7 @@
       }
       function murderKill(actor, target) {
         if (mm?.kind !== "murder" || !actor.imp) return;
+        mm.lastKill = time;
         if (target.id === mm.target) {
           mm.done++;
           let left = mm.need - mm.done;
@@ -4565,6 +4737,21 @@
           for (let w of players) if (isBot(w) && w.alive && !w.imp) w.sus[actor.id] = Math.max(w.sus[actor.id] || 0, 9);
         }
       }
+      function mmPeople() {
+        let rows = players
+          .filter((p) => !p.det || p === me)
+          .map((p) => {
+            let lt = mmLight(p);
+            return `<div class="${p.alive ? "" : "dead"}"><span class="dot" style="background:${p.color}"></span><b>${html(p.name)}</b> <span>${p === me ? "🛡 du" : (MM_JOBS[p.job]?.ico || "") + " " + (MM_JOBS[p.job]?.name || "?")}</span> <small>${lt ? "hell" : "dunkel"}${p.alive ? "" : " · ✝"}</small></div>`;
+          })
+          .join("");
+        let hints = [...(me.hints || []).map((h) => "🎯 Das Ziel " + html(h).replace(/^Das Ziel /, "")), ...(me.khints || []).map((h) => "🔪 " + html(h))];
+        $("mapbox").insertAdjacentHTML(
+          "beforeend",
+          `<div class="mmlist" id="mmlist"><button id="mmlistx">✕</button><b>👥 Personal</b>${rows}${hints.length ? `<b>🕵 Hinweise</b><div class="mmhints">${hints.join("<br>")}</div>` : ""}</div>`,
+        );
+        $("mmlistx").onclick = () => $("mmlist").remove();
+      }
       function tgtCard(color, size = 34) {
         return `<svg width="${size}" height="${size * 1.15}" viewBox="0 0 34 40" style="vertical-align:middle"><rect x="2" y="14" width="6" height="13" rx="2" fill="${color}" stroke="#0b1118" stroke-width="2"/><rect x="6" y="5" width="24" height="29" rx="11" fill="${color}" stroke="#0b1118" stroke-width="2"/><rect x="13" y="10" width="16" height="9" rx="4" fill="#bfe9f5" stroke="#0b1118" stroke-width="2"/><rect x="9" y="31" width="7" height="7" rx="1" fill="${color}" stroke="#0b1118" stroke-width="2"/><rect x="20" y="31" width="7" height="7" rx="1" fill="${color}" stroke="#0b1118" stroke-width="2"/></svg>`;
       }
@@ -4577,10 +4764,19 @@
           mm.later.shift();
           spawnScrap();
         }
+        let killer = players.find((p) => p.imp);
+        if (killer?.alive) {
+          let r = roomAt(killer);
+          if (roomNames.includes(r) && killer.trail?.at(-1)?.room !== r) killer.trail = [...(killer.trail || []), { room: r, t: time }].slice(-12);
+        }
         if (time > mm.nextHint) {
-          mm.nextHint = time + 20;
+          mm.nextHint = time + 15;
           let det = players.find((p) => p.det && p.alive);
-          if (det) giveHint(det);
+          if (det) {
+            det.hc = (det.hc || 0) + 1;
+            if (det.hc % 3 || !killer?.alive) giveHint(det);
+            else giveKHint(det, killer);
+          }
         }
         for (let p of players) {
           if (!p.alive) continue;
@@ -4602,21 +4798,16 @@
           if (p.gun && isBot(p)) botGun(p);
           for (let i = mm.scrap.length - 1; i >= 0; i--)
             if (!p.gun && dist(p, mm.scrap[i]) < 30) {
-              let old = mm.scrap.splice(i, 1)[0];
+              mm.scrap.splice(i, 1);
               mm.later = [...(mm.later || []), time + 10];
-              p.scrap++;
-              p.scrapTot = (p.scrapTot || 0) + 1;
-              if (p === me) {
-                beep(620 + p.scrap * 25, 0.05);
-                refresh();
-              } else if (p.remote) toOne(p, { k: "mmnote", scrap: p.scrap });
-              if (p.scrapTot % 4 === 0) giveHint(p);
-              if (p.scrap >= SCRAP_NEED) giveGun(p, "Aus " + SCRAP_NEED + " Schrottteilen gebaut!");
+              mmScrap(p);
             }
+          mmRefill(p);
           let g = !p.gun && mm.guns.findIndex((q) => dist(p, q) < 30);
           if (g !== false && g >= 0) {
-            mm.guns.splice(g, 1);
+            let q = mm.guns.splice(g, 1)[0];
             giveGun(p, "Du hast die Waffe aufgehoben!");
+            if (q.sec) mmNewSec(p);
           }
           // Bots mit Waffe: schießen, wenn sie sicher sind (gute Crew wartet länger, schlechte ballert eher)
           if (p.gun && isBot(p)) {
@@ -5044,7 +5235,7 @@
           ch = true;
           let q = T.pz[i];
           if (q.type !== "lever") {
-            splash(ESC_T[q.type].ico + " GESCHAFFT!", ESC_T[q.type].name + " gelöst", "#7dff9a", 1.4);
+            toast(ESC_T[q.type].ico + " GESCHAFFT!", ESC_T[q.type].name + " gelöst", "#7dff9a", 1.4);
             beep(880, 0.15);
             buzz([40, 30, 40]);
           }
@@ -5190,7 +5381,7 @@
           } else {
             escUI.bad[key] = 1;
             escUI.stun = time + 3;
-            splash("⚡ STROMSCHLAG!", "Falscher Schalter – 3 s gelähmt", "#ffe27a", 1.3);
+            toast("⚡ STROMSCHLAG!", "Falscher Schalter – 3 s gelähmt", "#ffe27a", 1.3);
             beep(120, 0.35);
             buzz([80, 40, 120]);
           }
@@ -5198,7 +5389,7 @@
         }
         if (n.q.type === "lever") {
           escAct({ a: "lever", i: n.i, j: n.k });
-          splash("🚀 HEBEL GEZOGEN", escLive(me.team).length >= 2 ? "Der andere Hebel muss gleichzeitig!" : "Schnell zum zweiten Hebel!", "#ffd36b", 1.2);
+          toast("🚀 HEBEL GEZOGEN", escLive(me.team).length >= 2 ? "Der andere Hebel muss gleichzeitig!" : "Schnell zum zweiten Hebel!", "#ffd36b", 1.2);
           beep(520, 0.15);
           return;
         }
@@ -5212,7 +5403,7 @@
       function escWrong(i, secs, msg) {
         escUI.lock[i] = time + secs;
         escClose();
-        splash("✖ FALSCH", `${msg} – ${secs} s gesperrt`, "#ff5d6c", 1.5);
+        toast("✖ FALSCH", `${msg} – ${secs} s gesperrt`, "#ff5d6c", 1.5);
         beep(160, 0.3);
         buzz([120, 50, 120]);
       }
@@ -6261,7 +6452,7 @@
         t.goal = null;
         if (t.remote) toOne(t, { k: "me", x: Math.round(t.x), y: Math.round(t.y) });
         if (t === me) {
-          splash("🚔 GEFANGEN", "Käfig " + c.name + " – warte auf dein Team!", TEAM_COL[p.team], 1.6);
+          toast("🚔 GEFANGEN", "Käfig " + c.name + " – warte auf dein Team!", TEAM_COL[p.team], 1.6);
           buzz([60, 40, 60]);
         }
         say(`🚔 ${p.name} hat ${t.name} gefangen! (${caught()}/${robbers().length})`);
@@ -6279,7 +6470,7 @@
           t.goal = null;
           mm.tr.push({ x1: p.x, y1: p.y - 18, x2: t.x, y2: t.y - 18, t: time });
           toAll({ k: "shot", a: [Math.round(p.x), Math.round(p.y - 18), Math.round(t.x), Math.round(t.y - 18)] });
-          if (t === me) splash("❄ EINGEFROREN", "2,5 Sekunden", "#9fe8ff", 1);
+          if (t === me) toast("❄ EINGEFROREN", "2,5 Sekunden", "#9fe8ff", 1);
           if (t.remote) toOne(t, { k: "note", text: "❄ Eingefroren!" });
         } else if (it === "key") {
           if (isCop(p) || p.cage >= 0) return;
@@ -6337,7 +6528,7 @@
                 spawnItem(q.spot);
                 p.item = q.type;
                 if (p === me) {
-                  splash(ITEMS[q.type].ico + " " + ITEMS[q.type].name, ITEMS[q.type].d, "#ffe49b", 1.2);
+                  toast(ITEMS[q.type].ico + " " + ITEMS[q.type].name, ITEMS[q.type].d, "#ffe49b", 1.2);
                   beep(700, 0.08);
                   refresh();
                 }
@@ -6897,7 +7088,7 @@
         toAll({ k: "shot", a: [Math.round(p.x), Math.round(p.y - 18), Math.round(m.x), Math.round(m.y - 40)] });
         noise(p, 700);
         say(`⚡ ${p.name} hat das Monster betäubt! (6 s)`);
-        if (m === me) splash("⚡ BETÄUBT", "6 Sekunden bewegungslos", "#8fe3ff", 1.4);
+        if (m === me) toast("⚡ BETÄUBT", "6 Sekunden bewegungslos", "#8fe3ff", 1.4);
         if (m.remote) toOne(m, { k: "note", text: "⚡ Du bist 6 Sekunden betäubt!" });
         beep(1100, 0.05);
         setTimeout(() => beep(70, 0.2), 60);
@@ -7926,6 +8117,7 @@
           wrap.style.height = (w * H) / W + "px";
         }
         fit();
+        if (mm?.kind === "murder" && me.det && me.alive) mmPeople();
         let c = $("mcanvas").getContext("2d");
         const btns = [];
         function addBtn(x, y, label, cls, onclick) {
@@ -8030,6 +8222,7 @@
           me.done.add(t.id);
           me.lastTask = { id: t.id, t: time };
           if (net.role === "guest") toHost({ k: "task", id: t.id });
+          else if (mm?.kind === "murder") mmScrap(me);
           stats.tasks++;
           saveStats();
           if (t.type === "scan" && me.alive)
@@ -8854,6 +9047,10 @@
       };
       // Besprechungen: Bots argumentieren mit dem, was sie in der Simulation wirklich gesehen haben. Kein Netzwerk.
       let splashTimer = 0;
+      // kleine Meldung oben statt Vollbild (Einsammeln, kleine Ereignisse)
+      function toast(title, sub, color, secs = 1.4) {
+        notify(title + (sub ? " · " + sub : ""), Math.max(2.5, secs + 1));
+      }
       function splash(title, sub, color, secs = 1.4) {
         let el = $("splash");
         el.innerHTML = `<div class="splashbox" style="--c:${color || "#e5676a"}"><div class="splashicon"></div><h1>${html(title)}</h1><p>${html(sub || "")}</p></div>`;
@@ -9721,7 +9918,7 @@
         modal(
           `<div class="eyebrow">ONLINE-RAUM</div><h2>Raum-Code: <span style="letter-spacing:6px;color:#76e9de">${html(net.code)}</span></h2><p class="muted">Freunde tippen im Hauptmenü auf „Mit Freunden online“ und geben diesen Code ein.</p><div id="olist" class="taskarea" style="display:flex;flex-wrap:wrap;gap:6px 14px"></div>${
             host
-              ? `<div class="grid"><label class="field">Modus<select id="lmode"><option value="classic">Klassisch · Impostor</option><option value="murder">Mörder · Detektiv</option><option value="teams">Räuber &amp; Gendarm</option><option value="horror">Horror · Monster</option><option value="escape">Funkstille · Escape-Room</option></select></label><label class="field" id="lmonwrap" hidden>Monster<select id="lmonster"><option value="bot">Bot</option><option value="player">Zufälliger Spieler</option></select></label><label class="field">Spieler gesamt<select id="lsize">${[4, 5, 6, 7, 8, 9, 10].map((n) => `<option value="${n}">${n} Spieler</option>`).join("")}</select></label><label class="field">Impostors<select id="lcount"><option value="1">1</option><option value="2">2</option></select></label><label class="field">Aufgaben<select id="ltasks"><option value="3">3 · Kurz</option><option value="5">5 · Normal</option><option value="8">8 · Lang</option></select></label><label class="field">Bots<select id="llevel"><option value="0">Leicht</option><option value="1">Normal</option><option value="2">Schwer</option></select></label><label class="field">Besprechungszeit<select id="ltalk"><option value="45">45 Sekunden</option><option value="60">60 Sekunden</option><option value="90">90 Sekunden</option></select></label></div><label class="toggle"><input id="lshape" type="checkbox" ${cfg.shape ? "checked" : ""}> Gestaltwandler erlauben</label><p id="lmodehint" class="muted" hidden style="margin:6px 0 0"></p>`
+              ? `<div class="grid"><label class="field">Modus<select id="lmode"><option value="classic">Klassisch · Impostor</option><option value="murder">Mörder · Security</option><option value="teams">Räuber &amp; Gendarm</option><option value="horror">Horror · Monster</option><option value="escape">Funkstille · Escape-Room</option></select></label><label class="field" id="lmonwrap" hidden>Monster<select id="lmonster"><option value="bot">Bot</option><option value="player">Zufälliger Spieler</option></select></label><label class="field">Spieler gesamt<select id="lsize">${[4, 5, 6, 7, 8, 9, 10].map((n) => `<option value="${n}">${n} Spieler</option>`).join("")}</select></label><label class="field">Impostors<select id="lcount"><option value="1">1</option><option value="2">2</option></select></label><label class="field">Aufgaben<select id="ltasks"><option value="3">3 · Kurz</option><option value="5">5 · Normal</option><option value="8">8 · Lang</option></select></label><label class="field">Bots<select id="llevel"><option value="0">Leicht</option><option value="1">Normal</option><option value="2">Schwer</option></select></label><label class="field">Besprechungszeit<select id="ltalk"><option value="45">45 Sekunden</option><option value="60">60 Sekunden</option><option value="90">90 Sekunden</option></select></label></div><label class="toggle"><input id="lshape" type="checkbox" ${cfg.shape ? "checked" : ""}> Gestaltwandler erlauben</label><p id="lmodehint" class="muted" hidden style="margin:6px 0 0"></p>`
               : `<p class="muted">Warte, bis der Host die Runde startet …</p>`
           }<div class="endrow"><button id="oleave">Raum verlassen</button><button id="oinvite">Einladen 🔗</button>${host ? '<button class="primary" id="ostart">STARTEN ▶</button>' : ""}</div>`,
         );
@@ -9861,6 +10058,7 @@
         if (d.k === "task") {
           if (!p.imp && p.tasks.includes(d.id) && !p.done.has(d.id)) {
             p.done.add(d.id);
+            if (mm?.kind === "murder") mmScrap(p);
             p.lastTask = { id: d.id, t: time };
             refresh();
             checkWin();
@@ -9984,6 +10182,7 @@
             mm.done = 0;
           }
           if (d.dt !== undefined && players[d.dt]) players[d.dt].det = true;
+          if (d.jb) players.forEach((p, i) => (p.job = d.jb[i]));
           if (d.teams) {
             players.forEach((p, i) => {
               p.team = d.teams[i];
@@ -10166,9 +10365,25 @@
         else if (d.k === "mmnote") {
           if (d.target !== undefined) {
             mm.target = d.target;
-            if (players[d.target]) splash("🎯 NEUES ZIEL", "Finde die Person auf deiner Zielkarte", players[d.target].color, 1.8);
+            if (players[d.target]) toast("🎯 NEUES ZIEL", "Finde die Person auf deiner Zielkarte", players[d.target].color, 1.8);
           }
           if (d.hreset) me.hints = [];
+          if (d.khint) {
+            me.khints = [...(me.khints || []), d.khint].slice(-4);
+            notify("🕵 Informant: " + d.khint, 4.5);
+            beep(540, 0.08);
+          }
+          if (d.tasks) {
+            d.tasks.forEach((id) => me.done.delete(id));
+            me.tasks = d.tasks;
+            jobs = me.tasks.map((id) => ({ ...stations[id], done: false }));
+            notify("📋 Neue Aufgaben!", 2.5);
+          }
+          if (d.newdet !== undefined) players.forEach((p) => (p.det = p.id === d.newdet || (p.det && !p.alive)));
+          if (d.det) {
+            me.det = true;
+            toast("🛡 DU BIST JETZT DIE SECURITY", "Der Informant meldet sich jetzt bei dir. Personen-Liste: Karte.", "#8fe3ff", 2.2);
+          }
           if (d.hint) {
             me.hints = [...(me.hints || []), d.hint].slice(-4);
             notify("🕵 Informant: " + d.hint, 4.5);
@@ -10190,18 +10405,18 @@
           }
           if (d.healed) {
             me.imp = false;
-            splash("💉 GEHEILT", "Du bist wieder gesund!", "#8fe3ff", 1.8);
+            toast("💉 GEHEILT", "Du bist wieder gesund!", "#8fe3ff", 1.8);
           }
           if (d.cure) {
             me.cure = true;
             me.scrap = 0;
-            splash("💉 HEILSPRITZE BEREIT", d.text, "#8fe3ff", 1.8);
+            toast("💉 HEILSPRITZE BEREIT", d.text, "#8fe3ff", 1.8);
             beep(760, 0.2);
           }
           if (d.gun) {
             me.gun = true;
             me.scrap = 0;
-            splash("🔫 WAFFE BEREIT", d.text, "#ffd36b", 1.8);
+            toast("🔫 WAFFE BEREIT", d.text, "#ffd36b", 1.8);
             beep(760, 0.2);
           }
           refresh();
@@ -10391,7 +10606,7 @@
         let list = d.list
           .map(
             (p, i) =>
-              `<div class="endplayer ${p.i ? "isimp" : ""}"><span class="dot" style="background:${p.c}"></span>${html(p.n)}${players[i] === me ? " (du)" : ""}<small>${d.kind === "horror" ? (p.i ? "Monster" : "Crew") : d.kind === "infect" ? (p.z ? "Patient Null" : p.i ? "Infiziert" : "Gesund") : d.kind === "teams" ? (p.tm ? "Team Blau" : "Team Rot") : d.kind === "escape" ? (p.tm ? "Team Blau" : "Team Rot") + (p.o ? " · Leitstelle" : "") : d.mm ? (p.i ? "Mörder" : p.r ? "Detektiv" : "Unschuldig") : p.i ? "Impostor" : "Crew · " + p.d + "/" + p.t}${p.a ? "" : " · ✝"}</small></div>`,
+              `<div class="endplayer ${p.i ? "isimp" : ""}"><span class="dot" style="background:${p.c}"></span>${html(p.n)}${players[i] === me ? " (du)" : ""}<small>${d.kind === "horror" ? (p.i ? "Monster" : "Crew") : d.kind === "infect" ? (p.z ? "Patient Null" : p.i ? "Infiziert" : "Gesund") : d.kind === "teams" ? (p.tm ? "Team Blau" : "Team Rot") : d.kind === "escape" ? (p.tm ? "Team Blau" : "Team Rot") + (p.o ? " · Leitstelle" : "") : d.mm ? (p.i ? "Mörder" : p.r ? "Security" : "Crew") : p.i ? "Impostor" : "Crew · " + p.d + "/" + p.t}${p.a ? "" : " · ✝"}</small></div>`,
           )
           .join("");
         modal(
