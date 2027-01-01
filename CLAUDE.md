@@ -19,6 +19,7 @@ nur am Handy (Android) und iPad (Chrome). Alles läuft über Pull Requests auf G
   `KREUZ_EXTRAS`-Positionen).
 - `server/server.js` – Online-Server (Render, https://dildilyne-casino-1.onrender.com), Räume mit max. 10 Spielern, Koop-Crews.
 - `frostline/index.html` – im Moment nur eine „Coming Soon“-Seite, der Taktik-Shooter Frostline ist noch nicht freigegeben. Im ☰-Menü zeigt FROSTLINE den gleichen Hinweis (`-98`).
+  `frostline-probe-4827/index.html` – Testfassung zum Spielen mit Freunden, **nirgends verlinkt** (auch nicht im Menü). Fertig gebaute Einzeldatei, nicht von Hand ändern.
   Später liegt hier wieder die fertig gebaute Einzeldatei (nicht von Hand ändern). Räume dazu: `server/frostline.js`,
   Login über `dd_login` (nur lesen, nie `dd_sync`).
 - `tools/patch_season1*.py` – dokumentieren die Saison-1-Änderungen im Casino.
