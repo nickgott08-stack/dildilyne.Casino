@@ -9,6 +9,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { WebSocketServer } from 'ws';
 import { onPoker, leave as pokerLeave, pokerStatus } from './poker.js';
+import { onFrostline, frostlineLeave, frostlineStatus } from './frostline.js';
 import { onOrion, orionLeave, orionStatus } from './orion.js';
 
 const PORT = +process.env.PORT || 8080;
@@ -32,7 +33,7 @@ const server = http.createServer((req, res) => {
     const rooms = {}, crews = {};
     for (const [k, r] of ROOMS) { rooms[k] = r.players.size; if (r.crews.size) crews[k] = r.crews.size; }
     res.writeHead(200, { 'content-type': 'application/json', 'access-control-allow-origin': '*' });
-    res.end(JSON.stringify({ ok: true, max: MAX_PLAYERS, rooms, crews, poker: pokerStatus(), orion: orionStatus() }));
+    res.end(JSON.stringify({ ok: true, max: MAX_PLAYERS, rooms, crews, poker: pokerStatus(), orion: orionStatus(), frostline: frostlineStatus() }));
     return;
   }
   res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
@@ -159,6 +160,7 @@ wss.on('connection', (ws) => {
     try { m = JSON.parse(data); } catch (e) { return; }
     if (!m || typeof m !== 'object') return;
     if (m.t === 'pk') { onPoker(ws, m); return; } // Online-Poker (eigene Verbindung aus dem Casino, ohne Raum)
+    if (m.t === 'fl') { onFrostline(ws, m); return; } // Frostline (eigene Räume mit Code)
     if (m.t === 'or') { onOrion(ws, m); return; } // Station Orion (eigene Räume mit Code)
 
     if (m.t === 'join' && !me) {
@@ -218,6 +220,7 @@ wss.on('connection', (ws) => {
   ws.on('close', () => {
     pokerLeave(ws, true);
     orionLeave(ws);
+    frostlineLeave(ws);
     if (!me) return;
     leaveCrew(me);
     const room = me.room;
