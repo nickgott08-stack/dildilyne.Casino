@@ -18,6 +18,8 @@ nur am Handy (Android) und iPad (Chrome). Alles läuft über Pull Requests auf G
   **nur die neuen Teile übernehmen**; unsere Anpassungen darin bleiben (Raute in `kreuzRoads`, `glowMat`/`cull` bei den Laternen,
   `KREUZ_EXTRAS`-Positionen).
 - `server/server.js` – Online-Server (Render, https://dildilyne-casino-1.onrender.com), Räume mit max. 10 Spielern, Koop-Crews.
+- `frostline/index.html` – Taktik-Shooter Frostline, fertig gebaute Einzeldatei (hier nicht von Hand ändern). Räume dazu: `server/frostline.js`,
+  Login über `dd_login` (nur lesen, nie `dd_sync`).
 - `tools/patch_season1*.py` – dokumentieren die Saison-1-Änderungen im Casino.
 
 ## Nach jeder Spiel-Änderung
