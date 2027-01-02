@@ -5,7 +5,7 @@
 //   Gastgeber: set{map,level} · start · lobby · kick{to} · up{d} (Spielstand an alle) · ev{d} (Ereignis an alle) · pv{to,d}
 //   Gast:      in{d} (Eingaben an den Gastgeber)
 // Server → Client: welcome · room · err · closed · up · ev · pv · in{from} · gone{id}
-const ROOMS = new Map(), TEAM = 5, LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ', MAPS = new Set(['chalet', 'theater']), LEVELS = new Set(['leicht', 'normal', 'schwer'])
+const ROOMS = new Map(), TEAM = 5, LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ', MAPS = new Set(['chalet', 'theater', 'zollhaus']), LEVELS = new Set(['leicht', 'normal', 'schwer'])
 let next = 1
 const clean = (s, n) => String(s ?? '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, n)
 const send = (ws, o) => { if (ws?.readyState === 1) ws.send(JSON.stringify({ t: 'fl', ...o })) }
